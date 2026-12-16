@@ -1,0 +1,464 @@
+:root {
+  --deck-bg: rgba(20, 23, 30, 0.92);
+  --deck-border: rgba(255, 255, 255, 0.14);
+  --panel-bg: #14171f;
+  --accent: #0088ff;
+  --ring-color: #00a2ff;
+  --ring-speed: 4s;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: #f3f6fc;
+  overflow: hidden;
+}
+
+.app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  position: relative;
+}
+
+/* Encabezado G4 / LivePad */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  background: rgba(14, 17, 23, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-slash {
+  color: #0088ff;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.brand-name {
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  color: #b7c2d6;
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.btn-config, .btn-small, .btn-primary {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.btn-config {
+  background: var(--accent);
+  color: #fff;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+}
+
+.btn-config:hover {
+  filter: brightness(1.12);
+}
+
+/* Carcasa estilo HORI */
+.stick-deck {
+  background: var(--deck-bg);
+  border: 2px solid var(--deck-border);
+  border-radius: 26px;
+  padding: 18px 28px 26px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aux-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-right: 12px;
+}
+
+.aux-btn {
+  min-width: 68px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #222734;
+  color: #d6deed;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  transition: transform 0.06s ease, box-shadow 0.08s ease, background 0.08s ease;
+}
+
+.aux-btn.hidden-aux {
+  display: none;
+}
+
+.aux-btn.active {
+  transform: scale(0.94);
+  background: var(--accent);
+  color: #ffffff;
+  border-color: #82c7ff;
+  box-shadow: 0 0 16px var(--accent);
+}
+
+.play-area {
+  display: flex;
+  align-items: center;
+  gap: 42px;
+}
+
+/* Palanca con luz neón giratoria */
+.lever-zone {
+  width: 170px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neon-ring {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #1a1f2b;
+}
+
+.neon-ring.mode-spin {
+  background: conic-gradient(
+    from 0deg,
+    #ff0055,
+    #ffaa00,
+    #00ff88,
+    #00b8ff,
+    #a855f7,
+    #ff0055
+  );
+  animation: spinRing var(--ring-speed) linear infinite;
+  box-shadow: 0 0 22px rgba(0, 162, 255, 0.45);
+}
+
+.neon-ring.mode-pulse {
+  background: radial-gradient(circle, var(--ring-color) 45%, rgba(0, 162, 255, 0.15) 100%);
+  animation: pulseRing calc(var(--ring-speed) * 0.6) ease-in-out infinite alternate;
+}
+
+.neon-ring.mode-solid {
+  background: var(--ring-color);
+  box-shadow: 0 0 18px var(--ring-color);
+}
+
+.neon-ring.mode-off {
+  background: #2b3242;
+  box-shadow: none;
+}
+
+@keyframes spinRing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseRing {
+  from {
+    box-shadow: 0 0 8px var(--ring-color);
+    opacity: 0.7;
+  }
+  to {
+    box-shadow: 0 0 26px var(--ring-color);
+    opacity: 1;
+  }
+}
+
+/* Contrarrotar el interior para que la base de la palanca no gire con el neón */
+.lever-gate {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #12161f;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neon-ring.mode-spin .lever-gate {
+  animation: counterSpin var(--ring-speed) linear infinite;
+}
+
+@keyframes counterSpin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.lever-shaft {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #8c98ad;
+  position: absolute;
+  transition: transform 0.03s linear;
+}
+
+.lever-top {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #58b4ff, #005bb5 72%, #003870);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+  position: relative;
+  transition: transform 0.03s linear;
+}
+
+/* Botones arcade */
+.buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 68px);
+  gap: 14px 16px;
+}
+
+.arcade-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #2f3749, #181c26 78%);
+  border: 3px solid var(--btn-color, #0088ff);
+  color: #f4f7fd;
+  font-size: 1.05rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 0 #0b0d12, 0 10px 18px rgba(0, 0, 0, 0.5);
+  transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.05s ease, color 0.05s ease;
+  user-select: none;
+}
+
+.arcade-btn.active {
+  transform: translateY(4px) scale(0.96);
+  background: var(--btn-color, #0088ff);
+  color: #ffffff;
+  box-shadow:
+    0 2px 0 #0b0d12,
+    0 0 22px var(--btn-color, #0088ff),
+    0 0 38px var(--btn-color, #0088ff);
+}
+
+/* Panel lateral de configuración */
+.config-panel {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: 350px;
+  max-width: calc(100vw - 28px);
+  background: var(--panel-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  z-index: 30;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+}
+
+.btn-small {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 5px 9px;
+  font-size: 0.78rem;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.field-row select,
+.field-row input[type="range"] {
+  max-width: 165px;
+  background: #1f2533;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.aux-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+
+.aux-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title-row h3 {
+  font-size: 0.9rem;
+}
+
+.hint {
+  font-size: 0.76rem;
+  color: #9aa7bf;
+  line-height: 1.4;
+}
+
+.editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-item {
+  display: grid;
+  grid-template-columns: 1fr 64px 36px auto;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.editor-item input[type="text"] {
+  width: 100%;
+  background: #10131a;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 4px 6px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.editor-item input[type="color"] {
+  width: 34px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn-map {
+  background: rgba(0, 136, 255, 0.2);
+  color: #7cc4ff;
+  border: 1px solid rgba(0, 136, 255, 0.45);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-map.listening {
+  background: #ff3b5c;
+  color: #fff;
+  border-color: #ff8095;
+}
+
+.panel-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+.copy-feedback {
+  font-size: 0.76rem;
+  color: #4ade80;
+  min-height: 16px;
+}
+
+/* Modo limpio para OBS */
+body.obs-clean .brand-bar,
+body.obs-clean .config-panel {
+  display: none !important;
+}

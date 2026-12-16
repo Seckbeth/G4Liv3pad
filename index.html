@@ -1,0 +1,136 @@
+!DOCTYPE html
+html lang=es
+head
+  meta charset=UTF-8 
+  meta name=viewport content=width=device-width, initial-scale=1.0 
+  titleG4  Liv3Padtitle
+  link rel=stylesheet href=style.css 
+head
+body
+  div id=app class=app
+    !-- Barra superior con identidad G4  Liv3Pad + Palanca --
+    header class=brand-bar
+      div class=brand-mark aria-label=G4  Liv3Pad
+        svg class=g4-svg viewBox=0 0 120 110 width=38 height=35
+          path d=M92 24 A44 44 0 1 0 92 86 L92 56 L50 56 L50 68 L79 68 A31 31 0 1 1 79 34 Z fill=#111318 stroke=#ffffff stroke-width=2
+          polygon points=48,96 48,14 96,14 96,104 82,104 82,62 66,62 92,26 78,26 48,68 fill=#0088ff
+          path d=M68 42 h10 v10 h10 v10 h-10 v10 h-10 v-10 h-10 v-10 h10 z fill=#0088ff stroke=#ffffff stroke-width=2.5
+        svg
+        span class=brand-slashspan
+        span class=brand-nameLivePadspan
+        span class=brand-slashspan
+        svg class=stick-icon viewBox=0 0 64 72 width=28 height=32
+          rect x=6 y=6 width=52 height=52 rx=6 fill=none stroke=#111318 stroke-width=6
+          rect x=27 y=34 width=10 height=28 rx=3 fill=#111318
+          rect x=24 y=58 width=16 height=6 rx=2 fill=#0088ff
+          circle cx=32 cy=24 r=14 fill=#111318 stroke=#0088ff stroke-width=4
+          path d=M35 16 A9 9 0 0 1 40 22 fill=none stroke=#ffffff stroke-width=3 stroke-linecap=round
+        svg
+      div
+
+      div class=status-pill id=gp-statusConecta un control y pulsa un botóndiv
+      button type=button id=toggle-panel-btn class=btn-config⚙ Configurarbutton
+    header
+
+    !-- Cuerpo principal estilo HORI Arcade Stick --
+    main class=stick-deck id=stick-deck
+      !-- Botones superiores COIN, PSXBOXHOME, START --
+      div class=aux-row
+        button type=button class=aux-btn id=aux-coin data-aux=coin
+          span class=aux-labelCOINspan
+        button
+        button type=button class=aux-btn aux-sys id=aux-sys data-aux=sys
+          span class=aux-labelPS  Xspan
+        button
+        button type=button class=aux-btn aux-start id=aux-start data-aux=start
+          span class=aux-labelSTARTspan
+        button
+      div
+
+      div class=play-area
+        !-- Palanca con aro neón giratorio --
+        div class=lever-zone
+          div class=neon-ring mode-spin id=neon-ring
+            div class=lever-gate
+              div class=lever-shaft id=lever-shaftdiv
+              div class=lever-top id=lever-topdiv
+            div
+          div
+        div
+
+        !-- Botones principales (2 a 8) --
+        div class=buttons-grid id=buttons-grid data-count=8div
+      div
+    main
+
+    !-- Panel de configuración --
+    aside class=config-panel hidden id=config-panel
+      div class=panel-header
+        h2Configuración G4  LivePadh2
+        button type=button id=close-panel-btn class=btn-small✕button
+      div
+
+      div class=panel-section
+        label class=field-row
+          spanCantidad de botones principales (2 - 8)span
+          select id=btn-count-select
+            option value=22 botonesoption
+            option value=33 botonesoption
+            option value=44 botones (Neo Geo  KOF)option
+            option value=55 botonesoption
+            option value=66 botones (Clásico arcade)option
+            option value=77 botonesoption
+            option value=8 selected8 botones (Estilo HORI)option
+          select
+        label
+
+        label class=field-row
+          spanLuz del aro de la palancaspan
+          select id=ring-mode-select
+            option value=mode-spinArcoíris giratoriooption
+            option value=mode-pulsePulso neónoption
+            option value=mode-solidColor fijooption
+            option value=mode-offApagadooption
+          select
+        label
+
+        label class=field-row
+          spanColor fijo del aro (si aplica)span
+          input type=color id=ring-color-input value=#00a2ff 
+        label
+
+        label class=field-row
+          spanVelocidad del aro (span id=speed-val4spans)span
+          input type=range id=ring-speed-input min=1 max=12 step=0.5 value=4 
+        label
+
+        div class=aux-toggles
+          labelinput type=checkbox id=show-coin checked  Botón Coinlabel
+          labelinput type=checkbox id=show-sys checked  Botón PSXboxlabel
+          labelinput type=checkbox id=show-start checked  Botón Startlabel
+        div
+      div
+
+      div class=panel-section
+        div class=section-title-row
+          h3Botones, letras y color al pulsarh3
+          button type=button id=reset-defaults-btn class=btn-smallRestablecerbutton
+        div
+        p class=hint
+          1) Escribe la letra o texto que quieras en cada botón.br
+          2) Elige el color con el que se iluminará al presionarlo.br
+          3) Pulsa strongMapearstrong y toca el botón físico de tu control.
+        p
+        div id=button-editor-list class=editor-listdiv
+      div
+
+      div class=panel-footer
+        button type=button id=copy-obs-url-btn class=btn-primaryCopiar link limpio para OBSbutton
+        span id=copy-feedback class=copy-feedbackspan
+      div
+    aside
+  div
+
+  script src=app.jsscript
+body
+html
