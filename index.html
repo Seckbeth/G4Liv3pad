@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=10" />
+  <link rel="stylesheet" href="./style.css?v=11" />
 </head>
-<body class="notranslate style-color pad-arcade">
+<body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
     <main class="stick-deck" id="stick-deck">
       <div class="deck-artwork-layer" id="deck-artwork-layer"></div>
@@ -18,7 +18,12 @@
       <!-- Barra superior: Logo izquierda | Aux + Liv3Pad centro | Estado y Ajustes derecha -->
       <div class="top-bar">
         <div class="top-left">
-          <img id="brand-logo-img" class="brand-logo-img" src="./log%20new%20%20cross_2.png" alt="G4MER'S Co" />
+          <img
+            id="brand-logo-img"
+            class="brand-logo-img"
+            src="https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/logo.png"
+            alt="G4MER'S Co"
+          />
         </div>
 
         <div class="top-center">
@@ -42,8 +47,8 @@
         </div>
       </div>
 
-      <div class="play-area">
-        <!-- Palanca con aro compacto -->
+      <!-- Vista Arcade Stick -->
+      <div class="play-area arcade-view" id="arcade-view">
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
             <div class="lever-gate" id="lever-gate">
@@ -53,8 +58,47 @@
           </div>
         </div>
 
-        <!-- Botones principales -->
         <div class="buttons-stage layout-hori" id="buttons-stage"></div>
+      </div>
+
+      <!-- Vista Control (Xbox / PlayStation: Control completo o Solo botones lite) -->
+      <div class="gamepad-view hidden" id="gamepad-view">
+        <div class="controller-shell" id="controller-shell">
+          <div class="ctrl-shoulder-row">
+            <div class="ctrl-trigger" id="ctrl-lt" data-gp-btn="6">LT</div>
+            <div class="ctrl-bumper" id="ctrl-lb" data-gp-btn="4">LB</div>
+            <div class="ctrl-center-badge" id="ctrl-badge">XBOX</div>
+            <div class="ctrl-bumper" id="ctrl-rb" data-gp-btn="5">RB</div>
+            <div class="ctrl-trigger" id="ctrl-rt" data-gp-btn="7">RT</div>
+          </div>
+
+          <div class="ctrl-body-row">
+            <div class="ctrl-left-cluster">
+              <div class="ctrl-stick-well" id="ctrl-ls-well">
+                <div class="ctrl-stick-cap" id="ctrl-ls-cap"></div>
+              </div>
+              <div class="ctrl-dpad" id="ctrl-dpad">
+                <span class="dpad-dir dpad-up" id="dpad-up">▲</span>
+                <span class="dpad-dir dpad-left" id="dpad-left">◀</span>
+                <span class="dpad-center"></span>
+                <span class="dpad-dir dpad-right" id="dpad-right">▶</span>
+                <span class="dpad-dir dpad-down" id="dpad-down">▼</span>
+              </div>
+            </div>
+
+            <div class="ctrl-right-cluster">
+              <div class="ctrl-face-diamond">
+                <button type="button" class="face-btn face-top" id="face-3" data-slot="1">Y</button>
+                <button type="button" class="face-btn face-left" id="face-2" data-slot="0">X</button>
+                <button type="button" class="face-btn face-right" id="face-1" data-slot="5">B</button>
+                <button type="button" class="face-btn face-bottom" id="face-0" data-slot="4">A</button>
+              </div>
+              <div class="ctrl-stick-well" id="ctrl-rs-well">
+                <div class="ctrl-stick-cap" id="ctrl-rs-cap"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -74,6 +118,14 @@
             <option value="arcade">Arcade Stick</option>
             <option value="xbox">Mando Xbox</option>
             <option value="playstation">Mando PlayStation</option>
+          </select>
+        </label>
+
+        <label class="field-row">
+          <span>Vista en modo mando:</span>
+          <select id="gamepad-mode-select">
+            <option value="full">Control completo</option>
+            <option value="lite">Solo botones (Lite)</option>
           </select>
         </label>
 
@@ -128,8 +180,8 @@
         <div class="swatch-row" id="ball-swatches" title="Colores de bola arcade"></div>
 
         <label class="field-row">
-          <span>Tamaño de la bola (<span id="ball-size-val">36</span>px):</span>
-          <input type="range" id="ball-size-input" min="28" max="54" step="2" value="36" />
+          <span>Tamaño de la bola (<span id="ball-size-val">50</span>px):</span>
+          <input type="range" id="ball-size-input" min="36" max="68" step="2" value="50" />
         </label>
 
         <label class="field-row">
@@ -216,7 +268,7 @@
           <button type="button" id="reset-defaults-btn" class="btn-small">Restablecer</button>
         </div>
         <p class="hint">
-          Pulsa cualquier botón de tu control para activar la lectura. Mantén 0.5s para cargar su estela.
+          Pulsa un botón de tu control para activar la lectura. Mantén 0.5s para cargar su estela.
         </p>
         <div id="button-editor-list" class="editor-list"></div>
       </div>
@@ -228,6 +280,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>
