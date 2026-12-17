@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v16";
+const STORAGE_KEY = "liv3pad_config_v17";
 
 const HORI_STAGGER_POSITIONS = [
   { x: 18, y: 26 },
@@ -92,30 +92,10 @@ const on = (id, event, handler) => {
   if (el) el.addEventListener(event, handler);
 };
 
-/* Comprime la imagen cargada a máx 960px y JPEG 0.72 para que quepa en la URL de OBS */
-function compressImageFileToDataUrl(file, maxWidth = 960, quality = 0.72) {
+function readFileAsDataUrl(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(String(reader.result || ""));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = () => resolve(String(reader.result || ""));
-      img.src = String(reader.result || "");
-    };
+    reader.onload = () => resolve(String(reader.result || ""));
     reader.onerror = () => resolve("");
     reader.readAsDataURL(file);
   });
@@ -123,9 +103,9 @@ function compressImageFileToDataUrl(file, maxWidth = 960, quality = 0.72) {
 
 function encodeConfigParam(cfg) {
   try {
+    // Nunca metemos data:image base64 en la URL para evitar Error: URI Too Long
     const portable = { ...cfg };
-    // Si aun así supera ~180 KB en URL, lo omitimos para evitar enlaces rotos por longitud
-    if (typeof portable.stickerSrc === "string" && portable.stickerSrc.length > 180000) {
+    if (typeof portable.stickerSrc === "string" && portable.stickerSrc.startsWith("data:")) {
       portable.stickerSrc = "";
     }
     const jsonStr = JSON.stringify(portable);
@@ -173,19 +153,26 @@ function normalizeConfig(parsed) {
 
 function loadConfig() {
   try {
+    let existingSticker = "";
+    try {
+      const prevRaw = localStorage.getItem(STORAGE_KEY);
+      if (prevRaw) {
+        const prev = JSON.parse(prevRaw);
+        if (prev?.stickerSrc) existingSticker = prev.stickerSrc;
+      }
+    } catch {}
+
     const params = new URLSearchParams(window.location.search);
     const urlCfg = decodeConfigParam(params.get("cfg"));
     if (urlCfg) {
       const normalized = normalizeConfig(urlCfg);
-      if (!normalized.stickerSrc) {
-        try {
-          const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-          if (prev.stickerSrc) normalized.stickerSrc = prev.stickerSrc;
-        } catch {}
+      if (!normalized.stickerSrc && existingSticker) {
+        normalized.stickerSrc = existingSticker;
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       return normalized;
     }
+
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_CONFIG);
     return normalizeConfig(JSON.parse(raw));
@@ -786,8 +773,8 @@ on("visual-style-select", "change", (e) => {
 on("sticker-file-input", "change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const compressed = await compressImageFileToDataUrl(file, 960, 0.72);
-  config.stickerSrc = compressed;
+  const dataUrl = await readFileAsDataUrl(file);
+  config.stickerSrc = dataUrl;
   config.stickerVisible = true;
   saveConfig();
   applyAllSettings();
@@ -915,7 +902,7 @@ on("copy-obs-url-btn", "click", async () => {
   const fb = $("copy-feedback");
   try {
     await navigator.clipboard.writeText(fullUrl);
-    if (fb) fb.textContent = "Link con tu configuración y arte copiado para OBS.";
+    if (fb) fb.textContent = "Link copiado para OBS.";
   } catch {
     if (fb) fb.textContent = fullUrl;
   }
