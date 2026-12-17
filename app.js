@@ -1,15 +1,17 @@
-const STORAGE_KEY = "liv3pad_config_v12";
+const STORAGE_KEY = "liv3pad_config_v13";
 
-/* Escalonado tipo HORI: botón izquierdo adelantado + bloque superior/inferior escalonado como imagen 3 */
+/* Orden lógico HORI:
+   Fila superior (izq -> der): A (adelantado), B, C, D
+   Fila inferior (izq -> der): E, F, G, H */
 const HORI_STAGGER_POSITIONS = [
-  { x: 14, y: 46 },
-  { x: 112, y: 6 },
-  { x: 184, y: 12 },
-  { x: 256, y: 18 },
-  { x: 328, y: 24 },
+  { x: 16, y: 46 },
+  { x: 112, y: 8 },
+  { x: 186, y: 14 },
+  { x: 260, y: 20 },
   { x: 102, y: 108 },
-  { x: 174, y: 114 },
-  { x: 246, y: 120 }
+  { x: 176, y: 114 },
+  { x: 250, y: 120 },
+  { x: 324, y: 126 }
 ];
 
 const BALL_SWATCH_COLORS = [
@@ -192,11 +194,18 @@ function applyAllSettings() {
   document.body.classList.toggle("gamepad-lite", config.gamepadMode === "lite");
   document.body.classList.toggle("gamepad-full", config.gamepadMode !== "lite");
 
+  // Solo se muestra una vista a la vez: Arcade Stick o Mando (Xbox / PlayStation)
   const isControllerPad = config.padType === "xbox" || config.padType === "playstation";
   const arcadeView = $("arcade-view");
   const gamepadView = $("gamepad-view");
-  if (arcadeView) arcadeView.classList.toggle("hidden", isControllerPad);
-  if (gamepadView) gamepadView.classList.toggle("hidden", !isControllerPad);
+  if (arcadeView) {
+    arcadeView.classList.toggle("hidden", isControllerPad);
+    arcadeView.style.display = isControllerPad ? "none" : "flex";
+  }
+  if (gamepadView) {
+    gamepadView.classList.toggle("hidden", !isControllerPad);
+    gamepadView.style.display = isControllerPad ? "flex" : "none";
+  }
   if (isControllerPad) applyGamepadLabelsAndColors();
 
   const artLayer = $("deck-artwork-layer");
