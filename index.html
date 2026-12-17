@@ -8,23 +8,19 @@
 </head>
 <body>
   <div id="app" class="app">
-    <!-- Barra superior con identidad G4 / Liv3Pad + Palanca -->
+    <!-- Barra superior limpia sin barras "/" -->
     <header class="brand-bar">
-      <div class="brand-mark" aria-label="G4 / Liv3Pad">
-        <svg class="g4-svg" viewBox="0 0 120 110" width="38" height="35">
-          <path d="M92 24 A44 44 0 1 0 92 86 L92 56 L50 56 L50 68 L79 68 A31 31 0 1 1 79 34 Z" fill="#111318" stroke="#ffffff" stroke-width="2"/>
-          <polygon points="48,96 48,14 96,14 96,104 82,104 82,62 66,62 92,26 78,26 48,68" fill="#0088ff"/>
-          <path d="M68 42 h10 v10 h10 v10 h-10 v10 h-10 v-10 h-10 v-10 h10 z" fill="#0088ff" stroke="#ffffff" stroke-width="2.5"/>
+      <div class="brand-mark" aria-label="G4Liv3pad">
+        <svg class="g4-logo" viewBox="0 0 110 100" width="32" height="29">
+          <path d="M84 22 A38 38 0 1 0 84 78 L84 52 L48 52 L48 62 L72 62 A26 26 0 1 1 72 32 Z" fill="#f3f6fc"/>
+          <polygon points="46,90 46,14 88,14 88,96 76,96 76,58 62,58 84,26 72,26 46,64" fill="#0088ff"/>
+          <path d="M64 40 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 z" fill="#0088ff" stroke="#14171f" stroke-width="2"/>
         </svg>
-        <span class="brand-slash">/</span>
-        <span class="brand-name">Liv3Pad</span>
-        <span class="brand-slash">/</span>
-        <svg class="stick-icon" viewBox="0 0 64 72" width="28" height="32">
-          <rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#111318" stroke-width="6"/>
-          <rect x="27" y="34" width="10" height="28" rx="3" fill="#111318"/>
-          <rect x="24" y="58" width="16" height="6" rx="2" fill="#0088ff"/>
-          <circle cx="32" cy="24" r="14" fill="#111318" stroke="#0088ff" stroke-width="4"/>
-          <path d="M35 16 A9 9 0 0 1 40 22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        <span class="brand-name">G4Liv3pad</span>
+        <svg class="stick-badge" viewBox="0 0 56 64" width="24" height="28">
+          <rect x="6" y="6" width="44" height="44" rx="6" fill="none" stroke="#9aa7bf" stroke-width="4"/>
+          <rect x="24" y="30" width="8" height="24" rx="2" fill="#9aa7bf"/>
+          <circle cx="28" cy="20" r="11" fill="#0088ff"/>
         </svg>
       </div>
 
@@ -32,9 +28,8 @@
       <button type="button" id="toggle-panel-btn" class="btn-config">⚙ Configurar</button>
     </header>
 
-    <!-- Cuerpo principal estilo HORI Arcade Stick -->
+    <!-- Cuerpo principal estilo HORI -->
     <main class="stick-deck" id="stick-deck">
-      <!-- Botones superiores: COIN, PS/XBOX/HOME, START -->
       <div class="aux-row">
         <button type="button" class="aux-btn" id="aux-coin" data-aux="coin">
           <span class="aux-label">COIN</span>
@@ -48,18 +43,19 @@
       </div>
 
       <div class="play-area">
-        <!-- Palanca con aro neón giratorio -->
+        <!-- Palanca con aro neón de alta velocidad -->
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
-            <div class="lever-gate">
+            <div class="lever-gate" id="lever-gate">
+              <div class="lever-crosshair"></div>
               <div class="lever-shaft" id="lever-shaft"></div>
-              <div class="lever-top" id="lever-top"></div>
+              <div class="lever-top style-ball" id="lever-top"></div>
             </div>
           </div>
         </div>
 
-        <!-- Botones principales (2 a 8) -->
-        <div class="buttons-grid" id="buttons-grid" data-count="8"></div>
+        <!-- Contenedor de botones principales -->
+        <div class="buttons-stage layout-hori" id="buttons-stage"></div>
       </div>
     </main>
 
@@ -71,8 +67,49 @@
       </div>
 
       <div class="panel-section">
+        <h3>Palanca y aro neón</h3>
+
         <label class="field-row">
-          <span>Cantidad de botones principales (2 - 8):</span>
+          <span>Estilo de palanca:</span>
+          <select id="lever-style-select">
+            <option value="style-ball">Bola clásica (Balltop)</option>
+            <option value="style-bat">Tipo bate (Battop)</option>
+            <option value="style-cyber">Anillo ciber</option>
+            <option value="style-arrows">Flechas direccionales</option>
+          </select>
+        </label>
+
+        <label class="field-row">
+          <span>Luz del aro:</span>
+          <select id="ring-mode-select">
+            <option value="mode-spin">Arcoíris giratorio</option>
+            <option value="mode-pulse">Pulso neón</option>
+            <option value="mode-solid">Color fijo</option>
+            <option value="mode-off">Apagado</option>
+          </select>
+        </label>
+
+        <label class="field-row">
+          <span>Color fijo del aro:</span>
+          <input type="color" id="ring-color-input" value="#00a2ff" />
+        </label>
+
+        <label class="field-row">
+          <span>Velocidad (<span id="speed-val">0.8</span>s/vuelta):</span>
+          <input type="range" id="ring-speed-input" min="0.15" max="12" step="0.05" value="0.8" />
+        </label>
+
+        <div class="field-row">
+          <span>Eje detectado en vivo:</span>
+          <span id="axis-debug" class="mono-badge">X: 0.00 | Y: 0.00</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Botones, disposición y brillo</h3>
+
+        <label class="field-row">
+          <span>Cantidad (2 - 8):</span>
           <select id="btn-count-select">
             <option value="2">2 botones</option>
             <option value="3">3 botones</option>
@@ -85,41 +122,46 @@
         </label>
 
         <label class="field-row">
-          <span>Luz del aro de la palanca:</span>
-          <select id="ring-mode-select">
-            <option value="mode-spin">Arcoíris giratorio</option>
-            <option value="mode-pulse">Pulso neón</option>
-            <option value="mode-solid">Color fijo</option>
-            <option value="mode-off">Apagado</option>
+          <span>Disposición:</span>
+          <select id="layout-mode-select">
+            <option value="layout-hori">Curva / Escalera HORI</option>
+            <option value="layout-grid2">2 filas arcade</option>
+            <option value="layout-row">Fila horizontal</option>
+            <option value="layout-custom">Libre (arrastra botones)</option>
           </select>
         </label>
 
         <label class="field-row">
-          <span>Color fijo del aro (si aplica):</span>
-          <input type="color" id="ring-color-input" value="#00a2ff" />
+          <span>Luz / estela en botones:</span>
+          <select id="btn-ring-mode-select">
+            <option value="trail">Estela giratoria al pulsar</option>
+            <option value="glow">Resplandor sólido del color</option>
+            <option value="off">Desactivada</option>
+          </select>
         </label>
 
         <label class="field-row">
-          <span>Velocidad del aro (<span id="speed-val">4</span>s):</span>
-          <input type="range" id="ring-speed-input" min="1" max="12" step="0.5" value="4" />
+          <span>Brillo de las letras:</span>
+          <select id="text-glow-select">
+            <option value="on">Activado (neón en letras)</option>
+            <option value="off">Normal</option>
+          </select>
         </label>
 
         <div class="aux-toggles">
-          <label><input type="checkbox" id="show-coin" checked /> Botón Coin</label>
-          <label><input type="checkbox" id="show-sys" checked /> Botón PS/Xbox</label>
-          <label><input type="checkbox" id="show-start" checked /> Botón Start</label>
+          <label><input type="checkbox" id="show-coin" checked /> Coin</label>
+          <label><input type="checkbox" id="show-sys" checked /> PS/Xbox</label>
+          <label><input type="checkbox" id="show-start" checked /> Start</label>
         </div>
       </div>
 
       <div class="panel-section">
         <div class="section-title-row">
-          <h3>Botones, letras y color al pulsar</h3>
+          <h3>Letras, color y mapeo</h3>
           <button type="button" id="reset-defaults-btn" class="btn-small">Restablecer</button>
         </div>
         <p class="hint">
-          1) Escribe la letra o texto que quieras en cada botón.<br/>
-          2) Elige el color con el que se iluminará al presionarlo.<br/>
-          3) Pulsa <strong>Mapear</strong> y toca el botón físico de tu control.
+          En modo <strong>Libre</strong> puedes arrastrar cada botón directamente sobre el stick.
         </p>
         <div id="button-editor-list" class="editor-list"></div>
       </div>
