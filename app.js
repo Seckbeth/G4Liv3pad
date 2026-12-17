@@ -1,10 +1,5 @@
-const STORAGE_KEY = "liv3pad_config_v15";
+const STORAGE_KEY = "liv3pad_config_v16";
 
-/* Escalonado tipo referencia:
-   - #1 (A) arriba a la izquierda (posición Y)
-   - #5 (E) abajo a la izquierda (posición B)
-   - #2,#3,#4 (B,C,D) fila superior derecha escalonada
-   - #6,#7,#8 (F,G,H) fila inferior derecha escalonada */
 const HORI_STAGGER_POSITIONS = [
   { x: 18, y: 26 },
   { x: 118, y: 6 },
@@ -97,10 +92,40 @@ const on = (id, event, handler) => {
   if (el) el.addEventListener(event, handler);
 };
 
+/* Comprime la imagen cargada a máx 960px y JPEG 0.72 para que quepa en la URL de OBS */
+function compressImageFileToDataUrl(file, maxWidth = 960, quality = 0.72) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result || ""));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(String(reader.result || ""));
+      img.src = String(reader.result || "");
+    };
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(file);
+  });
+}
+
 function encodeConfigParam(cfg) {
   try {
     const portable = { ...cfg };
-    if (typeof portable.stickerSrc === "string" && portable.stickerSrc.length > 25000) {
+    // Si aun así supera ~180 KB en URL, lo omitimos para evitar enlaces rotos por longitud
+    if (typeof portable.stickerSrc === "string" && portable.stickerSrc.length > 180000) {
       portable.stickerSrc = "";
     }
     const jsonStr = JSON.stringify(portable);
@@ -152,6 +177,12 @@ function loadConfig() {
     const urlCfg = decodeConfigParam(params.get("cfg"));
     if (urlCfg) {
       const normalized = normalizeConfig(urlCfg);
+      if (!normalized.stickerSrc) {
+        try {
+          const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          if (prev.stickerSrc) normalized.stickerSrc = prev.stickerSrc;
+        } catch {}
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       return normalized;
     }
@@ -173,6 +204,7 @@ function buildObsUrl() {
   saveConfig();
   const url = new URL(window.location.href);
   url.searchParams.set("obs", "1");
+  url.searchParams.delete("cfg");
   const encoded = encodeConfigParam(config);
   if (encoded) {
     url.searchParams.set("cfg", encoded);
@@ -751,17 +783,14 @@ on("visual-style-select", "change", (e) => {
   applyAllSettings();
 });
 
-on("sticker-file-input", "change", (e) => {
+on("sticker-file-input", "change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    config.stickerSrc = String(reader.result || "");
-    config.stickerVisible = true;
-    saveConfig();
-    applyAllSettings();
-  };
-  reader.readAsDataURL(file);
+  const compressed = await compressImageFileToDataUrl(file, 960, 0.72);
+  config.stickerSrc = compressed;
+  config.stickerVisible = true;
+  saveConfig();
+  applyAllSettings();
 });
 
 on("sticker-visible-select", "change", (e) => {
@@ -875,12 +904,18 @@ on("reset-defaults-btn", "click", () => {
   renderEditorList();
 });
 
+on("save-config-btn", "click", () => {
+  saveConfig();
+  const fb = $("copy-feedback");
+  if (fb) fb.textContent = "Configuración guardada.";
+});
+
 on("copy-obs-url-btn", "click", async () => {
   const fullUrl = buildObsUrl();
   const fb = $("copy-feedback");
   try {
     await navigator.clipboard.writeText(fullUrl);
-    if (fb) fb.textContent = "Link con tu configuración copiado para OBS.";
+    if (fb) fb.textContent = "Link con tu configuración y arte copiado para OBS.";
   } catch {
     if (fb) fb.textContent = fullUrl;
   }
