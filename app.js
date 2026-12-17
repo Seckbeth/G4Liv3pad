@@ -1,14 +1,15 @@
-const STORAGE_KEY = "liv3pad_config_v11";
+const STORAGE_KEY = "liv3pad_config_v12";
 
+/* Escalonado tipo HORI: botón izquierdo adelantado + bloque superior/inferior escalonado como imagen 3 */
 const HORI_STAGGER_POSITIONS = [
-  { x: 20, y: 6 },
-  { x: 94, y: 0 },
-  { x: 168, y: 6 },
-  { x: 242, y: 14 },
-  { x: 42, y: 102 },
-  { x: 116, y: 96 },
-  { x: 190, y: 102 },
-  { x: 264, y: 110 }
+  { x: 14, y: 46 },
+  { x: 112, y: 6 },
+  { x: 184, y: 12 },
+  { x: 256, y: 18 },
+  { x: 328, y: 24 },
+  { x: 102, y: 108 },
+  { x: 174, y: 114 },
+  { x: 246, y: 120 }
 ];
 
 const BALL_SWATCH_COLORS = [
@@ -602,16 +603,16 @@ function pollGamepad() {
           el.classList.add("held-long");
           const chargeElapsed = heldMs - HOLD_THRESHOLD_MS;
           const completedLaps = Math.floor(chargeElapsed / LAP_DURATION_MS);
-          const glowLevel = Math.min(3.4, 1.15 + completedLaps * 0.45);
+          const glowLevel = Math.min(3.8, 1.4 + completedLaps * 0.5);
           el.style.setProperty("--charge-glow", glowLevel.toFixed(2));
         } else {
           el.classList.remove("held-long");
-          el.style.setProperty("--charge-glow", "1");
+          el.style.setProperty("--charge-glow", "1.4");
         }
       } else {
         pressStartTimes.delete(idx);
         el.classList.remove("held-long");
-        el.style.setProperty("--charge-glow", "1");
+        el.style.setProperty("--charge-glow", "1.4");
       }
     });
   }
