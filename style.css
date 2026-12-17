@@ -41,7 +41,7 @@ html, body {
   background: var(--deck-bg);
   border: 2px solid var(--deck-border);
   border-radius: 26px;
-  padding: 16px 24px 22px;
+  padding: 18px 24px 22px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
@@ -122,32 +122,35 @@ body.style-wireframe .face-btn {
   gap: 14px;
   position: relative;
   z-index: 4;
+  min-height: 46px;
 }
 
 .top-left {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  margin-left: -8px;
+  margin-left: -6px;
 }
 
+/* Renderizado suave de alta resolución sin serruchos ni pixelado forzado */
 .brand-logo-img {
-  height: 40px;
+  height: 42px;
   width: auto;
-  max-width: 175px;
+  max-width: 190px;
   object-fit: contain;
   display: block;
-  image-rendering: pixelated;
+  image-rendering: auto;
   filter:
-    drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.94))
-    drop-shadow(0 0 5px rgba(255, 255, 255, 0.45))
-    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
+    drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.95))
+    drop-shadow(0 0 6px rgba(255, 255, 255, 0.45))
+    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.75));
 }
 
 .top-center {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
 }
 
 .aux-row {
@@ -155,6 +158,7 @@ body.style-wireframe .face-btn {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  overflow: visible;
 }
 
 .aux-btn {
@@ -181,12 +185,12 @@ body.style-wireframe .face-btn {
   box-shadow: 0 0 14px var(--accent);
 }
 
-/* Liv3Pad a la derecha del botón START */
+/* Liv3Pad con espacio superior amplio para que nunca se corte la parte superior */
 .brand-script {
   font-family: "Great Vibes", "Brush Script MT", cursive;
-  font-size: 1.9rem;
-  line-height: 1;
-  padding: 2px 6px 0;
+  font-size: 1.95rem;
+  line-height: 1.25;
+  padding: 6px 8px 2px;
   margin-left: 8px;
   background: linear-gradient(135deg, #fff3b0 0%, #f5c84c 42%, #c98a12 100%);
   -webkit-background-clip: text;
@@ -234,7 +238,7 @@ body.style-wireframe .face-btn {
   z-index: 4;
 }
 
-/* Aro de palanca: solo borde exterior real, sin cono ni radar interno */
+/* Aro de palanca: solo borde exterior real */
 .lever-zone {
   width: 140px;
   height: 140px;
@@ -341,7 +345,7 @@ body.style-wireframe .face-btn {
   position: absolute;
 }
 
-/* Bola brillante estilo imagen 3 con reflejo marcado y color adaptable */
+/* Bola brillante con reflejo marcado */
 .lever-ball {
   width: var(--ball-size);
   height: var(--ball-size);
@@ -390,7 +394,6 @@ body.style-wireframe .face-btn {
   justify-content: center;
 }
 
-/* Botones sin transiciones que causen parpadeo ni diferencia entre colores */
 .arcade-btn {
   --charge-glow: 1.5;
   width: 58px;
@@ -436,7 +439,6 @@ body.text-glow-on .arcade-btn.active .btn-label {
     0 0 24px var(--btn-color, #0088ff);
 }
 
-/* Estela al mantener presionado: más gruesa y brillante */
 .arcade-btn.held-long.btn-effect-wave-hold::after {
   content: "";
   position: absolute;
