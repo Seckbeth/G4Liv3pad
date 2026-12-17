@@ -1,17 +1,19 @@
-const STORAGE_KEY = "liv3pad_config_v13";
+const STORAGE_KEY = "liv3pad_config_v15";
 
-/* Orden lógico HORI:
-   Fila superior (izq -> der): A (adelantado), B, C, D
-   Fila inferior (izq -> der): E, F, G, H */
+/* Escalonado tipo referencia:
+   - #1 (A) arriba a la izquierda (posición Y)
+   - #5 (E) abajo a la izquierda (posición B)
+   - #2,#3,#4 (B,C,D) fila superior derecha escalonada
+   - #6,#7,#8 (F,G,H) fila inferior derecha escalonada */
 const HORI_STAGGER_POSITIONS = [
-  { x: 16, y: 46 },
-  { x: 112, y: 8 },
-  { x: 186, y: 14 },
-  { x: 260, y: 20 },
-  { x: 102, y: 108 },
-  { x: 176, y: 114 },
-  { x: 250, y: 120 },
-  { x: 324, y: 126 }
+  { x: 18, y: 26 },
+  { x: 118, y: 6 },
+  { x: 194, y: 12 },
+  { x: 270, y: 18 },
+  { x: 24, y: 112 },
+  { x: 126, y: 98 },
+  { x: 202, y: 104 },
+  { x: 278, y: 110 }
 ];
 
 const BALL_SWATCH_COLORS = [
@@ -95,31 +97,67 @@ const on = (id, event, handler) => {
   if (el) el.addEventListener(event, handler);
 };
 
-let config = loadConfig();
-let listeningTarget = null;
-let draggedBtnIdx = null;
-let dragOffset = { x: 0, y: 0 };
-let connectedPads = [];
-let padActivatedByInput = false;
-const pressStartTimes = new Map();
+function encodeConfigParam(cfg) {
+  try {
+    const portable = { ...cfg };
+    if (typeof portable.stickerSrc === "string" && portable.stickerSrc.length > 25000) {
+      portable.stickerSrc = "";
+    }
+    const jsonStr = JSON.stringify(portable);
+    const bytes = new TextEncoder().encode(jsonStr);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+function decodeConfigParam(token) {
+  if (!token) return null;
+  try {
+    let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+function normalizeConfig(parsed) {
+  return {
+    ...structuredClone(DEFAULT_CONFIG),
+    ...parsed,
+    auxMap: { ...DEFAULT_CONFIG.auxMap, ...(parsed?.auxMap || {}) },
+    auxLabels: { ...DEFAULT_CONFIG.auxLabels, ...(parsed?.auxLabels || {}) },
+    customPositions: Array.isArray(parsed?.customPositions) && parsed.customPositions.length === 8
+      ? parsed.customPositions
+      : structuredClone(HORI_STAGGER_POSITIONS),
+    buttons: Array.isArray(parsed?.buttons) && parsed.buttons.length === 8
+      ? parsed.buttons
+      : structuredClone(DEFAULT_CONFIG.buttons)
+  };
+}
 
 function loadConfig() {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const urlCfg = decodeConfigParam(params.get("cfg"));
+    if (urlCfg) {
+      const normalized = normalizeConfig(urlCfg);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      return normalized;
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_CONFIG);
-    const parsed = JSON.parse(raw);
-    return {
-      ...structuredClone(DEFAULT_CONFIG),
-      ...parsed,
-      auxMap: { ...DEFAULT_CONFIG.auxMap, ...(parsed.auxMap || {}) },
-      auxLabels: { ...DEFAULT_CONFIG.auxLabels, ...(parsed.auxLabels || {}) },
-      customPositions: Array.isArray(parsed.customPositions) && parsed.customPositions.length === 8
-        ? parsed.customPositions
-        : structuredClone(HORI_STAGGER_POSITIONS),
-      buttons: Array.isArray(parsed.buttons) && parsed.buttons.length === 8
-        ? parsed.buttons
-        : structuredClone(DEFAULT_CONFIG.buttons)
-    };
+    return normalizeConfig(JSON.parse(raw));
   } catch {
     return structuredClone(DEFAULT_CONFIG);
   }
@@ -130,6 +168,25 @@ function saveConfig() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   } catch {}
 }
+
+function buildObsUrl() {
+  saveConfig();
+  const url = new URL(window.location.href);
+  url.searchParams.set("obs", "1");
+  const encoded = encodeConfigParam(config);
+  if (encoded) {
+    url.searchParams.set("cfg", encoded);
+  }
+  return url.toString();
+}
+
+let config = loadConfig();
+let listeningTarget = null;
+let draggedBtnIdx = null;
+let dragOffset = { x: 0, y: 0 };
+let connectedPads = [];
+let padActivatedByInput = false;
+const pressStartTimes = new Map();
 
 function renderSwatches() {
   const swatchRow = $("ball-swatches");
@@ -194,7 +251,6 @@ function applyAllSettings() {
   document.body.classList.toggle("gamepad-lite", config.gamepadMode === "lite");
   document.body.classList.toggle("gamepad-full", config.gamepadMode !== "lite");
 
-  // Solo se muestra una vista a la vez: Arcade Stick o Mando (Xbox / PlayStation)
   const isControllerPad = config.padType === "xbox" || config.padType === "playstation";
   const arcadeView = $("arcade-view");
   const gamepadView = $("gamepad-view");
@@ -820,14 +876,13 @@ on("reset-defaults-btn", "click", () => {
 });
 
 on("copy-obs-url-btn", "click", async () => {
-  const url = new URL(window.location.href);
-  url.searchParams.set("obs", "1");
+  const fullUrl = buildObsUrl();
   const fb = $("copy-feedback");
   try {
-    await navigator.clipboard.writeText(url.toString());
-    if (fb) fb.textContent = "Link copiado para Fuente Navegador de OBS.";
+    await navigator.clipboard.writeText(fullUrl);
+    if (fb) fb.textContent = "Link con tu configuración copiado para OBS.";
   } catch {
-    if (fb) fb.textContent = url.toString();
+    if (fb) fb.textContent = fullUrl;
   }
 });
 
