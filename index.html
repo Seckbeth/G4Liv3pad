@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=20" />
+  <link rel="stylesheet" href="./style.css?v=21" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
@@ -96,6 +96,40 @@
             </div>
           </div>
         </div>
+
+        <div class="sfc-shell hidden" id="sfc-shell">
+          <div class="sfc-shoulders">
+            <div class="sfc-shoulder" id="sfc-l" data-gp-btn="4">L</div>
+            <div class="sfc-shoulder" id="sfc-r" data-gp-btn="5">R</div>
+          </div>
+          <div class="sfc-body">
+            <div class="sfc-dpad" id="sfc-dpad">
+              <span class="sfc-dir sfc-up" id="sfc-up">▲</span>
+              <span class="sfc-dir sfc-down" id="sfc-down">▼</span>
+              <span class="sfc-dir sfc-left" id="sfc-left">◀</span>
+              <span class="sfc-dir sfc-right" id="sfc-right">▶</span>
+              <span class="sfc-dpad-hub"></span>
+            </div>
+
+            <div class="sfc-center-pills">
+              <div class="sfc-pill-group">
+                <button type="button" class="sfc-pill" id="sfc-select" data-gp-btn="8"></button>
+                <span>SELECT</span>
+              </div>
+              <div class="sfc-pill-group">
+                <button type="button" class="sfc-pill" id="sfc-start" data-gp-btn="9"></button>
+                <span>START</span>
+              </div>
+            </div>
+
+            <div class="sfc-face-cluster">
+              <button type="button" class="sfc-btn sfc-x" id="sfc-x" data-gp-btn="3">X</button>
+              <button type="button" class="sfc-btn sfc-y" id="sfc-y" data-gp-btn="2">Y</button>
+              <button type="button" class="sfc-btn sfc-a" id="sfc-a" data-gp-btn="1">A</button>
+              <button type="button" class="sfc-btn sfc-b" id="sfc-b" data-gp-btn="0">B</button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -112,6 +146,7 @@
           <span>Tipo de mando:</span>
           <select id="pad-type-select">
             <option value="arcade">Arcade Stick</option>
+            <option value="sfc">Mando SFC (SNES)</option>
             <option value="xbox">Mando Xbox</option>
             <option value="playstation">Mando PlayStation</option>
           </select>
@@ -174,7 +209,12 @@
       </div>
 
       <div class="panel-section">
-        <h3>Palanca y aro</h3>
+        <h3>Palanca, aro y tamaños</h3>
+
+        <label class="field-row">
+          <span>Tamaño palanca / aro (<span id="lever-scale-val">100</span>%):</span>
+          <input type="range" id="lever-scale-input" min="60" max="150" step="5" value="100" />
+        </label>
 
         <label class="field-row">
           <span>Acabado de la bola:</span>
@@ -224,7 +264,7 @@
       </div>
 
       <div class="panel-section">
-        <h3>Botones, disposición y carga (0.5s)</h3>
+        <h3>Botones, auxiliares y carga (0.5s)</h3>
 
         <label class="field-row">
           <span>Cantidad (2 - 8):</span>
@@ -237,6 +277,16 @@
             <option value="7">7 botones</option>
             <option value="8" selected>8 botones</option>
           </select>
+        </label>
+
+        <label class="field-row">
+          <span>Tamaño botones acción (<span id="btn-scale-val">100</span>%):</span>
+          <input type="range" id="btn-scale-input" min="70" max="160" step="5" value="100" />
+        </label>
+
+        <label class="field-row">
+          <span>Tamaño COIN / SYS / START (<span id="aux-scale-val">100</span>%):</span>
+          <input type="range" id="aux-scale-input" min="70" max="160" step="5" value="100" />
         </label>
 
         <label class="field-row">
@@ -293,6 +343,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=20"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>
