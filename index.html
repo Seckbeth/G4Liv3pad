@@ -10,34 +10,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="notranslate">
+<body class="notranslate style-color pad-arcade">
   <div id="app" class="app">
-    <!-- Marca limpia sin caja estorbosa: logo fijo + Liv3Pad cursivo dorado -->
-    <div class="brand-floating">
-      <img id="brand-logo-img" class="brand-logo-img" src="logo.png" alt="Logo" />
-      <span class="brand-script">Liv3Pad</span>
-      <span class="status-dot" id="gp-status" title="Estado del mando">Control</span>
-      <button type="button" id="toggle-panel-btn" class="btn-config" title="Configurar">⚙</button>
-    </div>
-
-    <!-- Cuerpo principal estilo HORI con arte/pegatina de fondo en capa inferior -->
+    <!-- Cuerpo principal del pad -->
     <main class="stick-deck" id="stick-deck">
       <div class="deck-artwork-layer" id="deck-artwork-layer"></div>
 
-      <div class="aux-row">
-        <button type="button" class="aux-btn" id="aux-coin" data-aux="coin">
-          <span class="aux-label">COIN</span>
-        </button>
-        <button type="button" class="aux-btn aux-sys" id="aux-sys" data-aux="sys">
-          <span class="aux-label">PS / X</span>
-        </button>
-        <button type="button" class="aux-btn aux-start" id="aux-start" data-aux="start">
-          <span class="aux-label">START</span>
-        </button>
+      <!-- Barra superior: Logo izquierda | Coin/Sys/Start + Liv3Pad centro | Estado y Ajustes derecha -->
+      <div class="top-bar">
+        <div class="top-left">
+          <img id="brand-logo-img" class="brand-logo-img" src="logo.png" alt="Logo" />
+        </div>
+
+        <div class="top-center">
+          <div class="aux-row">
+            <button type="button" class="aux-btn" id="aux-coin" data-aux="coin">
+              <span class="aux-label">COIN</span>
+            </button>
+            <button type="button" class="aux-btn aux-sys" id="aux-sys" data-aux="sys">
+              <span class="aux-label">PS / X</span>
+            </button>
+            <button type="button" class="aux-btn aux-start" id="aux-start" data-aux="start">
+              <span class="aux-label">START</span>
+            </button>
+          </div>
+          <div class="brand-script">Liv3Pad</div>
+        </div>
+
+        <div class="top-right">
+          <span class="status-dot" id="gp-status" title="Estado del mando">Sin control</span>
+          <button type="button" id="toggle-panel-btn" class="btn-config" title="Ajustes">⚙</button>
+        </div>
       </div>
 
       <div class="play-area">
-        <!-- Palanca con aro neón -->
+        <!-- Palanca con aro compacto -->
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
             <div class="lever-gate" id="lever-gate">
@@ -55,23 +62,40 @@
     <!-- Panel de configuración -->
     <aside class="config-panel hidden" id="config-panel">
       <div class="panel-header">
-        <h2>Configuración Liv3Pad</h2>
+        <h2>Ajustes Liv3Pad</h2>
         <button type="button" id="close-panel-btn" class="btn-small">✕</button>
       </div>
 
       <div class="panel-section">
-        <h3>Arte / pegatina de fondo y stream</h3>
+        <h3>Tipo de mando y estilo visual</h3>
 
         <label class="field-row">
-          <span>Subir arte / pegatina:</span>
+          <span>Tipo de mando:</span>
+          <select id="pad-type-select">
+            <option value="arcade">Arcade Stick</option>
+            <option value="xbox">Mando Xbox</option>
+            <option value="playstation">Mando PlayStation</option>
+          </select>
+        </label>
+
+        <label class="field-row">
+          <span>Estilo visual:</span>
+          <select id="visual-style-select">
+            <option value="color">Color sólido</option>
+            <option value="wireframe">Líneas transparentes</option>
+          </select>
+        </label>
+
+        <label class="field-row">
+          <span>Arte / pegatina:</span>
           <input type="file" id="sticker-file-input" accept="image/*" />
         </label>
 
         <label class="field-row">
           <span>Ver arte en el pad:</span>
           <select id="sticker-visible-select">
-            <option value="on">Visible (pintura de fondo)</option>
-            <option value="off">Oculto (solo botones y stick)</option>
+            <option value="on">Visible</option>
+            <option value="off">Oculto (solo mando)</option>
           </select>
         </label>
 
@@ -87,7 +111,7 @@
       </div>
 
       <div class="panel-section">
-        <h3>Palanca y aro neón</h3>
+        <h3>Palanca y aro</h3>
 
         <label class="field-row">
           <span>Acabado de la bola:</span>
@@ -105,8 +129,8 @@
         <div class="swatch-row" id="ball-swatches" title="Colores de bola arcade"></div>
 
         <label class="field-row">
-          <span>Tamaño de la bola (<span id="ball-size-val">54</span>px):</span>
-          <input type="range" id="ball-size-input" min="40" max="82" step="2" value="54" />
+          <span>Tamaño de la bola (<span id="ball-size-val">44</span>px):</span>
+          <input type="range" id="ball-size-input" min="32" max="64" step="2" value="44" />
         </label>
 
         <label class="field-row">
@@ -137,18 +161,18 @@
       </div>
 
       <div class="panel-section">
-        <h3>Botones, disposición y efectos</h3>
+        <h3>Botones, disposición y carga (0.5s)</h3>
 
         <label class="field-row">
           <span>Cantidad (2 - 8):</span>
           <select id="btn-count-select">
             <option value="2">2 botones</option>
             <option value="3">3 botones</option>
-            <option value="4">4 botones (Neo Geo / KOF)</option>
+            <option value="4">4 botones</option>
             <option value="5">5 botones</option>
-            <option value="6">6 botones (Clásico arcade)</option>
+            <option value="6">6 botones</option>
             <option value="7">7 botones</option>
-            <option value="8" selected>8 botones (Estilo HORI)</option>
+            <option value="8" selected>8 botones</option>
           </select>
         </label>
 
@@ -163,9 +187,9 @@
         </label>
 
         <label class="field-row">
-          <span>Efecto al pulsar / +1s:</span>
+          <span>Efecto al pulsar / 0.5s:</span>
           <select id="btn-effect-select">
-            <option value="wave-hold">Onda + estela (+1s)</option>
+            <option value="wave-hold">Onda + carga giratoria (0.5s)</option>
             <option value="wave-only">Solo onda circular</option>
             <option value="glow">Resplandor suave</option>
             <option value="off">Desactivado</option>
@@ -193,7 +217,7 @@
           <button type="button" id="reset-defaults-btn" class="btn-small">Restablecer</button>
         </div>
         <p class="hint">
-          En modo <strong>Libre</strong> arrastra cada botón donde quieras. Mantén un botón +1s para ver la estela.
+          Mantén un botón 0.5s para cargar su estela. En modo <strong>Libre</strong> arrastra los botones.
         </p>
         <div id="button-editor-list" class="editor-list"></div>
       </div>
