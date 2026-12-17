@@ -1,6 +1,5 @@
-const STORAGE_KEY = "g4liv3pad_config_v2";
+const STORAGE_KEY = "liv3pad_config_v4";
 
-// Posiciones por defecto tipo curva / escalera HORI dentro de un contenedor de 430x175
 const HORI_CURVE_POSITIONS = [
   { x: 18, y: 18 },
   { x: 96, y: 8 },
@@ -12,12 +11,27 @@ const HORI_CURVE_POSITIONS = [
   { x: 260, y: 102 }
 ];
 
+const BALL_SWATCH_COLORS = [
+  "#ff1e7a",
+  "#ff1e1e",
+  "#0088ff",
+  "#00c853",
+  "#ffd000",
+  "#1c2029",
+  "#f4f7fc",
+  "#9333ea",
+  "#ff8c00",
+  "#cbd5e1"
+];
+
 const DEFAULT_CONFIG = {
   buttonCount: 8,
   layoutMode: "layout-hori",
-  btnRingMode: "trail",
+  btnEffect: "ring",
   textGlow: "on",
-  leverStyle: "style-ball",
+  ballFinish: "finish-gloss",
+  ballColor: "#0088ff",
+  ballSize: 54,
   ringMode: "mode-spin",
   ringColor: "#00a2ff",
   ringSpeed: 0.8,
@@ -54,12 +68,13 @@ let dragOffset = { x: 0, y: 0 };
 
 const buttonsStage = document.getElementById("buttons-stage");
 const neonRing = document.getElementById("neon-ring");
-const leverTop = document.getElementById("lever-top");
+const leverBall = document.getElementById("lever-ball");
 const leverShaft = document.getElementById("lever-shaft");
 const gpStatus = document.getElementById("gp-status");
 const axisDebug = document.getElementById("axis-debug");
 const configPanel = document.getElementById("config-panel");
 const editorList = document.getElementById("button-editor-list");
+const swatchRow = document.getElementById("ball-swatches");
 
 function loadConfig() {
   try {
@@ -87,17 +102,36 @@ function saveConfig() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
 }
 
+function renderSwatches() {
+  swatchRow.innerHTML = "";
+  BALL_SWATCH_COLORS.forEach((hex) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "swatch-dot";
+    dot.style.background = hex;
+    dot.title = hex;
+    dot.addEventListener("click", () => {
+      config.ballColor = hex;
+      saveConfig();
+      applyAllSettings();
+    });
+    swatchRow.appendChild(dot);
+  });
+}
+
 function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-color", config.ringColor);
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
+  document.documentElement.style.setProperty("--ball-color", config.ballColor);
+  document.documentElement.style.setProperty("--ball-size", `${config.ballSize}px`);
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
 
-  neonRing.classList.remove("mode-spin", "mode-pulse", "mode-solid", "mode-off");
+  neonRing.classList.remove("mode-spin", "mode-spin-single", "mode-pulse", "mode-solid", "mode-off");
   neonRing.classList.add(config.ringMode);
 
-  leverTop.classList.remove("style-ball", "style-bat", "style-cyber", "style-arrows");
-  leverTop.classList.add(config.leverStyle);
+  leverBall.classList.remove("finish-gloss", "finish-matte");
+  leverBall.classList.add(config.ballFinish);
 
   const coinEl = document.getElementById("aux-coin");
   const sysEl = document.getElementById("aux-sys");
@@ -123,7 +157,7 @@ function renderButtons() {
   for (let i = 0; i < count; i++) {
     const item = config.buttons[i];
     const btn = document.createElement("div");
-    btn.className = `arcade-btn btn-effect-${config.btnRingMode}`;
+    btn.className = `arcade-btn btn-effect-${config.btnEffect}`;
     btn.dataset.idx = String(i);
     btn.style.setProperty("--btn-color", item.color);
 
@@ -265,34 +299,36 @@ function highlightMapBtn(btn) {
 }
 
 function syncControlsToUI() {
-  document.getElementById("lever-style-select").value = config.leverStyle;
+  document.getElementById("ball-finish-select").value = config.ballFinish;
+  document.getElementById("ball-color-input").value = config.ballColor;
+  document.getElementById("ball-size-input").value = String(config.ballSize);
+  document.getElementById("ball-size-val").textContent = String(config.ballSize);
   document.getElementById("ring-mode-select").value = config.ringMode;
   document.getElementById("ring-color-input").value = config.ringColor;
   document.getElementById("ring-speed-input").value = String(config.ringSpeed);
   document.getElementById("speed-val").textContent = String(config.ringSpeed);
   document.getElementById("btn-count-select").value = String(config.buttonCount);
   document.getElementById("layout-mode-select").value = config.layoutMode;
-  document.getElementById("btn-ring-mode-select").value = config.btnRingMode;
+  document.getElementById("btn-effect-select").value = config.btnEffect;
   document.getElementById("text-glow-select").value = config.textGlow;
   document.getElementById("show-coin").checked = config.showCoin;
   document.getElementById("show-sys").checked = config.showSys;
   document.getElementById("show-start").checked = config.showStart;
 }
 
-// Convierte valor de sombrero / hat switch (ej. axes[9]) a vector X, Y
 function hatValueToXY(val) {
   if (typeof val !== "number" || Number.isNaN(val) || val > 1.2) {
     return { x: 0, y: 0 };
   }
   const steps = [
-    { x: 0, y: -1 },   // -1.00 -> Arriba
-    { x: 1, y: -1 },   // -0.71 -> Arriba-Derecha
-    { x: 1, y: 0 },    // -0.43 -> Derecha
-    { x: 1, y: 1 },    // -0.14 -> Abajo-Derecha
-    { x: 0, y: 1 },    // +0.14 -> Abajo
-    { x: -1, y: 1 },   // +0.43 -> Abajo-Izquierda
-    { x: -1, y: 0 },   // +0.71 -> Izquierda
-    { x: -1, y: -1 }   // +1.00 -> Arriba-Izquierda
+    { x: 0, y: -1 },
+    { x: 1, y: -1 },
+    { x: 1, y: 0 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+    { x: -1, y: 1 },
+    { x: -1, y: 0 },
+    { x: -1, y: -1 }
   ];
   const mapped = Math.round(((val + 1) / 2) * 7);
   return steps[Math.max(0, Math.min(7, mapped))] || { x: 0, y: 0 };
@@ -302,7 +338,6 @@ function readStickAxes(gp) {
   let x = 0;
   let y = 0;
 
-  // 1) Ejes analógicos estándar (0 y 1)
   const ax0 = gp.axes[0] || 0;
   const ax1 = gp.axes[1] || 0;
   if (Math.abs(ax0) > 0.14 || Math.abs(ax1) > 0.14) {
@@ -310,7 +345,6 @@ function readStickAxes(gp) {
     y = ax1;
   }
 
-  // 2) Eje sombrero / POV (habitual en palancas arcade y Hori en axes[9])
   if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.axes.length > 9) {
     const hat = hatValueToXY(gp.axes[9]);
     if (hat.x !== 0 || hat.y !== 0) {
@@ -319,7 +353,6 @@ function readStickAxes(gp) {
     }
   }
 
-  // 3) D-pad como botones (12..15)
   if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.buttons.length >= 16) {
     const up = gp.buttons[12]?.pressed ? -1 : 0;
     const down = gp.buttons[13]?.pressed ? 1 : 0;
@@ -367,8 +400,8 @@ function pollGamepad() {
   const { x, y } = readStickAxes(gp);
   axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
 
-  leverTop.style.transform = `translate(${x * 22}px, ${y * 22}px)`;
-  leverShaft.style.transform = `translate(${x * 11}px, ${y * 11}px)`;
+  leverBall.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
+  leverShaft.style.transform = `translate(${x * 10}px, ${y * 10}px)`;
 
   buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
     const idx = Number(el.dataset.idx);
@@ -396,8 +429,21 @@ document.getElementById("close-panel-btn").addEventListener("click", () => {
   configPanel.classList.add("hidden");
 });
 
-document.getElementById("lever-style-select").addEventListener("change", (e) => {
-  config.leverStyle = e.target.value;
+document.getElementById("ball-finish-select").addEventListener("change", (e) => {
+  config.ballFinish = e.target.value;
+  saveConfig();
+  applyAllSettings();
+});
+
+document.getElementById("ball-color-input").addEventListener("input", (e) => {
+  config.ballColor = e.target.value;
+  saveConfig();
+  applyAllSettings();
+});
+
+document.getElementById("ball-size-input").addEventListener("input", (e) => {
+  config.ballSize = Number(e.target.value);
+  document.getElementById("ball-size-val").textContent = String(config.ballSize);
   saveConfig();
   applyAllSettings();
 });
@@ -433,8 +479,8 @@ document.getElementById("layout-mode-select").addEventListener("change", (e) => 
   renderButtons();
 });
 
-document.getElementById("btn-ring-mode-select").addEventListener("change", (e) => {
-  config.btnRingMode = e.target.value;
+document.getElementById("btn-effect-select").addEventListener("change", (e) => {
+  config.btnEffect = e.target.value;
   saveConfig();
   renderButtons();
 });
@@ -475,5 +521,6 @@ if (new URLSearchParams(window.location.search).get("obs") === "1") {
   document.body.classList.add("obs-clean");
 }
 
+renderSwatches();
 applyAllSettings();
 requestAnimationFrame(pollGamepad);
