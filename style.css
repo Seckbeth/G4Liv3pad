@@ -1,5 +1,5 @@
 :root {
-  --deck-bg: rgba(18, 21, 28, 0.92);
+  --deck-bg: rgba(18, 21, 28, 0.94);
   --deck-border: rgba(255, 255, 255, 0.14);
   --panel-bg: #13161e;
   --accent: #0088ff;
@@ -7,8 +7,7 @@
   --ring-speed: 0.8s;
   --ball-color: #0088ff;
   --ball-size: 54px;
-  --logo-size: 44px;
-  --sticker-size: 76px;
+  --sticker-alpha: 0.85;
 }
 
 * {
@@ -33,59 +32,44 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 10px;
   position: relative;
 }
 
-/* Marca superior: Logo arriba + Liv3Pad debajo */
-.brand-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  margin-bottom: 10px;
-  background: rgba(13, 16, 22, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 8px 18px 10px;
-  border-radius: 18px;
-  backdrop-filter: blur(6px);
-}
-
-.brand-logo-wrap {
+/* Marca flotante sin caja pesada: logo fijo + Liv3Pad cursivo dorado */
+.brand-floating {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 28px;
+  gap: 10px;
+  margin-bottom: 6px;
 }
 
 .brand-logo-img {
-  height: var(--logo-size);
+  height: 34px;
   width: auto;
-  max-width: 240px;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.75));
 }
 
-.brand-sub {
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  font-size: 1rem;
-  color: #ffffff;
-  line-height: 1.1;
+.brand-script {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: 2.05rem;
+  line-height: 1;
+  padding-right: 4px;
+  background: linear-gradient(135deg, #fff3b0 0%, #f5c84c 42%, #c98a12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(245, 200, 76, 0.35));
 }
 
-.header-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 5px;
-}
-
-.status-pill {
-  font-size: 0.74rem;
-  color: #b7c2d6;
-  padding: 3px 10px;
-  background: rgba(255, 255, 255, 0.06);
+.status-dot {
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  background: rgba(15, 18, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
@@ -98,9 +82,9 @@ html, body {
 }
 
 .btn-config {
-  background: var(--accent);
+  background: rgba(0, 136, 255, 0.85);
   color: #fff;
-  padding: 4px 10px;
+  padding: 4px 8px;
   font-size: 0.76rem;
 }
 
@@ -114,47 +98,47 @@ html, body {
   background: var(--deck-bg);
   border: 2px solid var(--deck-border);
   border-radius: 26px;
-  padding: 16px 26px 24px;
+  padding: 14px 26px 24px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 660px;
+  min-width: 670px;
+  overflow: hidden;
 }
 
-/* Pegatina flotante encima del pad */
-.sticker-overlay {
+/* Capa 1 (fondo): arte / pegatina del stick, nunca tapa botones ni palanca */
+.deck-artwork-layer {
   position: absolute;
-  width: var(--sticker-size);
-  height: auto;
-  max-height: 180px;
-  object-fit: contain;
-  z-index: 15;
-  cursor: grab;
-  user-select: none;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: var(--sticker-alpha);
 }
 
-.sticker-overlay:active {
-  cursor: grabbing;
+.deck-artwork-layer.hidden-art {
+  display: none;
 }
 
+/* Capa 2: botones auxiliares centrados arriba */
 .aux-row {
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding-right: 8px;
+  justify-content: center;
+  gap: 12px;
   position: relative;
-  z-index: 5;
+  z-index: 4;
 }
 
 .aux-btn {
-  min-width: 64px;
+  min-width: 66px;
   height: 26px;
   padding: 0 10px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: #222734;
+  background: rgba(28, 33, 45, 0.9);
   color: #d6deed;
   font-size: 0.7rem;
   font-weight: 700;
@@ -173,12 +157,13 @@ html, body {
   box-shadow: 0 0 16px var(--accent);
 }
 
+/* Capa 3: palanca y botones encima del arte */
 .play-area {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: 32px;
   position: relative;
-  z-index: 5;
+  z-index: 4;
 }
 
 /* Palanca con aro neón */
@@ -268,8 +253,8 @@ html, body {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: #11151d;
-  border: 2px solid rgba(255, 255, 255, 0.12);
+  background: rgba(17, 21, 29, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.14);
   position: relative;
   display: flex;
   align-items: center;
@@ -324,13 +309,13 @@ html, body {
 .buttons-stage {
   position: relative;
   width: 430px;
-  height: 175px;
+  height: 184px;
 }
 
 .buttons-stage.layout-grid2 {
   display: grid;
   grid-template-columns: repeat(4, 68px);
-  gap: 14px 18px;
+  gap: 16px 18px;
   align-content: center;
   justify-content: center;
 }
@@ -347,18 +332,24 @@ html, body {
   width: 66px;
   height: 66px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #2f3749, #171b24 78%);
+  background: radial-gradient(circle at 30% 25%, rgba(47, 55, 73, 0.95), rgba(20, 24, 34, 0.96) 78%);
   border: 3px solid var(--btn-color, #0088ff);
   color: #f4f7fd;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: 0 6px 0 #0b0d12, 0 10px 18px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 6px 0 #0b0d12, 0 10px 18px rgba(0, 0, 0, 0.55);
   transition: transform 0.06s ease, box-shadow 0.08s ease, background 0.08s ease;
   user-select: none;
+  z-index: 2;
+}
+
+.btn-label {
+  position: relative;
+  z-index: 3;
 }
 
 body.text-glow-on .arcade-btn .btn-label {
@@ -369,25 +360,50 @@ body.text-glow-on .arcade-btn.active .btn-label {
   text-shadow: 0 0 12px #ffffff, 0 0 22px var(--btn-color, #0088ff);
 }
 
-.arcade-btn.active.btn-effect-ring {
+/* Onda circular limpia al pulsar */
+.arcade-btn.active.btn-effect-wave-only,
+.arcade-btn.active.btn-effect-wave-hold {
   transform: translateY(3px) scale(0.97);
-  background: color-mix(in srgb, var(--btn-color, #0088ff) 35%, #161a24);
+  background: color-mix(in srgb, var(--btn-color, #0088ff) 28%, #161a24);
   box-shadow:
     0 2px 0 #0b0d12,
-    0 0 0 4px rgba(17, 21, 29, 0.9),
+    0 0 0 4px rgba(17, 21, 29, 0.85),
     0 0 0 7px var(--btn-color, #0088ff),
-    0 0 20px var(--btn-color, #0088ff);
+    0 0 22px var(--btn-color, #0088ff);
 }
 
+/* Estela giratoria del color del botón al mantener pulsado +1 segundo */
+.arcade-btn.held-long.btn-effect-wave-hold::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 165deg,
+    color-mix(in srgb, var(--btn-color, #0088ff) 60%, transparent) 250deg,
+    var(--btn-color, #0088ff) 335deg,
+    #ffffff 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: spinRing 0.55s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Resplandor suave al pulsar */
 .arcade-btn.active.btn-effect-glow {
   transform: translateY(3px) scale(0.97);
-  background: color-mix(in srgb, var(--btn-color, #0088ff) 45%, #151922);
+  background: color-mix(in srgb, var(--btn-color, #0088ff) 42%, #151922);
   box-shadow:
     0 2px 0 #0b0d12,
     0 0 20px var(--btn-color, #0088ff),
-    0 0 36px var(--btn-color, #0088ff);
+    0 0 34px var(--btn-color, #0088ff);
 }
 
+/* Sin efecto extra */
 .arcade-btn.active.btn-effect-off {
   transform: translateY(3px) scale(0.97);
   background: #283042;
@@ -607,7 +623,9 @@ body.text-glow-on .arcade-btn.active .btn-label {
   min-height: 15px;
 }
 
-body.obs-clean .brand-header,
+/* En modo OBS (?obs=1) se oculta el botón configurar y el panel, pero queda el logo + Liv3Pad dorado */
+body.obs-clean .btn-config,
+body.obs-clean .status-dot,
 body.obs-clean .config-panel {
   display: none !important;
 }
