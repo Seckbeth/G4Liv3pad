@@ -5,26 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
   <title>Liv3Pad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="notranslate">
   <div id="app" class="app">
-    <!-- Marca arriba: tu imagen de logo + Liv3Pad debajo -->
-    <header class="brand-header">
-      <div class="brand-logo-wrap" aria-label="Liv3Pad">
-        <img id="brand-logo-img" class="brand-logo-img" src="logo.png" alt="Logo" />
-      </div>
-      <div class="brand-sub">Liv3Pad</div>
-      <div class="header-meta">
-        <span class="status-pill" id="gp-status">Pulsa un botón en tu control</span>
-        <button type="button" id="toggle-panel-btn" class="btn-config">⚙ Configurar</button>
-      </div>
-    </header>
+    <!-- Marca limpia sin caja estorbosa: logo fijo + Liv3Pad cursivo dorado -->
+    <div class="brand-floating">
+      <img id="brand-logo-img" class="brand-logo-img" src="logo.png" alt="Logo" />
+      <span class="brand-script">Liv3Pad</span>
+      <span class="status-dot" id="gp-status" title="Estado del mando">Control</span>
+      <button type="button" id="toggle-panel-btn" class="btn-config" title="Configurar">⚙</button>
+    </div>
 
-    <!-- Cuerpo principal estilo HORI -->
+    <!-- Cuerpo principal estilo HORI con arte/pegatina de fondo en capa inferior -->
     <main class="stick-deck" id="stick-deck">
-      <!-- Pegatina flotante encima del pad (no es fondo) -->
-      <img id="sticker-el" class="sticker-overlay hidden" alt="Pegatina" />
+      <div class="deck-artwork-layer" id="deck-artwork-layer"></div>
 
       <div class="aux-row">
         <button type="button" class="aux-btn" id="aux-coin" data-aux="coin">
@@ -62,36 +60,30 @@
       </div>
 
       <div class="panel-section">
-        <h3>Logo y pegatina</h3>
+        <h3>Arte / pegatina de fondo y stream</h3>
 
         <label class="field-row">
-          <span>Subir logo (PNG/JPG):</span>
-          <input type="file" id="logo-file-input" accept="image/*" />
-        </label>
-
-        <label class="field-row">
-          <span>Alto del logo (<span id="logo-size-val">44</span>px):</span>
-          <input type="range" id="logo-size-input" min="24" max="90" step="2" value="44" />
-        </label>
-
-        <label class="field-row">
-          <span>Subir pegatina:</span>
+          <span>Subir arte / pegatina:</span>
           <input type="file" id="sticker-file-input" accept="image/*" />
         </label>
 
         <label class="field-row">
-          <span>Tamaño pegatina (<span id="sticker-size-val">76</span>px):</span>
-          <input type="range" id="sticker-size-input" min="32" max="170" step="2" value="76" />
+          <span>Ver arte en el pad:</span>
+          <select id="sticker-visible-select">
+            <option value="on">Visible (pintura de fondo)</option>
+            <option value="off">Oculto (solo botones y stick)</option>
+          </select>
+        </label>
+
+        <label class="field-row">
+          <span>Opacidad del arte (<span id="sticker-alpha-val">85</span>%):</span>
+          <input type="range" id="sticker-alpha-input" min="15" max="100" step="5" value="85" />
         </label>
 
         <div class="field-row">
-          <span>Pegatina en pad:</span>
-          <div style="display:flex; gap:6px;">
-            <button type="button" id="toggle-sticker-btn" class="btn-small">Mostrar/Ocultar</button>
-            <button type="button" id="clear-sticker-btn" class="btn-small">Quitar</button>
-          </div>
+          <span>Quitar arte cargado:</span>
+          <button type="button" id="clear-sticker-btn" class="btn-small">Limpiar</button>
         </div>
-        <p class="hint">Arrastra la pegatina directamente encima del pad para acomodarla.</p>
       </div>
 
       <div class="panel-section">
@@ -145,7 +137,7 @@
       </div>
 
       <div class="panel-section">
-        <h3>Botones, disposición y brillo</h3>
+        <h3>Botones, disposición y efectos</h3>
 
         <label class="field-row">
           <span>Cantidad (2 - 8):</span>
@@ -163,26 +155,27 @@
         <label class="field-row">
           <span>Disposición:</span>
           <select id="layout-mode-select">
-            <option value="layout-hori">Curva / Escalera HORI</option>
-            <option value="layout-grid2">2 filas arcade</option>
+            <option value="layout-hori">Escalonada HORI</option>
+            <option value="layout-grid2">2 filas alineadas</option>
             <option value="layout-row">Fila horizontal</option>
             <option value="layout-custom">Libre (arrastra botones)</option>
           </select>
         </label>
 
         <label class="field-row">
-          <span>Al mantener pulsado:</span>
+          <span>Efecto al pulsar / +1s:</span>
           <select id="btn-effect-select">
-            <option value="ring">Aro circular al mantener</option>
-            <option value="glow">Resplandor del color</option>
-            <option value="off">Apagado</option>
+            <option value="wave-hold">Onda + estela (+1s)</option>
+            <option value="wave-only">Solo onda circular</option>
+            <option value="glow">Resplandor suave</option>
+            <option value="off">Desactivado</option>
           </select>
         </label>
 
         <label class="field-row">
           <span>Brillo de las letras:</span>
           <select id="text-glow-select">
-            <option value="on">Activado (brillo en letras)</option>
+            <option value="on">Activado</option>
             <option value="off">Normal</option>
           </select>
         </label>
@@ -200,7 +193,7 @@
           <button type="button" id="reset-defaults-btn" class="btn-small">Restablecer</button>
         </div>
         <p class="hint">
-          En modo <strong>Libre</strong> puedes arrastrar cada botón donde quieras.
+          En modo <strong>Libre</strong> arrastra cada botón donde quieras. Mantén un botón +1s para ver la estela.
         </p>
         <div id="button-editor-list" class="editor-list"></div>
       </div>
