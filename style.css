@@ -50,7 +50,6 @@ html, body {
   overflow: hidden;
 }
 
-/* Modo líneas transparentes: solo bordes sin relleno ni radar en el centro */
 body.style-wireframe .stick-deck {
   background: transparent;
   border: 1.5px solid rgba(255, 255, 255, 0.36);
@@ -132,7 +131,6 @@ body.style-wireframe .face-btn {
   margin-left: -6px;
 }
 
-/* Renderizado suave de alta resolución sin serruchos ni pixelado forzado */
 .brand-logo-img {
   height: 42px;
   width: auto;
@@ -185,7 +183,6 @@ body.style-wireframe .face-btn {
   box-shadow: 0 0 14px var(--accent);
 }
 
-/* Liv3Pad con espacio superior amplio para que nunca se corte la parte superior */
 .brand-script {
   font-family: "Great Vibes", "Brush Script MT", cursive;
   font-size: 1.95rem;
@@ -238,7 +235,6 @@ body.style-wireframe .face-btn {
   z-index: 4;
 }
 
-/* Aro de palanca: solo borde exterior real */
 .lever-zone {
   width: 140px;
   height: 140px;
@@ -345,7 +341,6 @@ body.style-wireframe .face-btn {
   position: absolute;
 }
 
-/* Bola brillante con reflejo marcado */
 .lever-ball {
   width: var(--ball-size);
   height: var(--ball-size);
@@ -374,8 +369,8 @@ body.style-wireframe .face-btn {
 
 .buttons-stage {
   position: relative;
-  width: 455px;
-  height: 186px;
+  width: 465px;
+  height: 190px;
 }
 
 .buttons-stage.layout-grid2 {
@@ -487,7 +482,6 @@ body.text-glow-on .arcade-btn.active .btn-label {
   cursor: grabbing;
 }
 
-/* Vista de control (Xbox / PlayStation) */
 .gamepad-view {
   position: relative;
   z-index: 4;
@@ -645,7 +639,6 @@ body.gamepad-lite .ctrl-center-badge {
   display: none;
 }
 
-/* Panel lateral */
 .config-panel {
   position: fixed;
   top: 12px;
@@ -687,10 +680,10 @@ body.gamepad-lite .ctrl-center-badge {
 }
 
 .btn-small {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
-  padding: 5px 9px;
-  font-size: 0.76rem;
+  padding: 6px 10px;
+  font-size: 0.78rem;
 }
 
 .panel-section {
@@ -827,7 +820,7 @@ body.gamepad-lite .ctrl-center-badge {
 .panel-footer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   margin-top: auto;
 }
 
