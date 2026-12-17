@@ -1,4 +1,10 @@
-const STORAGE_KEY = "liv3pad_config_v18";
+const STORAGE_KEY = "liv3pad_config_v20";
+
+const ART_PRESET_URLS = [
+  "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
+  "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof98.jpg",
+  "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/samuraishodowniv.jpg"
+];
 
 const HORI_STAGGER_POSITIONS = [
   { x: 18, y: 26 },
@@ -101,7 +107,6 @@ function readFileAsDataUrl(file) {
   });
 }
 
-/* Guarda solo lo que cambió respecto a DEFAULT_CONFIG y omite base64 para mantener el link corto */
 function getCompactDiff(cfg) {
   const diff = {};
   const scalarKeys = [
@@ -284,6 +289,26 @@ function applyGamepadLabelsAndColors() {
   if (rb) rb.textContent = isPS ? "R1" : "RB";
   if (lt) lt.textContent = isPS ? "L2" : "LT";
   if (rt) rt.textContent = isPS ? "R2" : "RT";
+}
+
+function syncArtworkControls() {
+  const presetSelect = $("art-preset-select");
+  const urlInput = $("art-url-input");
+  const src = config.stickerSrc || "";
+
+  if (presetSelect) {
+    if (!src) {
+      presetSelect.value = "";
+    } else if (ART_PRESET_URLS.includes(src)) {
+      presetSelect.value = src;
+    } else {
+      presetSelect.value = "custom";
+    }
+  }
+
+  if (urlInput) {
+    urlInput.value = src.startsWith("data:") ? "" : src;
+  }
 }
 
 function applyAllSettings() {
@@ -525,6 +550,7 @@ function syncControlsToUI() {
   setVal("pad-type-select", config.padType || "arcade");
   setVal("gamepad-mode-select", config.gamepadMode || "full");
   setVal("visual-style-select", config.visualStyle || "color");
+  syncArtworkControls();
   setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
   setVal("sticker-alpha-input", String(config.stickerAlpha));
   setTxt("sticker-alpha-val", String(config.stickerAlpha));
@@ -795,6 +821,23 @@ on("gamepad-mode-select", "change", (e) => {
 
 on("visual-style-select", "change", (e) => {
   config.visualStyle = e.target.value;
+  saveConfig();
+  applyAllSettings();
+});
+
+on("art-preset-select", "change", (e) => {
+  const val = e.target.value;
+  if (val === "custom") return;
+  config.stickerSrc = val;
+  if (val) config.stickerVisible = true;
+  saveConfig();
+  applyAllSettings();
+});
+
+on("art-url-input", "change", (e) => {
+  const val = String(e.target.value || "").trim();
+  config.stickerSrc = val;
+  if (val) config.stickerVisible = true;
   saveConfig();
   applyAllSettings();
 });
