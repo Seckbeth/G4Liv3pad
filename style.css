@@ -7,6 +7,8 @@
   --ring-speed: 0.8s;
   --ball-color: #0088ff;
   --ball-size: 54px;
+  --logo-size: 44px;
+  --sticker-size: 76px;
 }
 
 * {
@@ -40,7 +42,7 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   margin-bottom: 10px;
   background: rgba(13, 16, 22, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -52,7 +54,16 @@ html, body {
 .brand-logo-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  min-height: 28px;
+}
+
+.brand-logo-img {
+  height: var(--logo-size);
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-sub {
@@ -99,6 +110,7 @@ html, body {
 
 /* Carcasa estilo HORI */
 .stick-deck {
+  position: relative;
   background: var(--deck-bg);
   border: 2px solid var(--deck-border);
   border-radius: 26px;
@@ -110,11 +122,30 @@ html, body {
   min-width: 660px;
 }
 
+/* Pegatina flotante encima del pad */
+.sticker-overlay {
+  position: absolute;
+  width: var(--sticker-size);
+  height: auto;
+  max-height: 180px;
+  object-fit: contain;
+  z-index: 15;
+  cursor: grab;
+  user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+}
+
+.sticker-overlay:active {
+  cursor: grabbing;
+}
+
 .aux-row {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   padding-right: 8px;
+  position: relative;
+  z-index: 5;
 }
 
 .aux-btn {
@@ -146,6 +177,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: 34px;
+  position: relative;
+  z-index: 5;
 }
 
 /* Palanca con aro neón */
@@ -264,7 +297,6 @@ html, body {
   will-change: transform;
 }
 
-/* Bola arcade configurable (tamaño y acabado brillante o metálico) */
 .lever-ball {
   width: var(--ball-size);
   height: var(--ball-size);
@@ -329,7 +361,6 @@ html, body {
   user-select: none;
 }
 
-/* Brillo de letras */
 body.text-glow-on .arcade-btn .btn-label {
   text-shadow: 0 0 8px var(--btn-color, #0088ff), 0 0 16px var(--btn-color, #0088ff);
 }
@@ -338,7 +369,6 @@ body.text-glow-on .arcade-btn.active .btn-label {
   text-shadow: 0 0 12px #ffffff, 0 0 22px var(--btn-color, #0088ff);
 }
 
-/* Aro circular limpio al mantener presionado */
 .arcade-btn.active.btn-effect-ring {
   transform: translateY(3px) scale(0.97);
   background: color-mix(in srgb, var(--btn-color, #0088ff) 35%, #161a24);
@@ -349,7 +379,6 @@ body.text-glow-on .arcade-btn.active .btn-label {
     0 0 20px var(--btn-color, #0088ff);
 }
 
-/* Resplandor sólido al mantener presionado */
 .arcade-btn.active.btn-effect-glow {
   transform: translateY(3px) scale(0.97);
   background: color-mix(in srgb, var(--btn-color, #0088ff) 45%, #151922);
@@ -359,14 +388,12 @@ body.text-glow-on .arcade-btn.active .btn-label {
     0 0 36px var(--btn-color, #0088ff);
 }
 
-/* Sin efecto extra al pulsar */
 .arcade-btn.active.btn-effect-off {
   transform: translateY(3px) scale(0.97);
   background: #283042;
   box-shadow: 0 2px 0 #0b0d12;
 }
 
-/* Modo libre para arrastrar botones */
 .buttons-stage.layout-custom .arcade-btn {
   position: absolute;
   cursor: grab;
@@ -382,7 +409,7 @@ body.text-glow-on .arcade-btn.active .btn-label {
   top: 12px;
   right: 12px;
   bottom: 12px;
-  width: 356px;
+  width: 360px;
   max-width: calc(100vw - 24px);
   background: var(--panel-bg);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -446,6 +473,12 @@ body.text-glow-on .arcade-btn.active .btn-label {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 6px;
   padding: 4px 6px;
+}
+
+.field-row input[type="file"] {
+  max-width: 170px;
+  font-size: 0.72rem;
+  color: #cbd5e1;
 }
 
 .swatch-row {
@@ -574,7 +607,6 @@ body.text-glow-on .arcade-btn.active .btn-label {
   min-height: 15px;
 }
 
-/* Modo limpio para OBS */
 body.obs-clean .brand-header,
 body.obs-clean .config-panel {
   display: none !important;
