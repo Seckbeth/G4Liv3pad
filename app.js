@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v21";
+const STORAGE_KEY = "liv3pad_config_v22";
 
 const ART_PRESET_URLS = [
   "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
@@ -74,12 +74,14 @@ const PAD_PRESETS = {
 };
 
 const HOLD_THRESHOLD_MS = 500;
-const LAP_DURATION_MS = 450;
+const TRAIL_MAX_POINTS = 14;
+const TRAIL_LIFETIME_MS = 220;
 
 const DEFAULT_CONFIG = {
   padType: "arcade",
   gamepadMode: "full",
   visualStyle: "color",
+  globalScale: 100,
   buttonCount: 8,
   btnScale: 100,
   auxScale: 100,
@@ -123,10 +125,11 @@ function readFileAsDataUrl(file) {
 function getCompactDiff(cfg) {
   const diff = {};
   const scalarKeys = [
-    "padType", "gamepadMode", "visualStyle", "buttonCount", "btnScale",
-    "auxScale", "leverScale", "layoutMode", "btnEffect", "textGlow",
-    "ballFinish", "ballColor", "ballSize", "stickerVisible", "stickerAlpha",
-    "ringMode", "ringColor", "ringSpeed", "showCoin", "showSys", "showStart"
+    "padType", "gamepadMode", "visualStyle", "globalScale", "buttonCount",
+    "btnScale", "auxScale", "leverScale", "layoutMode", "btnEffect",
+    "textGlow", "ballFinish", "ballColor", "ballSize", "stickerVisible",
+    "stickerAlpha", "ringMode", "ringColor", "ringSpeed", "showCoin",
+    "showSys", "showStart"
   ];
   for (const key of scalarKeys) {
     if (cfg[key] !== DEFAULT_CONFIG[key]) {
@@ -253,6 +256,39 @@ let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
 let padActivatedByInput = false;
 const pressStartTimes = new Map();
+const stickTrailPoints = [];
+
+function updateLeverTrail(x, y, now) {
+  const lineEl = $("lever-trail-line");
+  if (!lineEl) return;
+
+  const px = 55 + x * 18;
+  const py = 55 + y * 18;
+  const last = stickTrailPoints[stickTrailPoints.length - 1];
+
+  if (!last || Math.hypot(px - last.x, py - last.y) > 1.5) {
+    stickTrailPoints.push({ x: px, y: py, t: now });
+    if (stickTrailPoints.length > TRAIL_MAX_POINTS) {
+      stickTrailPoints.shift();
+    }
+  }
+
+  while (stickTrailPoints.length > 0 && now - stickTrailPoints[0].t > TRAIL_LIFETIME_MS) {
+    stickTrailPoints.shift();
+  }
+
+  if (stickTrailPoints.length < 2) {
+    lineEl.setAttribute("points", "");
+    lineEl.style.opacity = "0";
+    return;
+  }
+
+  const ptsStr = stickTrailPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  lineEl.setAttribute("points", ptsStr);
+  const age = now - stickTrailPoints[stickTrailPoints.length - 1].t;
+  const fade = Math.max(0, 1 - age / TRAIL_LIFETIME_MS);
+  lineEl.style.opacity = String((0.75 * fade).toFixed(2));
+}
 
 function renderSwatches() {
   const swatchRow = $("ball-swatches");
@@ -329,6 +365,7 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
   document.documentElement.style.setProperty("--ball-color", config.ballColor);
   document.documentElement.style.setProperty("--ball-size", `${config.ballSize}px`);
+  document.documentElement.style.setProperty("--global-scale", String((Number(config.globalScale) || 100) / 100));
   document.documentElement.style.setProperty("--btn-scale", String((Number(config.btnScale) || 100) / 100));
   document.documentElement.style.setProperty("--aux-scale", String((Number(config.auxScale) || 100) / 100));
   document.documentElement.style.setProperty("--lever-scale", String((Number(config.leverScale) || 100) / 100));
@@ -575,6 +612,8 @@ function syncControlsToUI() {
   const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   const setChk = (id, v) => { const el = $(id); if (el) el.checked = Boolean(v); };
 
+  setVal("global-scale-input", String(config.globalScale || 100));
+  setTxt("global-scale-val", String(config.globalScale || 100));
   setVal("pad-type-select", config.padType || "arcade");
   setVal("gamepad-mode-select", config.gamepadMode || "full");
   setVal("visual-style-select", config.visualStyle || "color");
@@ -754,6 +793,7 @@ function pollGamepad() {
     if (gpStatus) gpStatus.textContent = "Sin control";
     if (axisDebug) axisDebug.textContent = "X: 0.00 | Y: 0.00";
     pressStartTimes.clear();
+    updateLeverTrail(0, 0, now);
     requestAnimationFrame(pollGamepad);
     return;
   }
@@ -781,6 +821,9 @@ function pollGamepad() {
 
   if (leverBall) leverBall.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
   if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
+  updateLeverTrail(x, y, now);
+
+  const supportsCircleTrail = config.btnEffect === "wave-hold" || config.btnEffect === "wave-only";
 
   if (buttonsStage && gp.buttons) {
     buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
@@ -790,25 +833,15 @@ function pollGamepad() {
 
       el.classList.toggle("active", isPressed);
 
-      if (isPressed) {
+      if (isPressed && supportsCircleTrail) {
         if (!pressStartTimes.has(idx)) {
           pressStartTimes.set(idx, now);
         }
         const heldMs = now - pressStartTimes.get(idx);
-        if (heldMs >= HOLD_THRESHOLD_MS) {
-          el.classList.add("held-long");
-          const chargeElapsed = heldMs - HOLD_THRESHOLD_MS;
-          const completedLaps = Math.floor(chargeElapsed / LAP_DURATION_MS);
-          const glowLevel = Math.min(3.8, 1.4 + completedLaps * 0.5);
-          el.style.setProperty("--charge-glow", glowLevel.toFixed(2));
-        } else {
-          el.classList.remove("held-long");
-          el.style.setProperty("--charge-glow", "1.4");
-        }
+        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
       } else {
         pressStartTimes.delete(idx);
         el.classList.remove("held-long");
-        el.style.setProperty("--charge-glow", "1.4");
       }
     });
   }
@@ -850,6 +883,14 @@ window.addEventListener("pointerdown", () => {
       }
     }
   }
+});
+
+on("global-scale-input", "input", (e) => {
+  config.globalScale = Number(e.target.value);
+  const v = $("global-scale-val");
+  if (v) v.textContent = String(config.globalScale);
+  saveConfig();
+  applyAllSettings();
 });
 
 on("pad-type-select", "change", (e) => {
