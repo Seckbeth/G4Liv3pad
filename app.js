@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v20";
+const STORAGE_KEY = "liv3pad_config_v21";
 
 const ART_PRESET_URLS = [
   "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
@@ -41,6 +41,16 @@ const PAD_PRESETS = {
     { label: "G", color: "#ff7700", gpIndex: 6 },
     { label: "H", color: "#f43f5e", gpIndex: 7 }
   ],
+  sfc: [
+    { label: "B", color: "#eab308", gpIndex: 0 },
+    { label: "A", color: "#dc2626", gpIndex: 1 },
+    { label: "Y", color: "#16a34a", gpIndex: 2 },
+    { label: "X", color: "#2563eb", gpIndex: 3 },
+    { label: "L", color: "#38bdf8", gpIndex: 4 },
+    { label: "R", color: "#a855f7", gpIndex: 5 },
+    { label: "SEL", color: "#facc15", gpIndex: 8 },
+    { label: "STA", color: "#22c55e", gpIndex: 9 }
+  ],
   xbox: [
     { label: "X", color: "#2563eb", gpIndex: 2 },
     { label: "Y", color: "#eab308", gpIndex: 3 },
@@ -71,6 +81,9 @@ const DEFAULT_CONFIG = {
   gamepadMode: "full",
   visualStyle: "color",
   buttonCount: 8,
+  btnScale: 100,
+  auxScale: 100,
+  leverScale: 100,
   layoutMode: "layout-hori",
   btnEffect: "wave-hold",
   textGlow: "on",
@@ -110,10 +123,10 @@ function readFileAsDataUrl(file) {
 function getCompactDiff(cfg) {
   const diff = {};
   const scalarKeys = [
-    "padType", "gamepadMode", "visualStyle", "buttonCount", "layoutMode",
-    "btnEffect", "textGlow", "ballFinish", "ballColor", "ballSize",
-    "stickerVisible", "stickerAlpha", "ringMode", "ringColor", "ringSpeed",
-    "showCoin", "showSys", "showStart"
+    "padType", "gamepadMode", "visualStyle", "buttonCount", "btnScale",
+    "auxScale", "leverScale", "layoutMode", "btnEffect", "textGlow",
+    "ballFinish", "ballColor", "ballSize", "stickerVisible", "stickerAlpha",
+    "ringMode", "ringColor", "ringSpeed", "showCoin", "showSys", "showStart"
   ];
   for (const key of scalarKeys) {
     if (cfg[key] !== DEFAULT_CONFIG[key]) {
@@ -316,6 +329,9 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
   document.documentElement.style.setProperty("--ball-color", config.ballColor);
   document.documentElement.style.setProperty("--ball-size", `${config.ballSize}px`);
+  document.documentElement.style.setProperty("--btn-scale", String((Number(config.btnScale) || 100) / 100));
+  document.documentElement.style.setProperty("--aux-scale", String((Number(config.auxScale) || 100) / 100));
+  document.documentElement.style.setProperty("--lever-scale", String((Number(config.leverScale) || 100) / 100));
   document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
@@ -324,9 +340,13 @@ function applyAllSettings() {
   document.body.classList.toggle("gamepad-lite", config.gamepadMode === "lite");
   document.body.classList.toggle("gamepad-full", config.gamepadMode !== "lite");
 
-  const isControllerPad = config.padType === "xbox" || config.padType === "playstation";
+  const isSfc = config.padType === "sfc";
+  const isControllerPad = isSfc || config.padType === "xbox" || config.padType === "playstation";
   const arcadeView = $("arcade-view");
   const gamepadView = $("gamepad-view");
+  const ctrlShell = $("controller-shell");
+  const sfcShell = $("sfc-shell");
+
   if (arcadeView) {
     arcadeView.classList.toggle("hidden", isControllerPad);
     arcadeView.style.display = isControllerPad ? "none" : "flex";
@@ -335,7 +355,15 @@ function applyAllSettings() {
     gamepadView.classList.toggle("hidden", !isControllerPad);
     gamepadView.style.display = isControllerPad ? "flex" : "none";
   }
-  if (isControllerPad) applyGamepadLabelsAndColors();
+  if (ctrlShell) {
+    ctrlShell.classList.toggle("hidden", isSfc);
+    ctrlShell.style.display = isSfc ? "none" : "block";
+  }
+  if (sfcShell) {
+    sfcShell.classList.toggle("hidden", !isSfc);
+    sfcShell.style.display = isSfc ? "block" : "none";
+  }
+  if (isControllerPad && !isSfc) applyGamepadLabelsAndColors();
 
   const artLayer = $("deck-artwork-layer");
   if (artLayer) {
@@ -554,6 +582,8 @@ function syncControlsToUI() {
   setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
   setVal("sticker-alpha-input", String(config.stickerAlpha));
   setTxt("sticker-alpha-val", String(config.stickerAlpha));
+  setVal("lever-scale-input", String(config.leverScale || 100));
+  setTxt("lever-scale-val", String(config.leverScale || 100));
   setVal("ball-finish-select", config.ballFinish);
   setVal("ball-color-input", config.ballColor);
   setVal("ball-size-input", String(config.ballSize));
@@ -563,6 +593,10 @@ function syncControlsToUI() {
   setVal("ring-speed-input", String(config.ringSpeed));
   setTxt("speed-val", String(config.ringSpeed));
   setVal("btn-count-select", String(config.buttonCount));
+  setVal("btn-scale-input", String(config.btnScale || 100));
+  setTxt("btn-scale-val", String(config.btnScale || 100));
+  setVal("aux-scale-input", String(config.auxScale || 100));
+  setTxt("aux-scale-val", String(config.auxScale || 100));
   setVal("layout-mode-select", config.layoutMode);
   setVal("btn-effect-select", config.btnEffect);
   setVal("text-glow-select", config.textGlow);
@@ -657,8 +691,31 @@ function getActiveGamepad() {
 }
 
 function updateControllerView(gp) {
-  const isControllerPad = config.padType === "xbox" || config.padType === "playstation";
-  if (!isControllerPad || !gp || !gp.buttons) return;
+  if (!gp || !gp.buttons) return;
+
+  if (config.padType === "sfc") {
+    const up = Boolean(gp.buttons[12]?.pressed) || (gp.axes[1] || 0) < -0.35;
+    const down = Boolean(gp.buttons[13]?.pressed) || (gp.axes[1] || 0) > 0.35;
+    const left = Boolean(gp.buttons[14]?.pressed) || (gp.axes[0] || 0) < -0.35;
+    const right = Boolean(gp.buttons[15]?.pressed) || (gp.axes[0] || 0) > 0.35;
+
+    if ($("sfc-up")) $("sfc-up").classList.toggle("active", up);
+    if ($("sfc-down")) $("sfc-down").classList.toggle("active", down);
+    if ($("sfc-left")) $("sfc-left").classList.toggle("active", left);
+    if ($("sfc-right")) $("sfc-right").classList.toggle("active", right);
+
+    if ($("sfc-b")) $("sfc-b").classList.toggle("active", Boolean(gp.buttons[0]?.pressed));
+    if ($("sfc-a")) $("sfc-a").classList.toggle("active", Boolean(gp.buttons[1]?.pressed));
+    if ($("sfc-y")) $("sfc-y").classList.toggle("active", Boolean(gp.buttons[2]?.pressed));
+    if ($("sfc-x")) $("sfc-x").classList.toggle("active", Boolean(gp.buttons[3]?.pressed));
+    if ($("sfc-l")) $("sfc-l").classList.toggle("active", Boolean(gp.buttons[4]?.pressed));
+    if ($("sfc-r")) $("sfc-r").classList.toggle("active", Boolean(gp.buttons[5]?.pressed));
+    if ($("sfc-select")) $("sfc-select").classList.toggle("active", Boolean(gp.buttons[8]?.pressed));
+    if ($("sfc-start")) $("sfc-start").classList.toggle("active", Boolean(gp.buttons[9]?.pressed));
+    return;
+  }
+
+  if (config.padType !== "xbox" && config.padType !== "playstation") return;
 
   [0, 1, 2, 3, 4, 5, 6, 7].forEach((gpIdx) => {
     const el = $(`face-${gpIdx}`) || document.querySelector(`[data-gp-btn="${gpIdx}"]`);
@@ -804,6 +861,8 @@ on("pad-type-select", "change", (e) => {
       config.auxLabels.sys = "XBOX";
     } else if (type === "playstation") {
       config.auxLabels.sys = "PS";
+    } else if (type === "sfc") {
+      config.auxLabels.sys = "SFC";
     } else {
       config.auxLabels.sys = "PS / X";
     }
@@ -884,6 +943,14 @@ on("close-panel-btn", "click", () => {
   if (panel) panel.classList.add("hidden");
 });
 
+on("lever-scale-input", "input", (e) => {
+  config.leverScale = Number(e.target.value);
+  const v = $("lever-scale-val");
+  if (v) v.textContent = String(config.leverScale);
+  saveConfig();
+  applyAllSettings();
+});
+
 on("ball-finish-select", "change", (e) => {
   config.ballFinish = e.target.value;
   saveConfig();
@@ -928,6 +995,22 @@ on("btn-count-select", "change", (e) => {
   config.buttonCount = Number(e.target.value);
   saveConfig();
   renderButtons();
+});
+
+on("btn-scale-input", "input", (e) => {
+  config.btnScale = Number(e.target.value);
+  const v = $("btn-scale-val");
+  if (v) v.textContent = String(config.btnScale);
+  saveConfig();
+  applyAllSettings();
+});
+
+on("aux-scale-input", "input", (e) => {
+  config.auxScale = Number(e.target.value);
+  const v = $("aux-scale-val");
+  if (v) v.textContent = String(config.auxScale);
+  saveConfig();
+  applyAllSettings();
 });
 
 on("layout-mode-select", "change", (e) => {
