@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v4";
+const STORAGE_KEY = "liv3pad_config_v5";
 
 const HORI_CURVE_POSITIONS = [
   { x: 18, y: 18 },
@@ -38,16 +38,8 @@ const DEFAULT_CONFIG = {
   showCoin: true,
   showSys: true,
   showStart: true,
-  auxMap: {
-    coin: 8,
-    sys: 16,
-    start: 9
-  },
-  auxLabels: {
-    coin: "COIN",
-    sys: "PS / X",
-    start: "START"
-  },
+  auxMap: { coin: 8, sys: 16, start: 9 },
+  auxLabels: { coin: "COIN", sys: "PS / X", start: "START" },
   customPositions: structuredClone(HORI_CURVE_POSITIONS),
   buttons: [
     { label: "A", color: "#ff3355", gpIndex: 2 },
@@ -61,20 +53,16 @@ const DEFAULT_CONFIG = {
   ]
 };
 
+const $ = (id) => document.getElementById(id);
+const on = (id, event, handler) => {
+  const el = $(id);
+  if (el) el.addEventListener(event, handler);
+};
+
 let config = loadConfig();
 let listeningTarget = null;
 let draggedBtnIdx = null;
 let dragOffset = { x: 0, y: 0 };
-
-const buttonsStage = document.getElementById("buttons-stage");
-const neonRing = document.getElementById("neon-ring");
-const leverBall = document.getElementById("lever-ball");
-const leverShaft = document.getElementById("lever-shaft");
-const gpStatus = document.getElementById("gp-status");
-const axisDebug = document.getElementById("axis-debug");
-const configPanel = document.getElementById("config-panel");
-const editorList = document.getElementById("button-editor-list");
-const swatchRow = document.getElementById("ball-swatches");
 
 function loadConfig() {
   try {
@@ -99,10 +87,14 @@ function loadConfig() {
 }
 
 function saveConfig() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  } catch {}
 }
 
 function renderSwatches() {
+  const swatchRow = $("ball-swatches");
+  if (!swatchRow) return;
   swatchRow.innerHTML = "";
   BALL_SWATCH_COLORS.forEach((hex) => {
     const dot = document.createElement("button");
@@ -127,29 +119,49 @@ function applyAllSettings() {
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
 
-  neonRing.classList.remove("mode-spin", "mode-spin-single", "mode-pulse", "mode-solid", "mode-off");
-  neonRing.classList.add(config.ringMode);
+  const neonRing = $("neon-ring");
+  if (neonRing) {
+    neonRing.classList.remove("mode-spin", "mode-spin-single", "mode-pulse", "mode-solid", "mode-off");
+    neonRing.classList.add(config.ringMode);
+  }
 
-  leverBall.classList.remove("finish-gloss", "finish-matte");
-  leverBall.classList.add(config.ballFinish);
+  const leverBall = $("lever-ball");
+  if (leverBall) {
+    leverBall.classList.remove("finish-gloss", "finish-matte");
+    leverBall.classList.add(config.ballFinish);
+    leverBall.style.width = `${config.ballSize}px`;
+    leverBall.style.height = `${config.ballSize}px`;
+    leverBall.style.setProperty("--ball-color", config.ballColor);
+  }
 
-  const coinEl = document.getElementById("aux-coin");
-  const sysEl = document.getElementById("aux-sys");
-  const startEl = document.getElementById("aux-start");
+  const coinEl = $("aux-coin");
+  const sysEl = $("aux-sys");
+  const startEl = $("aux-start");
 
-  coinEl.classList.toggle("hidden-aux", !config.showCoin);
-  sysEl.classList.toggle("hidden-aux", !config.showSys);
-  startEl.classList.toggle("hidden-aux", !config.showStart);
-
-  coinEl.querySelector(".aux-label").textContent = config.auxLabels.coin || "COIN";
-  sysEl.querySelector(".aux-label").textContent = config.auxLabels.sys || "PS / X";
-  startEl.querySelector(".aux-label").textContent = config.auxLabels.start || "START";
+  if (coinEl) {
+    coinEl.classList.toggle("hidden-aux", !config.showCoin);
+    const lbl = coinEl.querySelector(".aux-label");
+    if (lbl) lbl.textContent = config.auxLabels.coin || "COIN";
+  }
+  if (sysEl) {
+    sysEl.classList.toggle("hidden-aux", !config.showSys);
+    const lbl = sysEl.querySelector(".aux-label");
+    if (lbl) lbl.textContent = config.auxLabels.sys || "PS / X";
+  }
+  if (startEl) {
+    startEl.classList.toggle("hidden-aux", !config.showStart);
+    const lbl = startEl.querySelector(".aux-label");
+    if (lbl) lbl.textContent = config.auxLabels.start || "START";
+  }
 
   renderButtons();
   syncControlsToUI();
 }
 
 function renderButtons() {
+  const buttonsStage = $("buttons-stage");
+  if (!buttonsStage) return;
+
   buttonsStage.innerHTML = "";
   buttonsStage.className = `buttons-stage ${config.layoutMode}`;
 
@@ -195,6 +207,8 @@ function enableDrag(btnEl, idx) {
 
   btnEl.addEventListener("pointermove", (e) => {
     if (draggedBtnIdx !== idx) return;
+    const buttonsStage = $("buttons-stage");
+    if (!buttonsStage) return;
     const stageRect = buttonsStage.getBoundingClientRect();
     let newX = e.clientX - stageRect.left - dragOffset.x;
     let newY = e.clientY - stageRect.top - dragOffset.y;
@@ -216,6 +230,8 @@ function enableDrag(btnEl, idx) {
 }
 
 function renderEditorList() {
+  const editorList = $("button-editor-list");
+  if (!editorList) return;
   editorList.innerHTML = "";
 
   config.buttons.forEach((item, idx) => {
@@ -275,252 +291,3 @@ function renderEditorList() {
       saveConfig();
       applyAllSettings();
     });
-
-    const spacer = document.createElement("span");
-
-    const mapBtn = document.createElement("button");
-    mapBtn.type = "button";
-    mapBtn.className = "btn-map";
-    mapBtn.textContent = `B${config.auxMap[key]}`;
-    mapBtn.addEventListener("click", () => {
-      listeningTarget = { type: "aux", index: key };
-      highlightMapBtn(mapBtn);
-    });
-
-    row.append(slot, textInput, spacer, mapBtn);
-    editorList.appendChild(row);
-  });
-}
-
-function highlightMapBtn(btn) {
-  document.querySelectorAll(".btn-map.listening").forEach((el) => el.classList.remove("listening"));
-  btn.classList.add("listening");
-  btn.textContent = "...";
-}
-
-function syncControlsToUI() {
-  document.getElementById("ball-finish-select").value = config.ballFinish;
-  document.getElementById("ball-color-input").value = config.ballColor;
-  document.getElementById("ball-size-input").value = String(config.ballSize);
-  document.getElementById("ball-size-val").textContent = String(config.ballSize);
-  document.getElementById("ring-mode-select").value = config.ringMode;
-  document.getElementById("ring-color-input").value = config.ringColor;
-  document.getElementById("ring-speed-input").value = String(config.ringSpeed);
-  document.getElementById("speed-val").textContent = String(config.ringSpeed);
-  document.getElementById("btn-count-select").value = String(config.buttonCount);
-  document.getElementById("layout-mode-select").value = config.layoutMode;
-  document.getElementById("btn-effect-select").value = config.btnEffect;
-  document.getElementById("text-glow-select").value = config.textGlow;
-  document.getElementById("show-coin").checked = config.showCoin;
-  document.getElementById("show-sys").checked = config.showSys;
-  document.getElementById("show-start").checked = config.showStart;
-}
-
-function hatValueToXY(val) {
-  if (typeof val !== "number" || Number.isNaN(val) || val > 1.2) {
-    return { x: 0, y: 0 };
-  }
-  const steps = [
-    { x: 0, y: -1 },
-    { x: 1, y: -1 },
-    { x: 1, y: 0 },
-    { x: 1, y: 1 },
-    { x: 0, y: 1 },
-    { x: -1, y: 1 },
-    { x: -1, y: 0 },
-    { x: -1, y: -1 }
-  ];
-  const mapped = Math.round(((val + 1) / 2) * 7);
-  return steps[Math.max(0, Math.min(7, mapped))] || { x: 0, y: 0 };
-}
-
-function readStickAxes(gp) {
-  let x = 0;
-  let y = 0;
-
-  const ax0 = gp.axes[0] || 0;
-  const ax1 = gp.axes[1] || 0;
-  if (Math.abs(ax0) > 0.14 || Math.abs(ax1) > 0.14) {
-    x = ax0;
-    y = ax1;
-  }
-
-  if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.axes.length > 9) {
-    const hat = hatValueToXY(gp.axes[9]);
-    if (hat.x !== 0 || hat.y !== 0) {
-      x = hat.x;
-      y = hat.y;
-    }
-  }
-
-  if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.buttons.length >= 16) {
-    const up = gp.buttons[12]?.pressed ? -1 : 0;
-    const down = gp.buttons[13]?.pressed ? 1 : 0;
-    const left = gp.buttons[14]?.pressed ? -1 : 0;
-    const right = gp.buttons[15]?.pressed ? 1 : 0;
-    x = left + right;
-    y = up + down;
-  }
-
-  const deadzone = 0.12;
-  x = Math.abs(x) < deadzone ? 0 : Math.max(-1, Math.min(1, x));
-  y = Math.abs(y) < deadzone ? 0 : Math.max(-1, Math.min(1, y));
-
-  return { x, y };
-}
-
-function pollGamepad() {
-  const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-  const pads = Array.from(gamepads).filter(Boolean);
-  const gp = pads.find((p) => p.buttons.some((b) => b.pressed)) || pads[0];
-
-  if (!gp) {
-    gpStatus.textContent = "Conecta un control y pulsa un botón";
-    axisDebug.textContent = "X: 0.00 | Y: 0.00";
-    requestAnimationFrame(pollGamepad);
-    return;
-  }
-
-  gpStatus.textContent = gp.id.slice(0, 32);
-
-  if (listeningTarget) {
-    const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
-    if (pressedIndex !== -1) {
-      if (listeningTarget.type === "main") {
-        config.buttons[listeningTarget.index].gpIndex = pressedIndex;
-      } else {
-        config.auxMap[listeningTarget.index] = pressedIndex;
-      }
-      listeningTarget = null;
-      saveConfig();
-      renderEditorList();
-    }
-  }
-
-  const { x, y } = readStickAxes(gp);
-  axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
-
-  leverBall.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
-  leverShaft.style.transform = `translate(${x * 10}px, ${y * 10}px)`;
-
-  buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
-    const idx = Number(el.dataset.idx);
-    const gpBtnIdx = config.buttons[idx]?.gpIndex;
-    el.classList.toggle("active", Boolean(gp.buttons[gpBtnIdx]?.pressed));
-  });
-
-  ["coin", "sys", "start"].forEach((key) => {
-    const el = document.getElementById(`aux-${key}`);
-    const gpBtnIdx = config.auxMap[key];
-    el.classList.toggle("active", Boolean(gp.buttons[gpBtnIdx]?.pressed));
-  });
-
-  requestAnimationFrame(pollGamepad);
-}
-
-// Listeners del panel
-document.getElementById("toggle-panel-btn").addEventListener("click", () => {
-  renderEditorList();
-  configPanel.classList.toggle("hidden");
-});
-
-document.getElementById("close-panel-btn").addEventListener("click", () => {
-  listeningTarget = null;
-  configPanel.classList.add("hidden");
-});
-
-document.getElementById("ball-finish-select").addEventListener("change", (e) => {
-  config.ballFinish = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-document.getElementById("ball-color-input").addEventListener("input", (e) => {
-  config.ballColor = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-document.getElementById("ball-size-input").addEventListener("input", (e) => {
-  config.ballSize = Number(e.target.value);
-  document.getElementById("ball-size-val").textContent = String(config.ballSize);
-  saveConfig();
-  applyAllSettings();
-});
-
-document.getElementById("ring-mode-select").addEventListener("change", (e) => {
-  config.ringMode = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-document.getElementById("ring-color-input").addEventListener("input", (e) => {
-  config.ringColor = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-document.getElementById("ring-speed-input").addEventListener("input", (e) => {
-  config.ringSpeed = Number(e.target.value);
-  document.getElementById("speed-val").textContent = String(config.ringSpeed);
-  saveConfig();
-  applyAllSettings();
-});
-
-document.getElementById("btn-count-select").addEventListener("change", (e) => {
-  config.buttonCount = Number(e.target.value);
-  saveConfig();
-  renderButtons();
-});
-
-document.getElementById("layout-mode-select").addEventListener("change", (e) => {
-  config.layoutMode = e.target.value;
-  saveConfig();
-  renderButtons();
-});
-
-document.getElementById("btn-effect-select").addEventListener("change", (e) => {
-  config.btnEffect = e.target.value;
-  saveConfig();
-  renderButtons();
-});
-
-document.getElementById("text-glow-select").addEventListener("change", (e) => {
-  config.textGlow = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-["coin", "sys", "start"].forEach((key) => {
-  document.getElementById(`show-${key}`).addEventListener("change", (e) => {
-    config[`show${key[0].toUpperCase() + key.slice(1)}`] = e.target.checked;
-    saveConfig();
-    applyAllSettings();
-  });
-});
-
-document.getElementById("reset-defaults-btn").addEventListener("click", () => {
-  config = structuredClone(DEFAULT_CONFIG);
-  saveConfig();
-  applyAllSettings();
-  renderEditorList();
-});
-
-document.getElementById("copy-obs-url-btn").addEventListener("click", async () => {
-  const url = new URL(window.location.href);
-  url.searchParams.set("obs", "1");
-  try {
-    await navigator.clipboard.writeText(url.toString());
-    document.getElementById("copy-feedback").textContent = "Link copiado para Fuente Navegador de OBS.";
-  } catch {
-    document.getElementById("copy-feedback").textContent = url.toString();
-  }
-});
-
-if (new URLSearchParams(window.location.search).get("obs") === "1") {
-  document.body.classList.add("obs-clean");
-}
-
-renderSwatches();
-applyAllSettings();
-requestAnimationFrame(pollGamepad);
