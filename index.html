@@ -8,16 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=10" />
 </head>
 <body class="notranslate style-color pad-arcade">
   <div id="app" class="app">
     <main class="stick-deck" id="stick-deck">
       <div class="deck-artwork-layer" id="deck-artwork-layer"></div>
 
+      <!-- Barra superior: Logo izquierda | Aux + Liv3Pad centro | Estado y Ajustes derecha -->
       <div class="top-bar">
         <div class="top-left">
-          <img id="brand-logo-img" class="brand-logo-img" src="./logo.png" alt="Logo" />
+          <img id="brand-logo-img" class="brand-logo-img" src="./log%20new%20%20cross_2.png" alt="G4MER'S Co" />
         </div>
 
         <div class="top-center">
@@ -42,6 +43,7 @@
       </div>
 
       <div class="play-area">
+        <!-- Palanca con aro compacto -->
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
             <div class="lever-gate" id="lever-gate">
@@ -51,10 +53,12 @@
           </div>
         </div>
 
+        <!-- Botones principales -->
         <div class="buttons-stage layout-hori" id="buttons-stage"></div>
       </div>
     </main>
 
+    <!-- Panel de configuración -->
     <aside class="config-panel hidden" id="config-panel">
       <div class="panel-header">
         <h2>Ajustes Liv3Pad</h2>
@@ -124,8 +128,8 @@
         <div class="swatch-row" id="ball-swatches" title="Colores de bola arcade"></div>
 
         <label class="field-row">
-          <span>Tamaño de la bola (<span id="ball-size-val">44</span>px):</span>
-          <input type="range" id="ball-size-input" min="32" max="64" step="2" value="44" />
+          <span>Tamaño de la bola (<span id="ball-size-val">36</span>px):</span>
+          <input type="range" id="ball-size-input" min="28" max="54" step="2" value="36" />
         </label>
 
         <label class="field-row">
@@ -212,7 +216,7 @@
           <button type="button" id="reset-defaults-btn" class="btn-small">Restablecer</button>
         </div>
         <p class="hint">
-          Mantén un botón 0.5s para cargar su estela. En modo <strong>Libre</strong> arrastra los botones.
+          Pulsa cualquier botón de tu control para activar la lectura. Mantén 0.5s para cargar su estela.
         </p>
         <div id="button-editor-list" class="editor-list"></div>
       </div>
@@ -224,4 +228,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=
+  <script src="./app.js?v=10"></script>
+</body>
+</html>
