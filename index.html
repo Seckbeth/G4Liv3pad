@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=21" />
+  <link rel="stylesheet" href="./style.css?v=22" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
@@ -50,6 +50,9 @@
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
             <div class="lever-gate" id="lever-gate">
+              <svg class="lever-trail-svg" id="lever-trail-svg" viewBox="0 0 110 110" aria-hidden="true">
+                <polyline id="lever-trail-line" points="" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
               <div class="lever-shaft" id="lever-shaft"></div>
               <div class="lever-ball finish-gloss" id="lever-ball"></div>
             </div>
@@ -140,7 +143,12 @@
       </div>
 
       <div class="panel-section">
-        <h3>Tipo de mando y estilo visual</h3>
+        <h3>Tipo de mando y escalador global</h3>
+
+        <label class="field-row">
+          <span>Escalador global (<span id="global-scale-val">100</span>%):</span>
+          <input type="range" id="global-scale-input" min="50" max="150" step="5" value="100" />
+        </label>
 
         <label class="field-row">
           <span>Tipo de mando:</span>
@@ -209,7 +217,7 @@
       </div>
 
       <div class="panel-section">
-        <h3>Palanca, aro y tamaños</h3>
+        <h3>Palanca, estela y aro</h3>
 
         <label class="field-row">
           <span>Tamaño palanca / aro (<span id="lever-scale-val">100</span>%):</span>
@@ -302,9 +310,9 @@
         <label class="field-row">
           <span>Efecto al pulsar / 0.5s:</span>
           <select id="btn-effect-select">
-            <option value="wave-hold">Onda + carga giratoria (0.5s)</option>
+            <option value="wave-hold">Onda + estela circular (0.5s)</option>
             <option value="wave-only">Solo onda circular</option>
-            <option value="glow">Resplandor suave</option>
+            <option value="fill-only">Solo relleno sólido</option>
             <option value="off">Desactivado</option>
           </select>
         </label>
@@ -343,6 +351,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=21"></script>
+  <script src="./app.js?v=22"></script>
 </body>
 </html>
