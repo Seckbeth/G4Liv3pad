@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v10";
+const STORAGE_KEY = "liv3pad_config_v11";
 
 const HORI_STAGGER_POSITIONS = [
   { x: 20, y: 6 },
@@ -62,6 +62,7 @@ const LAP_DURATION_MS = 450;
 
 const DEFAULT_CONFIG = {
   padType: "arcade",
+  gamepadMode: "full",
   visualStyle: "color",
   buttonCount: 8,
   layoutMode: "layout-hori",
@@ -69,7 +70,7 @@ const DEFAULT_CONFIG = {
   textGlow: "on",
   ballFinish: "finish-gloss",
   ballColor: "#0088ff",
-  ballSize: 36,
+  ballSize: 50,
   stickerSrc: "",
   stickerVisible: true,
   stickerAlpha: 85,
@@ -146,6 +147,37 @@ function renderSwatches() {
   });
 }
 
+function applyGamepadLabelsAndColors() {
+  const isPS = config.padType === "playstation";
+  const badge = $("ctrl-badge");
+  if (badge) badge.textContent = isPS ? "PLAYSTATION" : "XBOX";
+
+  const faceLabels = isPS
+    ? { 0: "✕", 1: "○", 2: "□", 3: "△" }
+    : { 0: "A", 1: "B", 2: "X", 3: "Y" };
+
+  const faceColors = isPS
+    ? { 0: "#60a5fa", 1: "#ef4444", 2: "#ec4899", 3: "#22c55e" }
+    : { 0: "#22c55e", 1: "#ef4444", 2: "#2563eb", 3: "#eab308" };
+
+  [0, 1, 2, 3].forEach((gpIdx) => {
+    const el = $(`face-${gpIdx}`);
+    if (el) {
+      el.textContent = faceLabels[gpIdx];
+      el.style.setProperty("--face-color", faceColors[gpIdx]);
+    }
+  });
+
+  const lb = $("ctrl-lb");
+  const rb = $("ctrl-rb");
+  const lt = $("ctrl-lt");
+  const rt = $("ctrl-rt");
+  if (lb) lb.textContent = isPS ? "L1" : "LB";
+  if (rb) rb.textContent = isPS ? "R1" : "RB";
+  if (lt) lt.textContent = isPS ? "L2" : "LT";
+  if (rt) rt.textContent = isPS ? "R2" : "RT";
+}
+
 function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-color", config.ringColor);
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
@@ -156,6 +188,15 @@ function applyAllSettings() {
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
   document.body.classList.toggle("style-wireframe", config.visualStyle === "wireframe");
   document.body.classList.toggle("style-color", config.visualStyle !== "wireframe");
+  document.body.classList.toggle("gamepad-lite", config.gamepadMode === "lite");
+  document.body.classList.toggle("gamepad-full", config.gamepadMode !== "lite");
+
+  const isControllerPad = config.padType === "xbox" || config.padType === "playstation";
+  const arcadeView = $("arcade-view");
+  const gamepadView = $("gamepad-view");
+  if (arcadeView) arcadeView.classList.toggle("hidden", isControllerPad);
+  if (gamepadView) gamepadView.classList.toggle("hidden", !isControllerPad);
+  if (isControllerPad) applyGamepadLabelsAndColors();
 
   const artLayer = $("deck-artwork-layer");
   if (artLayer) {
@@ -368,6 +409,7 @@ function syncControlsToUI() {
   const setChk = (id, v) => { const el = $(id); if (el) el.checked = Boolean(v); };
 
   setVal("pad-type-select", config.padType || "arcade");
+  setVal("gamepad-mode-select", config.gamepadMode || "full");
   setVal("visual-style-select", config.visualStyle || "color");
   setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
   setVal("sticker-alpha-input", String(config.stickerAlpha));
@@ -474,6 +516,33 @@ function getActiveGamepad() {
   return pads[0];
 }
 
+function updateControllerView(gp) {
+  const isControllerPad = config.padType === "xbox" || config.padType === "playstation";
+  if (!isControllerPad || !gp || !gp.buttons) return;
+
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach((gpIdx) => {
+    const el = $(`face-${gpIdx}`) || document.querySelector(`[data-gp-btn="${gpIdx}"]`);
+    if (el) el.classList.toggle("active", Boolean(gp.buttons[gpIdx]?.pressed));
+  });
+
+  const up = Boolean(gp.buttons[12]?.pressed);
+  const down = Boolean(gp.buttons[13]?.pressed);
+  const left = Boolean(gp.buttons[14]?.pressed);
+  const right = Boolean(gp.buttons[15]?.pressed);
+  if ($("dpad-up")) $("dpad-up").classList.toggle("active", up);
+  if ($("dpad-down")) $("dpad-down").classList.toggle("active", down);
+  if ($("dpad-left")) $("dpad-left").classList.toggle("active", left);
+  if ($("dpad-right")) $("dpad-right").classList.toggle("active", right);
+
+  const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : (left ? -1 : right ? 1 : 0);
+  const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : (up ? -1 : down ? 1 : 0);
+  const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
+  const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
+
+  if ($("ctrl-ls-cap")) $("ctrl-ls-cap").style.transform = `translate(${lx * 11}px, ${ly * 11}px)`;
+  if ($("ctrl-rs-cap")) $("ctrl-rs-cap").style.transform = `translate(${rx * 11}px, ${ry * 11}px)`;
+}
+
 function pollGamepad() {
   const gpStatus = $("gp-status");
   const axisDebug = $("axis-debug");
@@ -513,8 +582,8 @@ function pollGamepad() {
   const { x, y } = readStickAxes(gp);
   if (axisDebug) axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
 
-  if (leverBall) leverBall.style.transform = `translate(${x * 14}px, ${y * 14}px)`;
-  if (leverShaft) leverShaft.style.transform = `translate(${x * 7}px, ${y * 7}px)`;
+  if (leverBall) leverBall.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
+  if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
 
   if (buttonsStage && gp.buttons) {
     buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
@@ -546,6 +615,8 @@ function pollGamepad() {
       }
     });
   }
+
+  updateControllerView(gp);
 
   if (gp.buttons) {
     ["coin", "sys", "start"].forEach((key) => {
@@ -600,6 +671,12 @@ on("pad-type-select", "change", (e) => {
   saveConfig();
   applyAllSettings();
   renderEditorList();
+});
+
+on("gamepad-mode-select", "change", (e) => {
+  config.gamepadMode = e.target.value;
+  saveConfig();
+  applyAllSettings();
 });
 
 on("visual-style-select", "change", (e) => {
