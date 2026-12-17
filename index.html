@@ -1,38 +1,31 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
   <title>Liv3Pad</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="notranslate">
   <div id="app" class="app">
-    <!-- Marca superior: Logo arriba + Liv3Pad debajo -->
+    <!-- Marca arriba: tu imagen de logo + Liv3Pad debajo -->
     <header class="brand-header">
       <div class="brand-logo-wrap" aria-label="Liv3Pad">
-        <svg class="g4-svg" viewBox="0 0 112 104" width="34" height="32">
-          <path d="M84 22 A38 38 0 1 0 84 78 L84 52 L48 52 L48 62 L72 62 A26 26 0 1 1 72 32 Z" fill="#f3f6fc"/>
-          <polygon points="46,92 46,14 88,14 88,98 76,98 76,58 62,58 84,26 72,26 46,64" fill="#0088ff"/>
-          <path d="M64 40 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 z" fill="#0088ff" stroke="#13161e" stroke-width="2"/>
-        </svg>
-        <svg class="stick-tail-svg" viewBox="0 0 56 64" width="26" height="30">
-          <rect x="6" y="6" width="44" height="44" rx="5" fill="none" stroke="#dce4f2" stroke-width="4.5"/>
-          <rect x="24" y="30" width="8" height="24" rx="2" fill="#dce4f2"/>
-          <rect x="22" y="51" width="12" height="5" rx="1.5" fill="#0088ff"/>
-          <circle cx="28" cy="20" r="11" fill="#13161e" stroke="#0088ff" stroke-width="3.5"/>
-          <path d="M31 14 A7 7 0 0 1 35 19" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
+        <img id="brand-logo-img" class="brand-logo-img" src="logo.png" alt="Logo" />
       </div>
       <div class="brand-sub">Liv3Pad</div>
       <div class="header-meta">
-        <span class="status-pill" id="gp-status">Conecta un control y pulsa un botón</span>
+        <span class="status-pill" id="gp-status">Pulsa un botón en tu control</span>
         <button type="button" id="toggle-panel-btn" class="btn-config">⚙ Configurar</button>
       </div>
     </header>
 
     <!-- Cuerpo principal estilo HORI -->
     <main class="stick-deck" id="stick-deck">
+      <!-- Pegatina flotante encima del pad (no es fondo) -->
+      <img id="sticker-el" class="sticker-overlay hidden" alt="Pegatina" />
+
       <div class="aux-row">
         <button type="button" class="aux-btn" id="aux-coin" data-aux="coin">
           <span class="aux-label">COIN</span>
@@ -66,6 +59,39 @@
       <div class="panel-header">
         <h2>Configuración Liv3Pad</h2>
         <button type="button" id="close-panel-btn" class="btn-small">✕</button>
+      </div>
+
+      <div class="panel-section">
+        <h3>Logo y pegatina</h3>
+
+        <label class="field-row">
+          <span>Subir logo (PNG/JPG):</span>
+          <input type="file" id="logo-file-input" accept="image/*" />
+        </label>
+
+        <label class="field-row">
+          <span>Alto del logo (<span id="logo-size-val">44</span>px):</span>
+          <input type="range" id="logo-size-input" min="24" max="90" step="2" value="44" />
+        </label>
+
+        <label class="field-row">
+          <span>Subir pegatina:</span>
+          <input type="file" id="sticker-file-input" accept="image/*" />
+        </label>
+
+        <label class="field-row">
+          <span>Tamaño pegatina (<span id="sticker-size-val">76</span>px):</span>
+          <input type="range" id="sticker-size-input" min="32" max="170" step="2" value="76" />
+        </label>
+
+        <div class="field-row">
+          <span>Pegatina en pad:</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="toggle-sticker-btn" class="btn-small">Mostrar/Ocultar</button>
+            <button type="button" id="clear-sticker-btn" class="btn-small">Quitar</button>
+          </div>
+        </div>
+        <p class="hint">Arrastra la pegatina directamente encima del pad para acomodarla.</p>
       </div>
 
       <div class="panel-section">
@@ -189,4 +215,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-      
