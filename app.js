@@ -1,14 +1,15 @@
-const STORAGE_KEY = "liv3pad_config_v6";
+const STORAGE_KEY = "liv3pad_config_v7";
 
-const HORI_CURVE_POSITIONS = [
-  { x: 18, y: 18 },
-  { x: 96, y: 8 },
-  { x: 174, y: 18 },
-  { x: 252, y: 28 },
-  { x: 26, y: 92 },
-  { x: 104, y: 82 },
-  { x: 182, y: 92 },
-  { x: 260, y: 102 }
+// Disposición escalonada estilo HORI (2 filas escalonadas)
+const HORI_STAGGER_POSITIONS = [
+  { x: 24, y: 12 },
+  { x: 104, y: 4 },
+  { x: 184, y: 12 },
+  { x: 264, y: 20 },
+  { x: 40, y: 92 },
+  { x: 120, y: 84 },
+  { x: 200, y: 92 },
+  { x: 280, y: 100 }
 ];
 
 const BALL_SWATCH_COLORS = [
@@ -24,20 +25,19 @@ const BALL_SWATCH_COLORS = [
   "#cbd5e1"
 ];
 
+const HOLD_THRESHOLD_MS = 1000;
+
 const DEFAULT_CONFIG = {
   buttonCount: 8,
   layoutMode: "layout-hori",
-  btnEffect: "ring",
+  btnEffect: "wave-hold",
   textGlow: "on",
   ballFinish: "finish-gloss",
   ballColor: "#0088ff",
   ballSize: 54,
-  logoSrc: "logo.png",
-  logoSize: 44,
   stickerSrc: "",
-  stickerVisible: false,
-  stickerSize: 76,
-  stickerPos: { x: 205, y: 8 },
+  stickerVisible: true,
+  stickerAlpha: 85,
   ringMode: "mode-spin",
   ringColor: "#00a2ff",
   ringSpeed: 0.8,
@@ -46,7 +46,7 @@ const DEFAULT_CONFIG = {
   showStart: true,
   auxMap: { coin: 8, sys: 16, start: 9 },
   auxLabels: { coin: "COIN", sys: "PS / X", start: "START" },
-  customPositions: structuredClone(HORI_CURVE_POSITIONS),
+  customPositions: structuredClone(HORI_STAGGER_POSITIONS),
   buttons: [
     { label: "A", color: "#ff3355", gpIndex: 2 },
     { label: "B", color: "#ffbb00", gpIndex: 1 },
@@ -69,9 +69,8 @@ let config = loadConfig();
 let listeningTarget = null;
 let draggedBtnIdx = null;
 let dragOffset = { x: 0, y: 0 };
-let draggingSticker = false;
-let stickerOffset = { x: 0, y: 0 };
 let connectedPads = [];
+const pressStartTimes = new Map();
 
 function loadConfig() {
   try {
@@ -83,10 +82,9 @@ function loadConfig() {
       ...parsed,
       auxMap: { ...DEFAULT_CONFIG.auxMap, ...(parsed.auxMap || {}) },
       auxLabels: { ...DEFAULT_CONFIG.auxLabels, ...(parsed.auxLabels || {}) },
-      stickerPos: { ...DEFAULT_CONFIG.stickerPos, ...(parsed.stickerPos || {}) },
       customPositions: Array.isArray(parsed.customPositions) && parsed.customPositions.length === 8
         ? parsed.customPositions
-        : structuredClone(HORI_CURVE_POSITIONS),
+        : structuredClone(HORI_STAGGER_POSITIONS),
       buttons: Array.isArray(parsed.buttons) && parsed.buttons.length === 8
         ? parsed.buttons
         : structuredClone(DEFAULT_CONFIG.buttons)
@@ -99,9 +97,7 @@ function loadConfig() {
 function saveConfig() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  } catch {
-    // Si una imagen pesa demasiado para localStorage, sigue funcionando en sesión
-  }
+  } catch {}
 }
 
 function renderSwatches() {
@@ -128,25 +124,18 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
   document.documentElement.style.setProperty("--ball-color", config.ballColor);
   document.documentElement.style.setProperty("--ball-size", `${config.ballSize}px`);
-  document.documentElement.style.setProperty("--logo-size", `${config.logoSize}px`);
-  document.documentElement.style.setProperty("--sticker-size", `${config.stickerSize}px`);
+  document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
 
-  const logoImg = $("brand-logo-img");
-  if (logoImg && config.logoSrc) {
-    logoImg.src = config.logoSrc;
-  }
-
-  const stickerEl = $("sticker-el");
-  if (stickerEl) {
-    if (config.stickerSrc) {
-      stickerEl.src = config.stickerSrc;
+  const artLayer = $("deck-artwork-layer");
+  if (artLayer) {
+    if (config.stickerSrc && config.stickerVisible) {
+      artLayer.style.backgroundImage = `url("${config.stickerSrc}")`;
+      artLayer.classList.remove("hidden-art");
+    } else {
+      artLayer.classList.add("hidden-art");
     }
-    const showSticker = Boolean(config.stickerVisible && config.stickerSrc);
-    stickerEl.classList.toggle("hidden", !showSticker);
-    stickerEl.style.left = `${config.stickerPos.x}px`;
-    stickerEl.style.top = `${config.stickerPos.y}px`;
   }
 
   const neonRing = $("neon-ring");
@@ -188,44 +177,6 @@ function applyAllSettings() {
   syncControlsToUI();
 }
 
-function setupStickerDrag() {
-  const stickerEl = $("sticker-el");
-  const deckEl = $("stick-deck");
-  if (!stickerEl || !deckEl) return;
-
-  stickerEl.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    draggingSticker = true;
-    const rect = stickerEl.getBoundingClientRect();
-    stickerOffset.x = e.clientX - rect.left;
-    stickerOffset.y = e.clientY - rect.top;
-    stickerEl.setPointerCapture(e.pointerId);
-  });
-
-  stickerEl.addEventListener("pointermove", (e) => {
-    if (!draggingSticker) return;
-    const deckRect = deckEl.getBoundingClientRect();
-    const sRect = stickerEl.getBoundingClientRect();
-    let newX = e.clientX - deckRect.left - stickerOffset.x;
-    let newY = e.clientY - deckRect.top - stickerOffset.y;
-
-    newX = Math.max(4, Math.min(deckRect.width - sRect.width - 4, newX));
-    newY = Math.max(4, Math.min(deckRect.height - sRect.height - 4, newY));
-
-    config.stickerPos = { x: Math.round(newX), y: Math.round(newY) };
-    stickerEl.style.left = `${config.stickerPos.x}px`;
-    stickerEl.style.top = `${config.stickerPos.y}px`;
-  });
-
-  stickerEl.addEventListener("pointerup", () => {
-    if (draggingSticker) {
-      draggingSticker = false;
-      saveConfig();
-    }
-  });
-}
-
 function renderButtons() {
   const buttonsStage = $("buttons-stage");
   if (!buttonsStage) return;
@@ -247,7 +198,7 @@ function renderButtons() {
     btn.appendChild(span);
 
     if (config.layoutMode === "layout-hori") {
-      const pos = HORI_CURVE_POSITIONS[i] || { x: i * 50, y: 20 };
+      const pos = HORI_STAGGER_POSITIONS[i] || { x: i * 50, y: 20 };
       btn.style.position = "absolute";
       btn.style.left = `${pos.x}px`;
       btn.style.top = `${pos.y}px`;
@@ -387,10 +338,9 @@ function syncControlsToUI() {
   const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   const setChk = (id, v) => { const el = $(id); if (el) el.checked = Boolean(v); };
 
-  setVal("logo-size-input", String(config.logoSize));
-  setTxt("logo-size-val", String(config.logoSize));
-  setVal("sticker-size-input", String(config.stickerSize));
-  setTxt("sticker-size-val", String(config.stickerSize));
+  setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
+  setVal("sticker-alpha-input", String(config.stickerAlpha));
+  setTxt("sticker-alpha-val", String(config.stickerAlpha));
   setVal("ball-finish-select", config.ballFinish);
   setVal("ball-color-input", config.ballColor);
   setVal("ball-size-input", String(config.ballSize));
@@ -429,7 +379,6 @@ function hatValueToXY(val) {
 function readStickAxes(gp) {
   let x = 0;
   let y = 0;
-
   if (!gp) return { x, y };
 
   const ax0 = gp.axes[0] || 0;
@@ -459,7 +408,6 @@ function readStickAxes(gp) {
   const deadzone = 0.12;
   x = Math.abs(x) < deadzone ? 0 : Math.max(-1, Math.min(1, x));
   y = Math.abs(y) < deadzone ? 0 : Math.max(-1, Math.min(1, y));
-
   return { x, y };
 }
 
@@ -478,15 +426,17 @@ function pollGamepad() {
   const buttonsStage = $("buttons-stage");
 
   const gp = getActiveGamepad();
+  const now = performance.now();
 
   if (!gp) {
-    if (gpStatus) gpStatus.textContent = "Pulsa un botón en tu control";
+    if (gpStatus) gpStatus.textContent = "Sin control";
     if (axisDebug) axisDebug.textContent = "X: 0.00 | Y: 0.00";
+    pressStartTimes.clear();
     requestAnimationFrame(pollGamepad);
     return;
   }
 
-  if (gpStatus) gpStatus.textContent = (gp.id || "Control conectado").slice(0, 32);
+  if (gpStatus) gpStatus.textContent = "ON";
 
   if (listeningTarget && gp.buttons) {
     const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
@@ -512,7 +462,20 @@ function pollGamepad() {
     buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
       const idx = Number(el.dataset.idx);
       const gpBtnIdx = config.buttons[idx]?.gpIndex;
-      el.classList.toggle("active", Boolean(gp.buttons[gpBtnIdx]?.pressed));
+      const isPressed = Boolean(gp.buttons[gpBtnIdx]?.pressed);
+
+      el.classList.toggle("active", isPressed);
+
+      if (isPressed) {
+        if (!pressStartTimes.has(idx)) {
+          pressStartTimes.set(idx, now);
+        }
+        const heldMs = now - pressStartTimes.get(idx);
+        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
+      } else {
+        pressStartTimes.delete(idx);
+        el.classList.remove("held-long");
+      }
     });
   }
 
@@ -530,36 +493,14 @@ function pollGamepad() {
 }
 
 window.addEventListener("gamepadconnected", (e) => {
-  if (e.gamepad) {
-    connectedPads = [e.gamepad];
-  }
+  if (e.gamepad) connectedPads = [e.gamepad];
 });
 
 window.addEventListener("gamepaddisconnected", () => {
   connectedPads = [];
 });
 
-// Subida de imágenes (Logo y Pegatina)
-on("logo-file-input", "change", (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    config.logoSrc = String(reader.result || "");
-    saveConfig();
-    applyAllSettings();
-  };
-  reader.readAsDataURL(file);
-});
-
-on("logo-size-input", "input", (e) => {
-  config.logoSize = Number(e.target.value);
-  const v = $("logo-size-val");
-  if (v) v.textContent = String(config.logoSize);
-  saveConfig();
-  applyAllSettings();
-});
-
+// Subida de arte / pegatina de fondo
 on("sticker-file-input", "change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -573,24 +514,22 @@ on("sticker-file-input", "change", (e) => {
   reader.readAsDataURL(file);
 });
 
-on("sticker-size-input", "input", (e) => {
-  config.stickerSize = Number(e.target.value);
-  const v = $("sticker-size-val");
-  if (v) v.textContent = String(config.stickerSize);
+on("sticker-visible-select", "change", (e) => {
+  config.stickerVisible = e.target.value === "on";
   saveConfig();
   applyAllSettings();
 });
 
-on("toggle-sticker-btn", "click", () => {
-  if (!config.stickerSrc) return;
-  config.stickerVisible = !config.stickerVisible;
+on("sticker-alpha-input", "input", (e) => {
+  config.stickerAlpha = Number(e.target.value);
+  const v = $("sticker-alpha-val");
+  if (v) v.textContent = String(config.stickerAlpha);
   saveConfig();
   applyAllSettings();
 });
 
 on("clear-sticker-btn", "click", () => {
   config.stickerSrc = "";
-  config.stickerVisible = false;
   saveConfig();
   applyAllSettings();
 });
@@ -704,6 +643,5 @@ if (new URLSearchParams(window.location.search).get("obs") === "1") {
 }
 
 renderSwatches();
-setupStickerDrag();
 applyAllSettings();
 requestAnimationFrame(pollGamepad);
