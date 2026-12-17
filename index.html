@@ -8,14 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=15" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
     <main class="stick-deck" id="stick-deck">
       <div class="deck-artwork-layer" id="deck-artwork-layer"></div>
 
-      <!-- Barra superior -->
       <div class="top-bar">
         <div class="top-left">
           <img
@@ -47,7 +46,6 @@
         </div>
       </div>
 
-      <!-- Vista Arcade Stick (solo visible cuando padType === 'arcade') -->
       <div class="play-area arcade-view" id="arcade-view">
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
@@ -61,7 +59,6 @@
         <div class="buttons-stage layout-hori" id="buttons-stage"></div>
       </div>
 
-      <!-- Vista Control (solo visible cuando padType === 'xbox' o 'playstation') -->
       <div class="gamepad-view hidden" id="gamepad-view">
         <div class="controller-shell" id="controller-shell">
           <div class="ctrl-shoulder-row">
@@ -102,7 +99,6 @@
       </div>
     </main>
 
-    <!-- Panel de configuración -->
     <aside class="config-panel hidden" id="config-panel">
       <div class="panel-header">
         <h2>Ajustes Liv3Pad</h2>
@@ -274,12 +270,13 @@
       </div>
 
       <div class="panel-footer">
+        <button type="button" id="save-config-btn" class="btn-small">Guardar configuración</button>
         <button type="button" id="copy-obs-url-btn" class="btn-primary">Copiar link limpio para OBS</button>
         <span id="copy-feedback" class="copy-feedback"></span>
       </div>
     </aside>
   </div>
 
-  <script src="./app.js?v=13"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>
