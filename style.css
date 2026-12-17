@@ -5,6 +5,8 @@
   --accent: #0088ff;
   --ring-color: #00a2ff;
   --ring-speed: 0.8s;
+  --ball-color: #0088ff;
+  --ball-size: 54px;
 }
 
 * {
@@ -33,34 +35,43 @@ html, body {
   position: relative;
 }
 
-/* Barra superior sin "/" */
-.brand-bar {
+/* Marca superior: Logo arriba + Liv3Pad debajo */
+.brand-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 2px;
   margin-bottom: 10px;
   background: rgba(13, 16, 22, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 5px 14px;
-  border-radius: 999px;
+  padding: 8px 18px 10px;
+  border-radius: 18px;
   backdrop-filter: blur(6px);
 }
 
-.brand-mark {
+.brand-logo-wrap {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 
-.brand-name {
+.brand-sub {
   font-weight: 800;
-  letter-spacing: 0.6px;
-  font-size: 1.05rem;
+  letter-spacing: 0.8px;
+  font-size: 1rem;
   color: #ffffff;
+  line-height: 1.1;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
 }
 
 .status-pill {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: #b7c2d6;
   padding: 3px 10px;
   background: rgba(255, 255, 255, 0.06);
@@ -78,8 +89,8 @@ html, body {
 .btn-config {
   background: var(--accent);
   color: #fff;
-  padding: 5px 11px;
-  font-size: 0.78rem;
+  padding: 4px 10px;
+  font-size: 0.76rem;
 }
 
 .btn-config:hover {
@@ -137,10 +148,10 @@ html, body {
   gap: 34px;
 }
 
-/* Palanca con aro neón rápido */
+/* Palanca con aro neón */
 .lever-zone {
-  width: 174px;
-  height: 174px;
+  width: 186px;
+  height: 186px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,14 +159,14 @@ html, body {
 }
 
 .neon-ring {
-  width: 160px;
-  height: 160px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
   padding: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform;
+  will-change: transform, box-shadow;
 }
 
 .neon-ring.mode-spin {
@@ -173,8 +184,21 @@ html, body {
   box-shadow: 0 0 24px rgba(0, 162, 255, 0.5);
 }
 
+.neon-ring.mode-spin-single {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 170deg,
+    color-mix(in srgb, var(--ring-color) 55%, transparent) 260deg,
+    var(--ring-color) 335deg,
+    #ffffff 360deg
+  );
+  animation: spinRing var(--ring-speed) linear infinite;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ring-color) 55%, transparent);
+}
+
 .neon-ring.mode-pulse {
-  background: radial-gradient(circle, var(--ring-color) 45%, rgba(0, 162, 255, 0.15) 100%);
+  background: radial-gradient(circle, var(--ring-color) 40%, rgba(0, 162, 255, 0.12) 100%);
   animation: pulseRing var(--ring-speed) ease-in-out infinite alternate;
 }
 
@@ -195,13 +219,15 @@ html, body {
 }
 
 @keyframes pulseRing {
-  from {
-    box-shadow: 0 0 8px var(--ring-color);
-    opacity: 0.72;
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 6px var(--ring-color);
+    filter: brightness(0.75);
   }
-  to {
-    box-shadow: 0 0 28px var(--ring-color);
-    opacity: 1;
+  100% {
+    transform: scale(1.04);
+    box-shadow: 0 0 32px var(--ring-color), 0 0 50px var(--ring-color);
+    filter: brightness(1.35);
   }
 }
 
@@ -218,7 +244,8 @@ html, body {
   will-change: transform;
 }
 
-.neon-ring.mode-spin .lever-gate {
+.neon-ring.mode-spin .lever-gate,
+.neon-ring.mode-spin-single .lever-gate {
   animation: counterSpin var(--ring-speed) linear infinite;
 }
 
@@ -226,14 +253,6 @@ html, body {
   to {
     transform: rotate(-360deg);
   }
-}
-
-.lever-crosshair {
-  position: absolute;
-  inset: 14px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.1);
-  pointer-events: none;
 }
 
 .lever-shaft {
@@ -245,57 +264,28 @@ html, body {
   will-change: transform;
 }
 
-.lever-top {
+/* Bola arcade configurable (tamaño y acabado brillante o metálico) */
+.lever-ball {
+  width: var(--ball-size);
+  height: var(--ball-size);
+  border-radius: 50%;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   will-change: transform;
   z-index: 2;
 }
 
-/* Estilos de palanca */
-.lever-top.style-ball {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #63baff, #005bb5 72%, #00356b);
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+.lever-ball.finish-gloss {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 14%, transparent 28%),
+    radial-gradient(circle at 55% 60%, var(--ball-color) 15%, color-mix(in srgb, var(--ball-color) 55%, #000) 92%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7), inset 0 -4px 10px rgba(0, 0, 0, 0.45);
 }
 
-.lever-top.style-bat {
-  width: 34px;
-  height: 54px;
-  border-radius: 16px 16px 12px 12px;
-  background: linear-gradient(90deg, #1b2230, #4d5b75 45%, #181e2a);
-  border: 2px solid rgba(0, 162, 255, 0.65);
-  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.7);
-}
-
-.lever-top.style-cyber {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #0b1018 42%, #0088ff 46%, #00e5ff 54%, #101520 60%);
-  border: 2px solid #7dd3fc;
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.65);
-}
-
-.lever-top.style-arrows {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: #1b2232;
-  border: 2px solid #00a2ff;
-  box-shadow: 0 0 12px rgba(0, 162, 255, 0.4);
-}
-
-.lever-top.style-arrows::before {
-  content: "✥";
-  font-size: 1.45rem;
-  color: #7dd3fc;
-  line-height: 1;
+.lever-ball.finish-matte {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45) 0%, transparent 42%),
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--ball-color) 85%, #fff) 8%, var(--ball-color) 55%, color-mix(in srgb, var(--ball-color) 45%, #000) 95%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7), inset 0 1px 3px rgba(255, 255, 255, 0.35);
 }
 
 /* Escenario de botones */
@@ -335,7 +325,7 @@ html, body {
   justify-content: center;
   position: relative;
   box-shadow: 0 6px 0 #0b0d12, 0 10px 18px rgba(0, 0, 0, 0.5);
-  transition: transform 0.05s ease, box-shadow 0.06s ease, background 0.06s ease;
+  transition: transform 0.06s ease, box-shadow 0.08s ease, background 0.08s ease;
   user-select: none;
 }
 
@@ -345,42 +335,31 @@ body.text-glow-on .arcade-btn .btn-label {
 }
 
 body.text-glow-on .arcade-btn.active .btn-label {
-  text-shadow: 0 0 10px #ffffff, 0 0 22px var(--btn-color, #0088ff);
+  text-shadow: 0 0 12px #ffffff, 0 0 22px var(--btn-color, #0088ff);
 }
 
-/* Luz / estela alrededor del botón */
+/* Aro circular limpio al mantener presionado */
+.arcade-btn.active.btn-effect-ring {
+  transform: translateY(3px) scale(0.97);
+  background: color-mix(in srgb, var(--btn-color, #0088ff) 35%, #161a24);
+  box-shadow:
+    0 2px 0 #0b0d12,
+    0 0 0 4px rgba(17, 21, 29, 0.9),
+    0 0 0 7px var(--btn-color, #0088ff),
+    0 0 20px var(--btn-color, #0088ff);
+}
+
+/* Resplandor sólido al mantener presionado */
 .arcade-btn.active.btn-effect-glow {
   transform: translateY(3px) scale(0.97);
   background: color-mix(in srgb, var(--btn-color, #0088ff) 45%, #151922);
   box-shadow:
     0 2px 0 #0b0d12,
-    0 0 18px var(--btn-color, #0088ff),
+    0 0 20px var(--btn-color, #0088ff),
     0 0 36px var(--btn-color, #0088ff);
 }
 
-.arcade-btn.active.btn-effect-trail::before {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 210deg,
-    var(--btn-color, #0088ff) 300deg,
-    #ffffff 360deg
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  animation: spinRing 0.45s linear infinite;
-  pointer-events: none;
-}
-
-.arcade-btn.active.btn-effect-trail {
-  transform: translateY(3px) scale(0.97);
-  box-shadow: 0 2px 0 #0b0d12, 0 0 20px var(--btn-color, #0088ff);
-}
-
+/* Sin efecto extra al pulsar */
 .arcade-btn.active.btn-effect-off {
   transform: translateY(3px) scale(0.97);
   background: #283042;
@@ -467,6 +446,25 @@ body.text-glow-on .arcade-btn.active .btn-label {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 6px;
   padding: 4px 6px;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.swatch-dot:hover {
+  transform: scale(1.15);
 }
 
 .mono-badge {
@@ -577,7 +575,7 @@ body.text-glow-on .arcade-btn.active .btn-label {
 }
 
 /* Modo limpio para OBS */
-body.obs-clean .brand-bar,
+body.obs-clean .brand-header,
 body.obs-clean .config-panel {
   display: none !important;
 }
