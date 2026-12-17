@@ -46,14 +46,14 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-width: 670px;
+  min-width: 680px;
   overflow: hidden;
 }
 
-/* Modo líneas transparentes sutiles: solo bordes, sin color en el centro de la bola ni botones */
+/* Modo líneas transparentes: solo bordes sin relleno ni radar en el centro */
 body.style-wireframe .stick-deck {
   background: transparent;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
   box-shadow: none;
 }
 
@@ -65,7 +65,7 @@ body.style-wireframe .lever-gate {
 body.style-wireframe .lever-ball.finish-gloss,
 body.style-wireframe .lever-ball.finish-matte {
   background: transparent;
-  border: 2px solid rgba(255, 255, 255, 0.75);
+  border: 2px solid rgba(255, 255, 255, 0.8);
   box-shadow: none;
 }
 
@@ -77,8 +77,8 @@ body.style-wireframe .arcade-btn {
 body.style-wireframe .arcade-btn.active {
   background: transparent;
   box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.15),
-    0 0 0 6px var(--btn-color, #0088ff);
+    0 0 0 3px rgba(255, 255, 255, 0.14),
+    0 0 0 7px var(--btn-color, #0088ff);
 }
 
 body.style-wireframe .aux-btn {
@@ -117,9 +117,9 @@ body.style-wireframe .face-btn {
 
 .top-bar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: start;
-  gap: 12px;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
   position: relative;
   z-index: 4;
 }
@@ -128,7 +128,7 @@ body.style-wireframe .face-btn {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 2px;
+  margin-left: -8px;
 }
 
 .brand-logo-img {
@@ -139,20 +139,20 @@ body.style-wireframe .face-btn {
   display: block;
   image-rendering: pixelated;
   filter:
-    drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.92))
+    drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.94))
     drop-shadow(0 0 5px rgba(255, 255, 255, 0.45))
     drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
 }
 
 .top-center {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
 }
 
 .aux-row {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 10px;
 }
@@ -175,19 +175,19 @@ body.style-wireframe .face-btn {
 }
 
 .aux-btn.active {
-  transform: translateY(1px) scale(0.96);
   background: var(--accent);
   color: #ffffff;
   border-color: #93c5fd;
   box-shadow: 0 0 14px var(--accent);
 }
 
+/* Liv3Pad a la derecha del botón START */
 .brand-script {
   font-family: "Great Vibes", "Brush Script MT", cursive;
   font-size: 1.9rem;
   line-height: 1;
   padding: 2px 6px 0;
-  margin-top: 2px;
+  margin-left: 8px;
   background: linear-gradient(135deg, #fff3b0 0%, #f5c84c 42%, #c98a12 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -200,7 +200,6 @@ body.style-wireframe .face-btn {
   align-items: center;
   justify-content: flex-end;
   gap: 7px;
-  padding-top: 2px;
 }
 
 .status-dot {
@@ -218,7 +217,6 @@ body.style-wireframe .face-btn {
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  transition: transform 0.12s ease, filter 0.15s ease;
 }
 
 .btn-config {
@@ -228,40 +226,47 @@ body.style-wireframe .face-btn {
   font-size: 0.76rem;
 }
 
-.btn-config:hover {
-  filter: brightness(1.12);
-}
-
 .play-area {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 24px;
   position: relative;
   z-index: 4;
 }
 
-/* Aro compacto alrededor de la bola de 50px */
+/* Aro de palanca: solo borde exterior real, sin cono ni radar interno */
 .lever-zone {
-  width: 136px;
-  height: 136px;
+  width: 140px;
+  height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  position: relative;
 }
 
 .neon-ring {
-  width: 122px;
-  height: 122px;
+  width: 124px;
+  height: 124px;
   border-radius: 50%;
-  padding: 5px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform, box-shadow;
 }
 
-.neon-ring.mode-spin {
+.neon-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.neon-ring.mode-spin::before {
   background: conic-gradient(
     from 0deg,
     #ff0055,
@@ -273,35 +278,31 @@ body.style-wireframe .face-btn {
     #ff0055
   );
   animation: spinRing var(--ring-speed) linear infinite;
-  box-shadow: 0 0 16px rgba(0, 162, 255, 0.45);
 }
 
-.neon-ring.mode-spin-single {
+.neon-ring.mode-spin-single::before {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    transparent 170deg,
-    color-mix(in srgb, var(--ring-color) 55%, transparent) 260deg,
+    transparent 165deg,
+    color-mix(in srgb, var(--ring-color) 65%, transparent) 260deg,
     var(--ring-color) 335deg,
     #ffffff 360deg
   );
   animation: spinRing var(--ring-speed) linear infinite;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--ring-color) 55%, transparent);
 }
 
-.neon-ring.mode-pulse {
-  background: radial-gradient(circle, var(--ring-color) 40%, rgba(0, 162, 255, 0.12) 100%);
-  animation: pulseRing var(--ring-speed) ease-in-out infinite alternate;
-}
-
-.neon-ring.mode-solid {
+.neon-ring.mode-pulse::before {
   background: var(--ring-color);
-  box-shadow: 0 0 14px var(--ring-color);
+  animation: pulseBorder var(--ring-speed) ease-in-out infinite alternate;
 }
 
-.neon-ring.mode-off {
-  background: #2b3242;
-  box-shadow: none;
+.neon-ring.mode-solid::before {
+  background: var(--ring-color);
+}
+
+.neon-ring.mode-off::before {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 @keyframes spinRing {
@@ -310,16 +311,12 @@ body.style-wireframe .face-btn {
   }
 }
 
-@keyframes pulseRing {
+@keyframes pulseBorder {
   0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 6px var(--ring-color);
-    filter: brightness(0.75);
+    opacity: 0.45;
   }
   100% {
-    transform: scale(1.04);
-    box-shadow: 0 0 24px var(--ring-color), 0 0 36px var(--ring-color);
-    filter: brightness(1.35);
+    opacity: 1;
   }
 }
 
@@ -328,23 +325,12 @@ body.style-wireframe .face-btn {
   height: 100%;
   border-radius: 50%;
   background: #11151d;
-  border: 2px solid rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform;
-}
-
-.neon-ring.mode-spin .lever-gate,
-.neon-ring.mode-spin-single .lever-gate {
-  animation: counterSpin var(--ring-speed) linear infinite;
-}
-
-@keyframes counterSpin {
-  to {
-    transform: rotate(-360deg);
-  }
+  z-index: 1;
 }
 
 .lever-shaft {
@@ -353,23 +339,26 @@ body.style-wireframe .face-btn {
   border-radius: 50%;
   background: #9aa7bf;
   position: absolute;
-  will-change: transform;
 }
 
+/* Bola brillante estilo imagen 3 con reflejo marcado y color adaptable */
 .lever-ball {
   width: var(--ball-size);
   height: var(--ball-size);
   border-radius: 50%;
   position: relative;
-  will-change: transform;
   z-index: 2;
 }
 
 .lever-ball.finish-gloss {
   background:
-    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 14%, transparent 28%),
-    radial-gradient(circle at 55% 60%, var(--ball-color) 15%, color-mix(in srgb, var(--ball-color) 55%, #000) 92%);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.7), inset 0 -3px 7px rgba(0, 0, 0, 0.45);
+    radial-gradient(ellipse 36% 24% at 64% 26%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.35) 55%, transparent 100%),
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.45) 0%, transparent 32%),
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--ball-color) 92%, #fff) 10%, var(--ball-color) 52%, color-mix(in srgb, var(--ball-color) 42%, #000) 94%);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.75),
+    inset 0 2px 5px rgba(255, 255, 255, 0.4),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.55);
 }
 
 .lever-ball.finish-matte {
@@ -381,8 +370,8 @@ body.style-wireframe .face-btn {
 
 .buttons-stage {
   position: relative;
-  width: 445px;
-  height: 184px;
+  width: 455px;
+  height: 186px;
 }
 
 .buttons-stage.layout-grid2 {
@@ -401,9 +390,9 @@ body.style-wireframe .face-btn {
   justify-content: center;
 }
 
-/* Todos los botones usan exactamente la misma base y respuesta sólida sin transparencias */
+/* Botones sin transiciones que causen parpadeo ni diferencia entre colores */
 .arcade-btn {
-  --charge-glow: 1;
+  --charge-glow: 1.5;
   width: 58px;
   height: 58px;
   border-radius: 50%;
@@ -417,6 +406,7 @@ body.style-wireframe .face-btn {
   justify-content: center;
   position: relative;
   box-shadow: 0 5px 0 #0a0c10, 0 9px 14px rgba(0, 0, 0, 0.55);
+  transition: none !important;
   user-select: none;
   z-index: 2;
 }
@@ -424,6 +414,7 @@ body.style-wireframe .face-btn {
 .btn-label {
   position: relative;
   z-index: 3;
+  transition: none !important;
 }
 
 body.text-glow-on .arcade-btn .btn-label {
@@ -431,7 +422,7 @@ body.text-glow-on .arcade-btn .btn-label {
 }
 
 body.text-glow-on .arcade-btn.active .btn-label {
-  text-shadow: 0 0 12px #ffffff, 0 0 20px var(--btn-color, #0088ff);
+  text-shadow: 0 0 14px #ffffff, 0 0 24px var(--btn-color, #0088ff);
 }
 
 .arcade-btn.active.btn-effect-wave-only,
@@ -441,27 +432,31 @@ body.text-glow-on .arcade-btn.active .btn-label {
   box-shadow:
     0 2px 0 #0a0c10,
     0 0 0 4px #10141d,
-    0 0 0 7px var(--btn-color, #0088ff),
-    0 0 20px var(--btn-color, #0088ff);
+    0 0 0 8px var(--btn-color, #0088ff),
+    0 0 24px var(--btn-color, #0088ff);
 }
 
+/* Estela al mantener presionado: más gruesa y brillante */
 .arcade-btn.held-long.btn-effect-wave-hold::after {
   content: "";
   position: absolute;
-  inset: -11px;
+  inset: -13px;
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    transparent 150deg,
-    var(--btn-color, #0088ff) 255deg,
+    transparent 125deg,
+    var(--btn-color, #0088ff) 235deg,
     #ffffff 355deg,
     transparent 360deg
   );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6.5px), #000 calc(100% - 5.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6.5px), #000 calc(100% - 5.5px));
   animation: spinRing 0.45s linear infinite;
-  filter: brightness(var(--charge-glow)) drop-shadow(0 0 calc(6px * var(--charge-glow)) var(--btn-color, #0088ff));
+  filter:
+    brightness(calc(var(--charge-glow) * 1.25))
+    drop-shadow(0 0 calc(10px * var(--charge-glow)) var(--btn-color, #0088ff))
+    drop-shadow(0 0 calc(18px * var(--charge-glow)) var(--btn-color, #0088ff));
   pointer-events: none;
   z-index: 1;
 }
@@ -471,8 +466,8 @@ body.text-glow-on .arcade-btn.active .btn-label {
   background: #202838;
   box-shadow:
     0 2px 0 #0a0c10,
-    0 0 18px var(--btn-color, #0088ff),
-    0 0 32px var(--btn-color, #0088ff);
+    0 0 22px var(--btn-color, #0088ff),
+    0 0 38px var(--btn-color, #0088ff);
 }
 
 .arcade-btn.active.btn-effect-off {
@@ -568,7 +563,6 @@ body.text-glow-on .arcade-btn.active .btn-label {
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.5);
   background: #252c3d;
-  transition: transform 0.04s linear;
 }
 
 .ctrl-dpad {
@@ -632,11 +626,10 @@ body.text-glow-on .arcade-btn.active .btn-label {
 .dpad-dir.active,
 .face-btn.active {
   background: #232b3d;
-  box-shadow: 0 0 12px var(--face-color, var(--accent));
-  transform: scale(0.95);
+  box-shadow: 0 0 14px var(--face-color, var(--accent));
+  transform: scale(0.96);
 }
 
-/* Modo Lite en control: oculta carcasa, sticks y cruceta, dejando solo los botones */
 body.gamepad-lite .controller-shell {
   background: transparent;
   border: none;
@@ -740,11 +733,6 @@ body.gamepad-lite .ctrl-center-badge {
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.35);
   cursor: pointer;
-  transition: transform 0.12s ease;
-}
-
-.swatch-dot:hover {
-  transform: scale(1.15);
 }
 
 .mono-badge {
