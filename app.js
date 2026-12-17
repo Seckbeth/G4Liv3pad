@@ -1,15 +1,14 @@
-const STORAGE_KEY = "liv3pad_config_v7";
+const STORAGE_KEY = "liv3pad_config_v10";
 
-// Disposición escalonada estilo HORI (2 filas escalonadas)
 const HORI_STAGGER_POSITIONS = [
-  { x: 24, y: 12 },
-  { x: 104, y: 4 },
-  { x: 184, y: 12 },
-  { x: 264, y: 20 },
-  { x: 40, y: 92 },
-  { x: 120, y: 84 },
-  { x: 200, y: 92 },
-  { x: 280, y: 100 }
+  { x: 20, y: 6 },
+  { x: 94, y: 0 },
+  { x: 168, y: 6 },
+  { x: 242, y: 14 },
+  { x: 42, y: 102 },
+  { x: 116, y: 96 },
+  { x: 190, y: 102 },
+  { x: 264, y: 110 }
 ];
 
 const BALL_SWATCH_COLORS = [
@@ -25,16 +24,52 @@ const BALL_SWATCH_COLORS = [
   "#cbd5e1"
 ];
 
-const HOLD_THRESHOLD_MS = 1000;
+const PAD_PRESETS = {
+  arcade: [
+    { label: "A", color: "#ff3355", gpIndex: 2 },
+    { label: "B", color: "#ffbb00", gpIndex: 1 },
+    { label: "C", color: "#00e676", gpIndex: 3 },
+    { label: "D", color: "#00a2ff", gpIndex: 0 },
+    { label: "E", color: "#a855f7", gpIndex: 4 },
+    { label: "F", color: "#00e5ff", gpIndex: 5 },
+    { label: "G", color: "#ff7700", gpIndex: 6 },
+    { label: "H", color: "#f43f5e", gpIndex: 7 }
+  ],
+  xbox: [
+    { label: "X", color: "#2563eb", gpIndex: 2 },
+    { label: "Y", color: "#eab308", gpIndex: 3 },
+    { label: "RB", color: "#a855f7", gpIndex: 5 },
+    { label: "RT", color: "#ec4899", gpIndex: 7 },
+    { label: "A", color: "#22c55e", gpIndex: 0 },
+    { label: "B", color: "#ef4444", gpIndex: 1 },
+    { label: "LB", color: "#06b6d4", gpIndex: 4 },
+    { label: "LT", color: "#f97316", gpIndex: 6 }
+  ],
+  playstation: [
+    { label: "□", color: "#ec4899", gpIndex: 2 },
+    { label: "△", color: "#22c55e", gpIndex: 3 },
+    { label: "R1", color: "#a855f7", gpIndex: 5 },
+    { label: "R2", color: "#38bdf8", gpIndex: 7 },
+    { label: "✕", color: "#60a5fa", gpIndex: 0 },
+    { label: "○", color: "#ef4444", gpIndex: 1 },
+    { label: "L1", color: "#facc15", gpIndex: 4 },
+    { label: "L2", color: "#fb923c", gpIndex: 6 }
+  ]
+};
+
+const HOLD_THRESHOLD_MS = 500;
+const LAP_DURATION_MS = 450;
 
 const DEFAULT_CONFIG = {
+  padType: "arcade",
+  visualStyle: "color",
   buttonCount: 8,
   layoutMode: "layout-hori",
   btnEffect: "wave-hold",
   textGlow: "on",
   ballFinish: "finish-gloss",
   ballColor: "#0088ff",
-  ballSize: 54,
+  ballSize: 36,
   stickerSrc: "",
   stickerVisible: true,
   stickerAlpha: 85,
@@ -47,16 +82,7 @@ const DEFAULT_CONFIG = {
   auxMap: { coin: 8, sys: 16, start: 9 },
   auxLabels: { coin: "COIN", sys: "PS / X", start: "START" },
   customPositions: structuredClone(HORI_STAGGER_POSITIONS),
-  buttons: [
-    { label: "A", color: "#ff3355", gpIndex: 2 },
-    { label: "B", color: "#ffbb00", gpIndex: 1 },
-    { label: "C", color: "#00e676", gpIndex: 3 },
-    { label: "D", color: "#00a2ff", gpIndex: 0 },
-    { label: "E", color: "#a855f7", gpIndex: 4 },
-    { label: "F", color: "#00e5ff", gpIndex: 5 },
-    { label: "G", color: "#ff7700", gpIndex: 6 },
-    { label: "H", color: "#f43f5e", gpIndex: 7 }
-  ]
+  buttons: structuredClone(PAD_PRESETS.arcade)
 };
 
 const $ = (id) => document.getElementById(id);
@@ -70,6 +96,7 @@ let listeningTarget = null;
 let draggedBtnIdx = null;
 let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
+let padActivatedByInput = false;
 const pressStartTimes = new Map();
 
 function loadConfig() {
@@ -127,6 +154,8 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
+  document.body.classList.toggle("style-wireframe", config.visualStyle === "wireframe");
+  document.body.classList.toggle("style-color", config.visualStyle !== "wireframe");
 
   const artLayer = $("deck-artwork-layer");
   if (artLayer) {
@@ -232,8 +261,8 @@ function enableDrag(btnEl, idx) {
     let newX = e.clientX - stageRect.left - dragOffset.x;
     let newY = e.clientY - stageRect.top - dragOffset.y;
 
-    newX = Math.max(0, Math.min(stageRect.width - 66, newX));
-    newY = Math.max(0, Math.min(stageRect.height - 66, newY));
+    newX = Math.max(0, Math.min(stageRect.width - 58, newX));
+    newY = Math.max(0, Math.min(stageRect.height - 58, newY));
 
     config.customPositions[idx] = { x: Math.round(newX), y: Math.round(newY) };
     btnEl.style.left = `${config.customPositions[idx].x}px`;
@@ -338,6 +367,8 @@ function syncControlsToUI() {
   const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   const setChk = (id, v) => { const el = $(id); if (el) el.checked = Boolean(v); };
 
+  setVal("pad-type-select", config.padType || "arcade");
+  setVal("visual-style-select", config.visualStyle || "color");
   setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
   setVal("sticker-alpha-input", String(config.stickerAlpha));
   setTxt("sticker-alpha-val", String(config.stickerAlpha));
@@ -411,11 +442,36 @@ function readStickAxes(gp) {
   return { x, y };
 }
 
+function getAllGamepads() {
+  const list = [];
+  if (navigator.getGamepads) {
+    for (const pad of navigator.getGamepads()) {
+      if (pad) list.push(pad);
+    }
+  }
+  for (const pad of connectedPads) {
+    if (pad && !list.some((item) => item.index === pad.index)) {
+      list.push(pad);
+    }
+  }
+  return list;
+}
+
 function getActiveGamepad() {
-  const rawPads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-  const merged = rawPads.length > 0 ? rawPads : connectedPads;
-  if (merged.length === 0) return null;
-  return merged.find((p) => p.buttons && p.buttons.some((b) => b && b.pressed)) || merged[0];
+  const pads = getAllGamepads();
+  if (pads.length === 0) return null;
+
+  const activePad = pads.find((p) => {
+    const anyBtn = p.buttons && p.buttons.some((b) => b && b.pressed);
+    const anyAxis = p.axes && p.axes.some((a) => typeof a === "number" && Math.abs(a) > 0.25);
+    return anyBtn || anyAxis;
+  });
+
+  if (activePad) {
+    padActivatedByInput = true;
+    return activePad;
+  }
+  return pads[0];
 }
 
 function pollGamepad() {
@@ -436,7 +492,9 @@ function pollGamepad() {
     return;
   }
 
-  if (gpStatus) gpStatus.textContent = "ON";
+  if (gpStatus) {
+    gpStatus.textContent = padActivatedByInput ? "ON" : "Mando listo (pulsa)";
+  }
 
   if (listeningTarget && gp.buttons) {
     const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
@@ -455,8 +513,8 @@ function pollGamepad() {
   const { x, y } = readStickAxes(gp);
   if (axisDebug) axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
 
-  if (leverBall) leverBall.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
-  if (leverShaft) leverShaft.style.transform = `translate(${x * 10}px, ${y * 10}px)`;
+  if (leverBall) leverBall.style.transform = `translate(${x * 14}px, ${y * 14}px)`;
+  if (leverShaft) leverShaft.style.transform = `translate(${x * 7}px, ${y * 7}px)`;
 
   if (buttonsStage && gp.buttons) {
     buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
@@ -471,10 +529,20 @@ function pollGamepad() {
           pressStartTimes.set(idx, now);
         }
         const heldMs = now - pressStartTimes.get(idx);
-        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
+        if (heldMs >= HOLD_THRESHOLD_MS) {
+          el.classList.add("held-long");
+          const chargeElapsed = heldMs - HOLD_THRESHOLD_MS;
+          const completedLaps = Math.floor(chargeElapsed / LAP_DURATION_MS);
+          const glowLevel = Math.min(3.4, 1.15 + completedLaps * 0.45);
+          el.style.setProperty("--charge-glow", glowLevel.toFixed(2));
+        } else {
+          el.classList.remove("held-long");
+          el.style.setProperty("--charge-glow", "1");
+        }
       } else {
         pressStartTimes.delete(idx);
         el.classList.remove("held-long");
+        el.style.setProperty("--charge-glow", "1");
       }
     });
   }
@@ -493,14 +561,53 @@ function pollGamepad() {
 }
 
 window.addEventListener("gamepadconnected", (e) => {
-  if (e.gamepad) connectedPads = [e.gamepad];
+  if (e.gamepad) {
+    connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
+    connectedPads.push(e.gamepad);
+    padActivatedByInput = true;
+  }
 });
 
-window.addEventListener("gamepaddisconnected", () => {
-  connectedPads = [];
+window.addEventListener("gamepaddisconnected", (e) => {
+  if (e.gamepad) {
+    connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
+  }
 });
 
-// Subida de arte / pegatina de fondo
+window.addEventListener("pointerdown", () => {
+  if (navigator.getGamepads) {
+    for (const pad of navigator.getGamepads()) {
+      if (pad && !connectedPads.some((c) => c.index === pad.index)) {
+        connectedPads.push(pad);
+      }
+    }
+  }
+});
+
+on("pad-type-select", "change", (e) => {
+  const type = e.target.value;
+  config.padType = type;
+  if (PAD_PRESETS[type]) {
+    config.buttons = structuredClone(PAD_PRESETS[type]);
+    if (type === "xbox") {
+      config.auxLabels.sys = "XBOX";
+    } else if (type === "playstation") {
+      config.auxLabels.sys = "PS";
+    } else {
+      config.auxLabels.sys = "PS / X";
+    }
+  }
+  saveConfig();
+  applyAllSettings();
+  renderEditorList();
+});
+
+on("visual-style-select", "change", (e) => {
+  config.visualStyle = e.target.value;
+  saveConfig();
+  applyAllSettings();
+});
+
 on("sticker-file-input", "change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -534,7 +641,6 @@ on("clear-sticker-btn", "click", () => {
   applyAllSettings();
 });
 
-// Eventos del panel
 on("toggle-panel-btn", "click", () => {
   renderEditorList();
   const panel = $("config-panel");
