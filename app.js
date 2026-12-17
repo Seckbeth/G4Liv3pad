@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v17";
+const STORAGE_KEY = "liv3pad_config_v18";
 
 const HORI_STAGGER_POSITIONS = [
   { x: 18, y: 26 },
@@ -101,14 +101,43 @@ function readFileAsDataUrl(file) {
   });
 }
 
+/* Guarda solo lo que cambió respecto a DEFAULT_CONFIG y omite base64 para mantener el link corto */
+function getCompactDiff(cfg) {
+  const diff = {};
+  const scalarKeys = [
+    "padType", "gamepadMode", "visualStyle", "buttonCount", "layoutMode",
+    "btnEffect", "textGlow", "ballFinish", "ballColor", "ballSize",
+    "stickerVisible", "stickerAlpha", "ringMode", "ringColor", "ringSpeed",
+    "showCoin", "showSys", "showStart"
+  ];
+  for (const key of scalarKeys) {
+    if (cfg[key] !== DEFAULT_CONFIG[key]) {
+      diff[key] = cfg[key];
+    }
+  }
+  if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) {
+    diff.stickerSrc = cfg.stickerSrc;
+  }
+  if (JSON.stringify(cfg.auxMap) !== JSON.stringify(DEFAULT_CONFIG.auxMap)) {
+    diff.auxMap = cfg.auxMap;
+  }
+  if (JSON.stringify(cfg.auxLabels) !== JSON.stringify(DEFAULT_CONFIG.auxLabels)) {
+    diff.auxLabels = cfg.auxLabels;
+  }
+  if (JSON.stringify(cfg.customPositions) !== JSON.stringify(DEFAULT_CONFIG.customPositions)) {
+    diff.customPositions = cfg.customPositions;
+  }
+  if (JSON.stringify(cfg.buttons) !== JSON.stringify(DEFAULT_CONFIG.buttons)) {
+    diff.buttons = cfg.buttons;
+  }
+  return diff;
+}
+
 function encodeConfigParam(cfg) {
   try {
-    // Nunca metemos data:image base64 en la URL para evitar Error: URI Too Long
-    const portable = { ...cfg };
-    if (typeof portable.stickerSrc === "string" && portable.stickerSrc.startsWith("data:")) {
-      portable.stickerSrc = "";
-    }
-    const jsonStr = JSON.stringify(portable);
+    const diff = getCompactDiff(cfg);
+    if (Object.keys(diff).length === 0) return "";
+    const jsonStr = JSON.stringify(diff);
     const bytes = new TextEncoder().encode(jsonStr);
     let bin = "";
     for (let i = 0; i < bytes.length; i++) {
