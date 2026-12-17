@@ -1,713 +1,668 @@
-const STORAGE_KEY = "liv3pad_config_v8";
+:root {
+  --deck-bg: rgba(18, 21, 28, 0.95);
+  --deck-border: rgba(255, 255, 255, 0.16);
+  --panel-bg: #13161e;
+  --accent: #0088ff;
+  --ring-color: #00a2ff;
+  --ring-speed: 0.8s;
+  --ball-color: #0088ff;
+  --ball-size: 44px;
+  --sticker-alpha: 0.85;
+}
 
-// Fila superior más arriba y fila inferior ligeramente más abajo y desplazada
-const HORI_STAGGER_POSITIONS = [
-  { x: 22, y: 6 },
-  { x: 102, y: 0 },
-  { x: 182, y: 6 },
-  { x: 262, y: 14 },
-  { x: 46, y: 104 },
-  { x: 126, y: 98 },
-  { x: 206, y: 104 },
-  { x: 286, y: 112 }
-];
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
 
-const BALL_SWATCH_COLORS = [
-  "#ff1e7a",
-  "#ff1e1e",
-  "#0088ff",
-  "#00c853",
-  "#ffd000",
-  "#1c2029",
-  "#f4f7fc",
-  "#9333ea",
-  "#ff8c00",
-  "#cbd5e1"
-];
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: #f3f6fc;
+  overflow: hidden;
+}
 
-const PAD_PRESETS = {
-  arcade: [
-    { label: "A", color: "#ff3355", gpIndex: 2 },
-    { label: "B", color: "#ffbb00", gpIndex: 1 },
-    { label: "C", color: "#00e676", gpIndex: 3 },
-    { label: "D", color: "#00a2ff", gpIndex: 0 },
-    { label: "E", color: "#a855f7", gpIndex: 4 },
-    { label: "F", color: "#00e5ff", gpIndex: 5 },
-    { label: "G", color: "#ff7700", gpIndex: 6 },
-    { label: "H", color: "#f43f5e", gpIndex: 7 }
-  ],
-  xbox: [
-    { label: "X", color: "#2563eb", gpIndex: 2 },
-    { label: "Y", color: "#eab308", gpIndex: 3 },
-    { label: "RB", color: "#a855f7", gpIndex: 5 },
-    { label: "RT", color: "#ec4899", gpIndex: 7 },
-    { label: "A", color: "#22c55e", gpIndex: 0 },
-    { label: "B", color: "#ef4444", gpIndex: 1 },
-    { label: "LB", color: "#06b6d4", gpIndex: 4 },
-    { label: "LT", color: "#f97316", gpIndex: 6 }
-  ],
-  playstation: [
-    { label: "□", color: "#ec4899", gpIndex: 2 },
-    { label: "△", color: "#22c55e", gpIndex: 3 },
-    { label: "R1", color: "#a855f7", gpIndex: 5 },
-    { label: "R2", color: "#38bdf8", gpIndex: 7 },
-    { label: "✕", color: "#60a5fa", gpIndex: 0 },
-    { label: "○", color: "#ef4444", gpIndex: 1 },
-    { label: "L1", color: "#facc15", gpIndex: 4 },
-    { label: "L2", color: "#fb923c", gpIndex: 6 }
-  ]
-};
+.app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  position: relative;
+}
 
-const HOLD_THRESHOLD_MS = 500;
-const LAP_DURATION_MS = 450;
+.stick-deck {
+  position: relative;
+  background: var(--deck-bg);
+  border: 2px solid var(--deck-border);
+  border-radius: 26px;
+  padding: 14px 24px 22px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 680px;
+  overflow: hidden;
+}
 
-const DEFAULT_CONFIG = {
-  padType: "arcade",
-  visualStyle: "color",
-  buttonCount: 8,
-  layoutMode: "layout-hori",
-  btnEffect: "wave-hold",
-  textGlow: "on",
-  ballFinish: "finish-gloss",
-  ballColor: "#0088ff",
-  ballSize: 44,
-  stickerSrc: "",
-  stickerVisible: true,
-  stickerAlpha: 85,
-  ringMode: "mode-spin",
-  ringColor: "#00a2ff",
-  ringSpeed: 0.8,
-  showCoin: true,
-  showSys: true,
-  showStart: true,
-  auxMap: { coin: 8, sys: 16, start: 9 },
-  auxLabels: { coin: "COIN", sys: "PS / X", start: "START" },
-  customPositions: structuredClone(HORI_STAGGER_POSITIONS),
-  buttons: structuredClone(PAD_PRESETS.arcade)
-};
+body.style-wireframe .stick-deck {
+  background: rgba(12, 15, 22, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  box-shadow: none;
+}
 
-const $ = (id) => document.getElementById(id);
-const on = (id, event, handler) => {
-  const el = $(id);
-  if (el) el.addEventListener(event, handler);
-};
+body.style-wireframe .lever-gate {
+  background: rgba(12, 15, 22, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+}
 
-let config = loadConfig();
-let listeningTarget = null;
-let draggedBtnIdx = null;
-let dragOffset = { x: 0, y: 0 };
-let connectedPads = [];
-const pressStartTimes = new Map();
+body.style-wireframe .arcade-btn {
+  background: rgba(14, 18, 26, 0.26);
+  box-shadow: none;
+}
 
-function loadConfig() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_CONFIG);
-    const parsed = JSON.parse(raw);
-    return {
-      ...structuredClone(DEFAULT_CONFIG),
-      ...parsed,
-      auxMap: { ...DEFAULT_CONFIG.auxMap, ...(parsed.auxMap || {}) },
-      auxLabels: { ...DEFAULT_CONFIG.auxLabels, ...(parsed.auxLabels || {}) },
-      customPositions: Array.isArray(parsed.customPositions) && parsed.customPositions.length === 8
-        ? parsed.customPositions
-        : structuredClone(HORI_STAGGER_POSITIONS),
-      buttons: Array.isArray(parsed.buttons) && parsed.buttons.length === 8
-        ? parsed.buttons
-        : structuredClone(DEFAULT_CONFIG.buttons)
-    };
-  } catch {
-    return structuredClone(DEFAULT_CONFIG);
+body.style-wireframe .arcade-btn.active {
+  background: rgba(24, 30, 44, 0.85);
+  box-shadow: none;
+}
+
+body.style-wireframe .aux-btn {
+  background: rgba(15, 19, 28, 0.32);
+}
+
+.deck-artwork-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: var(--sticker-alpha);
+}
+
+.deck-artwork-layer.hidden-art {
+  display: none;
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+  position: relative;
+  z-index: 4;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+.brand-logo-img {
+  height: 36px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+}
+
+.top-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.aux-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.aux-btn {
+  min-width: 64px;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #222735;
+  color: #e2e8f0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.aux-btn.hidden-aux {
+  display: none;
+}
+
+.aux-btn.active {
+  transform: scale(0.95);
+  background: var(--accent);
+  color: #ffffff;
+  border-color: #93c5fd;
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.brand-script {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: 1.95rem;
+  line-height: 0.95;
+  padding-right: 4px;
+  background: linear-gradient(135deg, #fff3b0 0%, #f5c84c 42%, #c98a12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(245, 200, 76, 0.4));
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.status-dot {
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  background: rgba(15, 18, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.btn-config, .btn-small, .btn-primary {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.btn-config {
+  background: rgba(0, 136, 255, 0.88);
+  color: #fff;
+  padding: 4px 8px;
+  font-size: 0.76rem;
+}
+
+.btn-config:hover {
+  filter: brightness(1.12);
+}
+
+.play-area {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  position: relative;
+  z-index: 4;
+}
+
+.lever-zone {
+  width: 148px;
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.neon-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, box-shadow;
+}
+
+.neon-ring.mode-spin {
+  background: conic-gradient(
+    from 0deg,
+    #ff0055,
+    #ff9900,
+    #ffee00,
+    #00ff88,
+    #00b8ff,
+    #a855f7,
+    #ff0055
+  );
+  animation: spinRing var(--ring-speed) linear infinite;
+  box-shadow: 0 0 18px rgba(0, 162, 255, 0.45);
+}
+
+.neon-ring.mode-spin-single {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 170deg,
+    color-mix(in srgb, var(--ring-color) 55%, transparent) 260deg,
+    var(--ring-color) 335deg,
+    #ffffff 360deg
+  );
+  animation: spinRing var(--ring-speed) linear infinite;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ring-color) 55%, transparent);
+}
+
+.neon-ring.mode-pulse {
+  background: radial-gradient(circle, var(--ring-color) 40%, rgba(0, 162, 255, 0.12) 100%);
+  animation: pulseRing var(--ring-speed) ease-in-out infinite alternate;
+}
+
+.neon-ring.mode-solid {
+  background: var(--ring-color);
+  box-shadow: 0 0 16px var(--ring-color);
+}
+
+.neon-ring.mode-off {
+  background: #2b3242;
+  box-shadow: none;
+}
+
+@keyframes spinRing {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-function saveConfig() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  } catch {}
-}
-
-function renderSwatches() {
-  const swatchRow = $("ball-swatches");
-  if (!swatchRow) return;
-  swatchRow.innerHTML = "";
-  BALL_SWATCH_COLORS.forEach((hex) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "swatch-dot";
-    dot.style.background = hex;
-    dot.title = hex;
-    dot.addEventListener("click", () => {
-      config.ballColor = hex;
-      saveConfig();
-      applyAllSettings();
-    });
-    swatchRow.appendChild(dot);
-  });
-}
-
-function applyAllSettings() {
-  document.documentElement.style.setProperty("--ring-color", config.ringColor);
-  document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
-  document.documentElement.style.setProperty("--ball-color", config.ballColor);
-  document.documentElement.style.setProperty("--ball-size", `${config.ballSize}px`);
-  document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
-
-  document.body.classList.toggle("text-glow-on", config.textGlow === "on");
-  document.body.classList.toggle("style-wireframe", config.visualStyle === "wireframe");
-  document.body.classList.toggle("style-color", config.visualStyle !== "wireframe");
-
-  const artLayer = $("deck-artwork-layer");
-  if (artLayer) {
-    if (config.stickerSrc && config.stickerVisible) {
-      artLayer.style.backgroundImage = `url("${config.stickerSrc}")`;
-      artLayer.classList.remove("hidden-art");
-    } else {
-      artLayer.classList.add("hidden-art");
-    }
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 6px var(--ring-color);
+    filter: brightness(0.75);
   }
-
-  const neonRing = $("neon-ring");
-  if (neonRing) {
-    neonRing.classList.remove("mode-spin", "mode-spin-single", "mode-pulse", "mode-solid", "mode-off");
-    neonRing.classList.add(config.ringMode);
-  }
-
-  const leverBall = $("lever-ball");
-  if (leverBall) {
-    leverBall.classList.remove("finish-gloss", "finish-matte");
-    leverBall.classList.add(config.ballFinish);
-    leverBall.style.width = `${config.ballSize}px`;
-    leverBall.style.height = `${config.ballSize}px`;
-    leverBall.style.setProperty("--ball-color", config.ballColor);
-  }
-
-  const coinEl = $("aux-coin");
-  const sysEl = $("aux-sys");
-  const startEl = $("aux-start");
-
-  if (coinEl) {
-    coinEl.classList.toggle("hidden-aux", !config.showCoin);
-    const lbl = coinEl.querySelector(".aux-label");
-    if (lbl) lbl.textContent = config.auxLabels.coin || "COIN";
-  }
-  if (sysEl) {
-    sysEl.classList.toggle("hidden-aux", !config.showSys);
-    const lbl = sysEl.querySelector(".aux-label");
-    if (lbl) lbl.textContent = config.auxLabels.sys || "PS / X";
-  }
-  if (startEl) {
-    startEl.classList.toggle("hidden-aux", !config.showStart);
-    const lbl = startEl.querySelector(".aux-label");
-    if (lbl) lbl.textContent = config.auxLabels.start || "START";
-  }
-
-  renderButtons();
-  syncControlsToUI();
-}
-
-function renderButtons() {
-  const buttonsStage = $("buttons-stage");
-  if (!buttonsStage) return;
-
-  buttonsStage.innerHTML = "";
-  buttonsStage.className = `buttons-stage ${config.layoutMode}`;
-
-  const count = Number(config.buttonCount) || 8;
-  for (let i = 0; i < count; i++) {
-    const item = config.buttons[i];
-    const btn = document.createElement("div");
-    btn.className = `arcade-btn btn-effect-${config.btnEffect}`;
-    btn.dataset.idx = String(i);
-    btn.style.setProperty("--btn-color", item.color);
-
-    const span = document.createElement("span");
-    span.className = "btn-label";
-    span.textContent = item.label || String(i + 1);
-    btn.appendChild(span);
-
-    if (config.layoutMode === "layout-hori") {
-      const pos = HORI_STAGGER_POSITIONS[i] || { x: i * 50, y: 20 };
-      btn.style.position = "absolute";
-      btn.style.left = `${pos.x}px`;
-      btn.style.top = `${pos.y}px`;
-    } else if (config.layoutMode === "layout-custom") {
-      const pos = config.customPositions[i] || { x: i * 48, y: 20 };
-      btn.style.position = "absolute";
-      btn.style.left = `${pos.x}px`;
-      btn.style.top = `${pos.y}px`;
-      enableDrag(btn, i);
-    }
-
-    buttonsStage.appendChild(btn);
+  100% {
+    transform: scale(1.04);
+    box-shadow: 0 0 26px var(--ring-color), 0 0 40px var(--ring-color);
+    filter: brightness(1.35);
   }
 }
 
-function enableDrag(btnEl, idx) {
-  btnEl.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    draggedBtnIdx = idx;
-    const rect = btnEl.getBoundingClientRect();
-    dragOffset.x = e.clientX - rect.left;
-    dragOffset.y = e.clientY - rect.top;
-    btnEl.setPointerCapture(e.pointerId);
-  });
-
-  btnEl.addEventListener("pointermove", (e) => {
-    if (draggedBtnIdx !== idx) return;
-    const buttonsStage = $("buttons-stage");
-    if (!buttonsStage) return;
-    const stageRect = buttonsStage.getBoundingClientRect();
-    let newX = e.clientX - stageRect.left - dragOffset.x;
-    let newY = e.clientY - stageRect.top - dragOffset.y;
-
-    newX = Math.max(0, Math.min(stageRect.width - 66, newX));
-    newY = Math.max(0, Math.min(stageRect.height - 66, newY));
-
-    config.customPositions[idx] = { x: Math.round(newX), y: Math.round(newY) };
-    btnEl.style.left = `${config.customPositions[idx].x}px`;
-    btnEl.style.top = `${config.customPositions[idx].y}px`;
-  });
-
-  btnEl.addEventListener("pointerup", () => {
-    if (draggedBtnIdx === idx) {
-      draggedBtnIdx = null;
-      saveConfig();
-    }
-  });
+.lever-gate {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #11151d;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
 }
 
-function renderEditorList() {
-  const editorList = $("button-editor-list");
-  if (!editorList) return;
-  editorList.innerHTML = "";
-
-  config.buttons.forEach((item, idx) => {
-    const row = document.createElement("div");
-    row.className = "editor-item";
-
-    const slot = document.createElement("span");
-    slot.textContent = `#${idx + 1}`;
-    slot.style.color = "#8fa0bd";
-
-    const labelInput = document.createElement("input");
-    labelInput.type = "text";
-    labelInput.maxLength = 4;
-    labelInput.value = item.label;
-    labelInput.addEventListener("input", (e) => {
-      config.buttons[idx].label = e.target.value;
-      saveConfig();
-      renderButtons();
-    });
-
-    const colorInput = document.createElement("input");
-    colorInput.type = "color";
-    colorInput.value = item.color;
-    colorInput.addEventListener("input", (e) => {
-      config.buttons[idx].color = e.target.value;
-      saveConfig();
-      renderButtons();
-    });
-
-    const mapBtn = document.createElement("button");
-    mapBtn.type = "button";
-    mapBtn.className = "btn-map";
-    mapBtn.textContent = `B${item.gpIndex}`;
-    mapBtn.addEventListener("click", () => {
-      listeningTarget = { type: "main", index: idx };
-      highlightMapBtn(mapBtn);
-    });
-
-    row.append(slot, labelInput, colorInput, mapBtn);
-    editorList.appendChild(row);
-  });
-
-  ["coin", "sys", "start"].forEach((key) => {
-    const row = document.createElement("div");
-    row.className = "editor-item";
-
-    const slot = document.createElement("span");
-    slot.textContent = key.toUpperCase();
-    slot.style.color = "#7cc4ff";
-
-    const textInput = document.createElement("input");
-    textInput.type = "text";
-    textInput.maxLength = 8;
-    textInput.value = config.auxLabels[key];
-    textInput.addEventListener("input", (e) => {
-      config.auxLabels[key] = e.target.value;
-      saveConfig();
-      applyAllSettings();
-    });
-
-    const spacer = document.createElement("span");
-
-    const mapBtn = document.createElement("button");
-    mapBtn.type = "button";
-    mapBtn.className = "btn-map";
-    mapBtn.textContent = `B${config.auxMap[key]}`;
-    mapBtn.addEventListener("click", () => {
-      listeningTarget = { type: "aux", index: key };
-      highlightMapBtn(mapBtn);
-    });
-
-    row.append(slot, textInput, spacer, mapBtn);
-    editorList.appendChild(row);
-  });
+.neon-ring.mode-spin .lever-gate,
+.neon-ring.mode-spin-single .lever-gate {
+  animation: counterSpin var(--ring-speed) linear infinite;
 }
 
-function highlightMapBtn(btn) {
-  document.querySelectorAll(".btn-map.listening").forEach((el) => el.classList.remove("listening"));
-  btn.classList.add("listening");
-  btn.textContent = "...";
+@keyframes counterSpin {
+  to {
+    transform: rotate(-360deg);
+  }
 }
 
-function syncControlsToUI() {
-  const setVal = (id, v) => { const el = $(id); if (el) el.value = v; };
-  const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  const setChk = (id, v) => { const el = $(id); if (el) el.checked = Boolean(v); };
-
-  setVal("pad-type-select", config.padType || "arcade");
-  setVal("visual-style-select", config.visualStyle || "color");
-  setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
-  setVal("sticker-alpha-input", String(config.stickerAlpha));
-  setTxt("sticker-alpha-val", String(config.stickerAlpha));
-  setVal("ball-finish-select", config.ballFinish);
-  setVal("ball-color-input", config.ballColor);
-  setVal("ball-size-input", String(config.ballSize));
-  setTxt("ball-size-val", String(config.ballSize));
-  setVal("ring-mode-select", config.ringMode);
-  setVal("ring-color-input", config.ringColor);
-  setVal("ring-speed-input", String(config.ringSpeed));
-  setTxt("speed-val", String(config.ringSpeed));
-  setVal("btn-count-select", String(config.buttonCount));
-  setVal("layout-mode-select", config.layoutMode);
-  setVal("btn-effect-select", config.btnEffect);
-  setVal("text-glow-select", config.textGlow);
-  setChk("show-coin", config.showCoin);
-  setChk("show-sys", config.showSys);
-  setChk("show-start", config.showStart);
+.lever-shaft {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #9aa7bf;
+  position: absolute;
+  will-change: transform;
 }
 
-function hatValueToXY(val) {
-  if (typeof val !== "number" || Number.isNaN(val) || val > 1.2) {
-    return { x: 0, y: 0 };
-  }
-  const steps = [
-    { x: 0, y: -1 },
-    { x: 1, y: -1 },
-    { x: 1, y: 0 },
-    { x: 1, y: 1 },
-    { x: 0, y: 1 },
-    { x: -1, y: 1 },
-    { x: -1, y: 0 },
-    { x: -1, y: -1 }
-  ];
-  const mapped = Math.round(((val + 1) / 2) * 7);
-  return steps[Math.max(0, Math.min(7, mapped))] || { x: 0, y: 0 };
+.lever-ball {
+  width: var(--ball-size);
+  height: var(--ball-size);
+  border-radius: 50%;
+  position: relative;
+  will-change: transform;
+  z-index: 2;
 }
 
-function readStickAxes(gp) {
-  let x = 0;
-  let y = 0;
-  if (!gp) return { x, y };
-
-  const ax0 = gp.axes[0] || 0;
-  const ax1 = gp.axes[1] || 0;
-  if (Math.abs(ax0) > 0.14 || Math.abs(ax1) > 0.14) {
-    x = ax0;
-    y = ax1;
-  }
-
-  if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.axes.length > 9) {
-    const hat = hatValueToXY(gp.axes[9]);
-    if (hat.x !== 0 || hat.y !== 0) {
-      x = hat.x;
-      y = hat.y;
-    }
-  }
-
-  if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.buttons.length >= 16) {
-    const up = gp.buttons[12]?.pressed ? -1 : 0;
-    const down = gp.buttons[13]?.pressed ? 1 : 0;
-    const left = gp.buttons[14]?.pressed ? -1 : 0;
-    const right = gp.buttons[15]?.pressed ? 1 : 0;
-    x = left + right;
-    y = up + down;
-  }
-
-  const deadzone = 0.12;
-  x = Math.abs(x) < deadzone ? 0 : Math.max(-1, Math.min(1, x));
-  y = Math.abs(y) < deadzone ? 0 : Math.max(-1, Math.min(1, y));
-  return { x, y };
+.lever-ball.finish-gloss {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 14%, transparent 28%),
+    radial-gradient(circle at 55% 60%, var(--ball-color) 15%, color-mix(in srgb, var(--ball-color) 55%, #000) 92%);
+  box-shadow: 0 7px 15px rgba(0, 0, 0, 0.7), inset 0 -4px 8px rgba(0, 0, 0, 0.45);
 }
 
-function getActiveGamepad() {
-  const rawPads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-  const merged = rawPads.length > 0 ? rawPads : connectedPads;
-  if (merged.length === 0) return null;
-  return merged.find((p) => p.buttons && p.buttons.some((b) => b && b.pressed)) || merged[0];
+.lever-ball.finish-matte {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45) 0%, transparent 42%),
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--ball-color) 85%, #fff) 8%, var(--ball-color) 55%, color-mix(in srgb, var(--ball-color) 45%, #000) 95%);
+  box-shadow: 0 7px 15px rgba(0, 0, 0, 0.7), inset 0 1px 3px rgba(255, 255, 255, 0.35);
 }
 
-function pollGamepad() {
-  const gpStatus = $("gp-status");
-  const axisDebug = $("axis-debug");
-  const leverBall = $("lever-ball");
-  const leverShaft = $("lever-shaft");
-  const buttonsStage = $("buttons-stage");
-
-  const gp = getActiveGamepad();
-  const now = performance.now();
-
-  if (!gp) {
-    if (gpStatus) gpStatus.textContent = "Sin control";
-    if (axisDebug) axisDebug.textContent = "X: 0.00 | Y: 0.00";
-    pressStartTimes.clear();
-    requestAnimationFrame(pollGamepad);
-    return;
-  }
-
-  if (gpStatus) gpStatus.textContent = "ON";
-
-  if (listeningTarget && gp.buttons) {
-    const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
-    if (pressedIndex !== -1) {
-      if (listeningTarget.type === "main") {
-        config.buttons[listeningTarget.index].gpIndex = pressedIndex;
-      } else {
-        config.auxMap[listeningTarget.index] = pressedIndex;
-      }
-      listeningTarget = null;
-      saveConfig();
-      renderEditorList();
-    }
-  }
-
-  const { x, y } = readStickAxes(gp);
-  if (axisDebug) axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
-
-  if (leverBall) leverBall.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
-  if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
-
-  if (buttonsStage && gp.buttons) {
-    buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
-      const idx = Number(el.dataset.idx);
-      const gpBtnIdx = config.buttons[idx]?.gpIndex;
-      const isPressed = Boolean(gp.buttons[gpBtnIdx]?.pressed);
-
-      el.classList.toggle("active", isPressed);
-
-      if (isPressed) {
-        if (!pressStartTimes.has(idx)) {
-          pressStartTimes.set(idx, now);
-        }
-        const heldMs = now - pressStartTimes.get(idx);
-        if (heldMs >= HOLD_THRESHOLD_MS) {
-          el.classList.add("held-long");
-          const chargeElapsed = heldMs - HOLD_THRESHOLD_MS;
-          const completedLaps = Math.floor(chargeElapsed / LAP_DURATION_MS);
-          const glowLevel = Math.min(3.4, 1.15 + completedLaps * 0.45);
-          el.style.setProperty("--charge-glow", glowLevel.toFixed(2));
-        } else {
-          el.classList.remove("held-long");
-          el.style.setProperty("--charge-glow", "1");
-        }
-      } else {
-        pressStartTimes.delete(idx);
-        el.classList.remove("held-long");
-        el.style.setProperty("--charge-glow", "1");
-      }
-    });
-  }
-
-  if (gp.buttons) {
-    ["coin", "sys", "start"].forEach((key) => {
-      const el = $(`aux-${key}`);
-      if (el) {
-        const gpBtnIdx = config.auxMap[key];
-        el.classList.toggle("active", Boolean(gp.buttons[gpBtnIdx]?.pressed));
-      }
-    });
-  }
-
-  requestAnimationFrame(pollGamepad);
+.buttons-stage {
+  position: relative;
+  width: 445px;
+  height: 188px;
 }
 
-window.addEventListener("gamepadconnected", (e) => {
-  if (e.gamepad) connectedPads = [e.gamepad];
-});
-
-window.addEventListener("gamepaddisconnected", () => {
-  connectedPads = [];
-});
-
-// Selector de tipo de mando y estilo visual
-on("pad-type-select", "change", (e) => {
-  const type = e.target.value;
-  config.padType = type;
-  if (PAD_PRESETS[type]) {
-    config.buttons = structuredClone(PAD_PRESETS[type]);
-    if (type === "xbox") {
-      config.auxLabels.sys = "XBOX";
-    } else if (type === "playstation") {
-      config.auxLabels.sys = "PS";
-    } else {
-      config.auxLabels.sys = "PS / X";
-    }
-  }
-  saveConfig();
-  applyAllSettings();
-  renderEditorList();
-});
-
-on("visual-style-select", "change", (e) => {
-  config.visualStyle = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-// Subida de arte / pegatina de fondo
-on("sticker-file-input", "change", (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    config.stickerSrc = String(reader.result || "");
-    config.stickerVisible = true;
-    saveConfig();
-    applyAllSettings();
-  };
-  reader.readAsDataURL(file);
-});
-
-on("sticker-visible-select", "change", (e) => {
-  config.stickerVisible = e.target.value === "on";
-  saveConfig();
-  applyAllSettings();
-});
-
-on("sticker-alpha-input", "input", (e) => {
-  config.stickerAlpha = Number(e.target.value);
-  const v = $("sticker-alpha-val");
-  if (v) v.textContent = String(config.stickerAlpha);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("clear-sticker-btn", "click", () => {
-  config.stickerSrc = "";
-  saveConfig();
-  applyAllSettings();
-});
-
-// Eventos del panel
-on("toggle-panel-btn", "click", () => {
-  renderEditorList();
-  const panel = $("config-panel");
-  if (panel) panel.classList.toggle("hidden");
-});
-
-on("close-panel-btn", "click", () => {
-  listeningTarget = null;
-  const panel = $("config-panel");
-  if (panel) panel.classList.add("hidden");
-});
-
-on("ball-finish-select", "change", (e) => {
-  config.ballFinish = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ball-color-input", "input", (e) => {
-  config.ballColor = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ball-size-input", "input", (e) => {
-  config.ballSize = Number(e.target.value);
-  const v = $("ball-size-val");
-  if (v) v.textContent = String(config.ballSize);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ring-mode-select", "change", (e) => {
-  config.ringMode = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ring-color-input", "input", (e) => {
-  config.ringColor = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ring-speed-input", "input", (e) => {
-  config.ringSpeed = Number(e.target.value);
-  const v = $("speed-val");
-  if (v) v.textContent = String(config.ringSpeed);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("btn-count-select", "change", (e) => {
-  config.buttonCount = Number(e.target.value);
-  saveConfig();
-  renderButtons();
-});
-
-on("layout-mode-select", "change", (e) => {
-  config.layoutMode = e.target.value;
-  saveConfig();
-  renderButtons();
-});
-
-on("btn-effect-select", "change", (e) => {
-  config.btnEffect = e.target.value;
-  saveConfig();
-  renderButtons();
-});
-
-on("text-glow-select", "change", (e) => {
-  config.textGlow = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-["coin", "sys", "start"].forEach((key) => {
-  on(`show-${key}`, "change", (e) => {
-    config[`show${key[0].toUpperCase() + key.slice(1)}`] = e.target.checked;
-    saveConfig();
-    applyAllSettings();
-  });
-});
-
-on("reset-defaults-btn", "click", () => {
-  config = structuredClone(DEFAULT_CONFIG);
-  saveConfig();
-  applyAllSettings();
-  renderEditorList();
-});
-
-on("copy-obs-url-btn", "click", async () => {
-  const url = new URL(window.location.href);
-  url.searchParams.set("obs", "1");
-  const fb = $("copy-feedback");
-  try {
-    await navigator.clipboard.writeText(url.toString());
-    if (fb) fb.textContent = "Link copiado para Fuente Navegador de OBS.";
-  } catch {
-    if (fb) fb.textContent = url.toString();
-  }
-});
-
-if (new URLSearchParams(window.location.search).get("obs") === "1") {
-  document.body.classList.add("obs-clean");
+.buttons-stage.layout-grid2 {
+  display: grid;
+  grid-template-columns: repeat(4, 68px);
+  gap: 16px 18px;
+  align-content: center;
+  justify-content: center;
 }
 
-renderSwatches();
-applyAllSettings();
-requestAnimationFrame(pollGamepad);
+.buttons-stage.layout-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.arcade-btn {
+  --charge-glow: 1;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #2b3242, #151922 82%);
+  border: 3px solid var(--btn-color, #0088ff);
+  color: #f8fafc;
+  font-size: 1.04rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 6px 0 #0a0c10, 0 10px 16px rgba(0, 0, 0, 0.55);
+  transition: transform 0.05s ease, box-shadow 0.07s ease, background-color 0.07s ease;
+  user-select: none;
+  z-index: 2;
+}
+
+.btn-label {
+  position: relative;
+  z-index: 3;
+}
+
+body.text-glow-on .arcade-btn .btn-label {
+  text-shadow: 0 0 8px var(--btn-color, #0088ff);
+}
+
+body.text-glow-on .arcade-btn.active .btn-label {
+  text-shadow: 0 0 12px #ffffff, 0 0 20px var(--btn-color, #0088ff);
+}
+
+.arcade-btn.active.btn-effect-wave-only,
+.arcade-btn.active.btn-effect-wave-hold {
+  transform: translateY(3px) scale(0.97);
+  background: #1d2433;
+  box-shadow:
+    0 2px 0 #0a0c10,
+    0 0 0 4px #10141d,
+    0 0 0 7px var(--btn-color, #0088ff),
+    0 0 20px var(--btn-color, #0088ff);
+}
+
+.arcade-btn.held-long.btn-effect-wave-hold::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 150deg,
+    var(--btn-color, #0088ff) 255deg,
+    #ffffff 355deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 3.5px));
+  animation: spinRing 0.45s linear infinite;
+  filter: brightness(var(--charge-glow)) drop-shadow(0 0 calc(6px * var(--charge-glow)) var(--btn-color, #0088ff));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.arcade-btn.active.btn-effect-glow {
+  transform: translateY(3px) scale(0.97);
+  background: #202838;
+  box-shadow:
+    0 2px 0 #0a0c10,
+    0 0 18px var(--btn-color, #0088ff),
+    0 0 32px var(--btn-color, #0088ff);
+}
+
+.arcade-btn.active.btn-effect-off {
+  transform: translateY(3px) scale(0.97);
+  background: #262f42;
+  box-shadow: 0 2px 0 #0a0c10;
+}
+
+.buttons-stage.layout-custom .arcade-btn {
+  position: absolute;
+  cursor: grab;
+}
+
+.buttons-stage.layout-custom .arcade-btn:active {
+  cursor: grabbing;
+}
+
+.config-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: var(--panel-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  z-index: 999;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+}
+
+.panel-section h3 {
+  font-size: 0.88rem;
+  color: #cfe0ff;
+}
+
+.btn-small {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 5px 9px;
+  font-size: 0.76rem;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.field-row select,
+.field-row input[type="range"] {
+  max-width: 170px;
+  background: #1d2332;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.field-row input[type="file"] {
+  max-width: 170px;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.swatch-dot:hover {
+  transform: scale(1.15);
+}
+
+.mono-badge {
+  font-family: monospace;
+  font-size: 0.76rem;
+  background: rgba(0, 162, 255, 0.16);
+  color: #7dd3fc;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.aux-toggles {
+  display: flex;
+  gap: 14px;
+  font-size: 0.8rem;
+}
+
+.aux-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: #9aa7bf;
+  line-height: 1.35;
+}
+
+.editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.editor-item {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px auto;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.editor-item input[type="text"] {
+  width: 100%;
+  background: #0f1219;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 4px 6px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.editor-item input[type="color"] {
+  width: 32px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn-map {
+  background: rgba(0, 136, 255, 0.2);
+  color: #7cc4ff;
+  border: 1px solid rgba(0, 136, 255, 0.45);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-map.listening {
+  background: #ff3b5c;
+  color: #fff;
+  border-color: #ff8095;
+}
+
+.panel-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
+.copy-feedback {
+  font-size: 0.75rem;
+  color: #4ade80;
+  min-height: 15px;
+}
+
+body.obs-clean .top-right,
+body.obs-clean .config-panel {
+  display: none !important;
+}
