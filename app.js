@@ -1,10 +1,26 @@
-const STORAGE_KEY = "g4_livepad_config_v1";
+const STORAGE_KEY = "g4liv3pad_config_v2";
+
+// Posiciones por defecto tipo curva / escalera HORI dentro de un contenedor de 430x175
+const HORI_CURVE_POSITIONS = [
+  { x: 18, y: 18 },
+  { x: 96, y: 8 },
+  { x: 174, y: 18 },
+  { x: 252, y: 28 },
+  { x: 26, y: 92 },
+  { x: 104, y: 82 },
+  { x: 182, y: 92 },
+  { x: 260, y: 102 }
+];
 
 const DEFAULT_CONFIG = {
   buttonCount: 8,
+  layoutMode: "layout-hori",
+  btnRingMode: "trail",
+  textGlow: "on",
+  leverStyle: "style-ball",
   ringMode: "mode-spin",
   ringColor: "#00a2ff",
-  ringSpeed: 4,
+  ringSpeed: 0.8,
   showCoin: true,
   showSys: true,
   showStart: true,
@@ -18,6 +34,7 @@ const DEFAULT_CONFIG = {
     sys: "PS / X",
     start: "START"
   },
+  customPositions: structuredClone(HORI_CURVE_POSITIONS),
   buttons: [
     { label: "A", color: "#ff3355", gpIndex: 2 },
     { label: "B", color: "#ffbb00", gpIndex: 1 },
@@ -31,13 +48,16 @@ const DEFAULT_CONFIG = {
 };
 
 let config = loadConfig();
-let listeningTarget = null; // { type: 'main' | 'aux', index: number | string }
+let listeningTarget = null;
+let draggedBtnIdx = null;
+let dragOffset = { x: 0, y: 0 };
 
-const buttonsGrid = document.getElementById("buttons-grid");
+const buttonsStage = document.getElementById("buttons-stage");
 const neonRing = document.getElementById("neon-ring");
 const leverTop = document.getElementById("lever-top");
 const leverShaft = document.getElementById("lever-shaft");
 const gpStatus = document.getElementById("gp-status");
+const axisDebug = document.getElementById("axis-debug");
 const configPanel = document.getElementById("config-panel");
 const editorList = document.getElementById("button-editor-list");
 
@@ -51,6 +71,9 @@ function loadConfig() {
       ...parsed,
       auxMap: { ...DEFAULT_CONFIG.auxMap, ...(parsed.auxMap || {}) },
       auxLabels: { ...DEFAULT_CONFIG.auxLabels, ...(parsed.auxLabels || {}) },
+      customPositions: Array.isArray(parsed.customPositions) && parsed.customPositions.length === 8
+        ? parsed.customPositions
+        : structuredClone(HORI_CURVE_POSITIONS),
       buttons: Array.isArray(parsed.buttons) && parsed.buttons.length === 8
         ? parsed.buttons
         : structuredClone(DEFAULT_CONFIG.buttons)
@@ -64,12 +87,17 @@ function saveConfig() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
 }
 
-function applyVisualSettings() {
+function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-color", config.ringColor);
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
 
+  document.body.classList.toggle("text-glow-on", config.textGlow === "on");
+
   neonRing.classList.remove("mode-spin", "mode-pulse", "mode-solid", "mode-off");
   neonRing.classList.add(config.ringMode);
+
+  leverTop.classList.remove("style-ball", "style-bat", "style-cyber", "style-arrows");
+  leverTop.classList.add(config.leverStyle);
 
   const coinEl = document.getElementById("aux-coin");
   const sysEl = document.getElementById("aux-sys");
@@ -83,24 +111,74 @@ function applyVisualSettings() {
   sysEl.querySelector(".aux-label").textContent = config.auxLabels.sys || "PS / X";
   startEl.querySelector(".aux-label").textContent = config.auxLabels.start || "START";
 
-  renderArcadeButtons();
+  renderButtons();
   syncControlsToUI();
 }
 
-function renderArcadeButtons() {
-  buttonsGrid.innerHTML = "";
-  const count = Number(config.buttonCount) || 8;
-  buttonsGrid.dataset.count = String(count);
+function renderButtons() {
+  buttonsStage.innerHTML = "";
+  buttonsStage.className = `buttons-stage ${config.layoutMode}`;
 
+  const count = Number(config.buttonCount) || 8;
   for (let i = 0; i < count; i++) {
     const item = config.buttons[i];
     const btn = document.createElement("div");
-    btn.className = "arcade-btn";
+    btn.className = `arcade-btn btn-effect-${config.btnRingMode}`;
     btn.dataset.idx = String(i);
     btn.style.setProperty("--btn-color", item.color);
-    btn.textContent = item.label || String(i + 1);
-    buttonsGrid.appendChild(btn);
+
+    const span = document.createElement("span");
+    span.className = "btn-label";
+    span.textContent = item.label || String(i + 1);
+    btn.appendChild(span);
+
+    if (config.layoutMode === "layout-hori") {
+      const pos = HORI_CURVE_POSITIONS[i] || { x: i * 50, y: 20 };
+      btn.style.position = "absolute";
+      btn.style.left = `${pos.x}px`;
+      btn.style.top = `${pos.y}px`;
+    } else if (config.layoutMode === "layout-custom") {
+      const pos = config.customPositions[i] || { x: i * 48, y: 20 };
+      btn.style.position = "absolute";
+      btn.style.left = `${pos.x}px`;
+      btn.style.top = `${pos.y}px`;
+      enableDrag(btn, i);
+    }
+
+    buttonsStage.appendChild(btn);
   }
+}
+
+function enableDrag(btnEl, idx) {
+  btnEl.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    draggedBtnIdx = idx;
+    const rect = btnEl.getBoundingClientRect();
+    dragOffset.x = e.clientX - rect.left;
+    dragOffset.y = e.clientY - rect.top;
+    btnEl.setPointerCapture(e.pointerId);
+  });
+
+  btnEl.addEventListener("pointermove", (e) => {
+    if (draggedBtnIdx !== idx) return;
+    const stageRect = buttonsStage.getBoundingClientRect();
+    let newX = e.clientX - stageRect.left - dragOffset.x;
+    let newY = e.clientY - stageRect.top - dragOffset.y;
+
+    newX = Math.max(0, Math.min(stageRect.width - 66, newX));
+    newY = Math.max(0, Math.min(stageRect.height - 66, newY));
+
+    config.customPositions[idx] = { x: Math.round(newX), y: Math.round(newY) };
+    btnEl.style.left = `${config.customPositions[idx].x}px`;
+    btnEl.style.top = `${config.customPositions[idx].y}px`;
+  });
+
+  btnEl.addEventListener("pointerup", () => {
+    if (draggedBtnIdx === idx) {
+      draggedBtnIdx = null;
+      saveConfig();
+    }
+  });
 }
 
 function renderEditorList() {
@@ -110,53 +188,49 @@ function renderEditorList() {
     const row = document.createElement("div");
     row.className = "editor-item";
 
-    const nameInput = document.createElement("input");
-    nameInput.type = "text";
-    nameInput.maxLength = 4;
-    nameInput.value = item.label;
-    nameInput.title = `Letra del botón ${idx + 1}`;
-    nameInput.addEventListener("input", (e) => {
+    const slot = document.createElement("span");
+    slot.textContent = `#${idx + 1}`;
+    slot.style.color = "#8fa0bd";
+
+    const labelInput = document.createElement("input");
+    labelInput.type = "text";
+    labelInput.maxLength = 4;
+    labelInput.value = item.label;
+    labelInput.addEventListener("input", (e) => {
       config.buttons[idx].label = e.target.value;
       saveConfig();
-      renderArcadeButtons();
+      renderButtons();
     });
 
     const colorInput = document.createElement("input");
     colorInput.type = "color";
     colorInput.value = item.color;
-    colorInput.title = `Color al pulsar botón ${idx + 1}`;
     colorInput.addEventListener("input", (e) => {
       config.buttons[idx].color = e.target.value;
       saveConfig();
-      renderArcadeButtons();
+      renderButtons();
     });
 
     const mapBtn = document.createElement("button");
     mapBtn.type = "button";
     mapBtn.className = "btn-map";
     mapBtn.textContent = `B${item.gpIndex}`;
-    mapBtn.title = "Haz clic y presiona un botón en tu control";
     mapBtn.addEventListener("click", () => {
       listeningTarget = { type: "main", index: idx };
-      highlightListeningButton(mapBtn);
+      highlightMapBtn(mapBtn);
     });
 
-    const slotLabel = document.createElement("span");
-    slotLabel.textContent = `#${idx + 1}`;
-    slotLabel.style.color = "#8fa0bd";
-
-    row.append(slotLabel, nameInput, colorInput, mapBtn);
+    row.append(slot, labelInput, colorInput, mapBtn);
     editorList.appendChild(row);
   });
 
-  // Filas para botones auxiliares (Coin, PS/Xbox, Start)
   ["coin", "sys", "start"].forEach((key) => {
     const row = document.createElement("div");
     row.className = "editor-item";
 
-    const slotLabel = document.createElement("span");
-    slotLabel.textContent = key.toUpperCase();
-    slotLabel.style.color = "#7cc4ff";
+    const slot = document.createElement("span");
+    slot.textContent = key.toUpperCase();
+    slot.style.color = "#7cc4ff";
 
     const textInput = document.createElement("input");
     textInput.type = "text";
@@ -165,7 +239,7 @@ function renderEditorList() {
     textInput.addEventListener("input", (e) => {
       config.auxLabels[key] = e.target.value;
       saveConfig();
-      applyVisualSettings();
+      applyAllSettings();
     });
 
     const spacer = document.createElement("span");
@@ -176,37 +250,77 @@ function renderEditorList() {
     mapBtn.textContent = `B${config.auxMap[key]}`;
     mapBtn.addEventListener("click", () => {
       listeningTarget = { type: "aux", index: key };
-      highlightListeningButton(mapBtn);
+      highlightMapBtn(mapBtn);
     });
 
-    row.append(slotLabel, textInput, spacer, mapBtn);
+    row.append(slot, textInput, spacer, mapBtn);
     editorList.appendChild(row);
   });
 }
 
-function highlightListeningButton(activeMapBtn) {
+function highlightMapBtn(btn) {
   document.querySelectorAll(".btn-map.listening").forEach((el) => el.classList.remove("listening"));
-  activeMapBtn.classList.add("listening");
-  activeMapBtn.textContent = "...";
+  btn.classList.add("listening");
+  btn.textContent = "...";
 }
 
 function syncControlsToUI() {
-  document.getElementById("btn-count-select").value = String(config.buttonCount);
+  document.getElementById("lever-style-select").value = config.leverStyle;
   document.getElementById("ring-mode-select").value = config.ringMode;
   document.getElementById("ring-color-input").value = config.ringColor;
   document.getElementById("ring-speed-input").value = String(config.ringSpeed);
   document.getElementById("speed-val").textContent = String(config.ringSpeed);
+  document.getElementById("btn-count-select").value = String(config.buttonCount);
+  document.getElementById("layout-mode-select").value = config.layoutMode;
+  document.getElementById("btn-ring-mode-select").value = config.btnRingMode;
+  document.getElementById("text-glow-select").value = config.textGlow;
   document.getElementById("show-coin").checked = config.showCoin;
   document.getElementById("show-sys").checked = config.showSys;
   document.getElementById("show-start").checked = config.showStart;
 }
 
-function readStickAxes(gp) {
-  let x = gp.axes[0] || 0;
-  let y = gp.axes[1] || 0;
+// Convierte valor de sombrero / hat switch (ej. axes[9]) a vector X, Y
+function hatValueToXY(val) {
+  if (typeof val !== "number" || Number.isNaN(val) || val > 1.2) {
+    return { x: 0, y: 0 };
+  }
+  const steps = [
+    { x: 0, y: -1 },   // -1.00 -> Arriba
+    { x: 1, y: -1 },   // -0.71 -> Arriba-Derecha
+    { x: 1, y: 0 },    // -0.43 -> Derecha
+    { x: 1, y: 1 },    // -0.14 -> Abajo-Derecha
+    { x: 0, y: 1 },    // +0.14 -> Abajo
+    { x: -1, y: 1 },   // +0.43 -> Abajo-Izquierda
+    { x: -1, y: 0 },   // +0.71 -> Izquierda
+    { x: -1, y: -1 }   // +1.00 -> Arriba-Izquierda
+  ];
+  const mapped = Math.round(((val + 1) / 2) * 7);
+  return steps[Math.max(0, Math.min(7, mapped))] || { x: 0, y: 0 };
+}
 
-  // D-pad estándar en botones 12..15 si el eje está en reposo
-  if (Math.abs(x) < 0.15 && Math.abs(y) < 0.15 && gp.buttons.length >= 16) {
+function readStickAxes(gp) {
+  let x = 0;
+  let y = 0;
+
+  // 1) Ejes analógicos estándar (0 y 1)
+  const ax0 = gp.axes[0] || 0;
+  const ax1 = gp.axes[1] || 0;
+  if (Math.abs(ax0) > 0.14 || Math.abs(ax1) > 0.14) {
+    x = ax0;
+    y = ax1;
+  }
+
+  // 2) Eje sombrero / POV (habitual en palancas arcade y Hori en axes[9])
+  if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.axes.length > 9) {
+    const hat = hatValueToXY(gp.axes[9]);
+    if (hat.x !== 0 || hat.y !== 0) {
+      x = hat.x;
+      y = hat.y;
+    }
+  }
+
+  // 3) D-pad como botones (12..15)
+  if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.buttons.length >= 16) {
     const up = gp.buttons[12]?.pressed ? -1 : 0;
     const down = gp.buttons[13]?.pressed ? 1 : 0;
     const left = gp.buttons[14]?.pressed ? -1 : 0;
@@ -218,28 +332,30 @@ function readStickAxes(gp) {
   const deadzone = 0.12;
   x = Math.abs(x) < deadzone ? 0 : Math.max(-1, Math.min(1, x));
   y = Math.abs(y) < deadzone ? 0 : Math.max(-1, Math.min(1, y));
+
   return { x, y };
 }
 
 function pollGamepad() {
   const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-  const gp = Array.from(gamepads).find((pad) => pad && pad.connected);
+  const pads = Array.from(gamepads).filter(Boolean);
+  const gp = pads.find((p) => p.buttons.some((b) => b.pressed)) || pads[0];
 
   if (!gp) {
     gpStatus.textContent = "Conecta un control y pulsa un botón";
+    axisDebug.textContent = "X: 0.00 | Y: 0.00";
     requestAnimationFrame(pollGamepad);
     return;
   }
 
-  gpStatus.textContent = gp.id.slice(0, 34);
+  gpStatus.textContent = gp.id.slice(0, 32);
 
-  // Si estamos asignando un botón físico en el panel
   if (listeningTarget) {
     const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
     if (pressedIndex !== -1) {
       if (listeningTarget.type === "main") {
         config.buttons[listeningTarget.index].gpIndex = pressedIndex;
-      } else if (listeningTarget.type === "aux") {
+      } else {
         config.auxMap[listeningTarget.index] = pressedIndex;
       }
       listeningTarget = null;
@@ -248,21 +364,18 @@ function pollGamepad() {
     }
   }
 
-  // Mover palanca
   const { x, y } = readStickAxes(gp);
-  leverTop.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
-  leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
+  axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
 
-  // Estado de botones principales
-  const btnElements = buttonsGrid.querySelectorAll(".arcade-btn");
-  btnElements.forEach((el) => {
+  leverTop.style.transform = `translate(${x * 22}px, ${y * 22}px)`;
+  leverShaft.style.transform = `translate(${x * 11}px, ${y * 11}px)`;
+
+  buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
     const idx = Number(el.dataset.idx);
     const gpBtnIdx = config.buttons[idx]?.gpIndex;
-    const isPressed = Boolean(gp.buttons[gpBtnIdx]?.pressed);
-    el.classList.toggle("active", isPressed);
+    el.classList.toggle("active", Boolean(gp.buttons[gpBtnIdx]?.pressed));
   });
 
-  // Estado de botones auxiliares
   ["coin", "sys", "start"].forEach((key) => {
     const el = document.getElementById(`aux-${key}`);
     const gpBtnIdx = config.auxMap[key];
@@ -272,7 +385,7 @@ function pollGamepad() {
   requestAnimationFrame(pollGamepad);
 }
 
-// Eventos del panel
+// Listeners del panel
 document.getElementById("toggle-panel-btn").addEventListener("click", () => {
   renderEditorList();
   configPanel.classList.toggle("hidden");
@@ -283,43 +396,67 @@ document.getElementById("close-panel-btn").addEventListener("click", () => {
   configPanel.classList.add("hidden");
 });
 
-document.getElementById("btn-count-select").addEventListener("change", (e) => {
-  config.buttonCount = Number(e.target.value);
+document.getElementById("lever-style-select").addEventListener("change", (e) => {
+  config.leverStyle = e.target.value;
   saveConfig();
-  renderArcadeButtons();
+  applyAllSettings();
 });
 
 document.getElementById("ring-mode-select").addEventListener("change", (e) => {
   config.ringMode = e.target.value;
   saveConfig();
-  applyVisualSettings();
+  applyAllSettings();
 });
 
 document.getElementById("ring-color-input").addEventListener("input", (e) => {
   config.ringColor = e.target.value;
   saveConfig();
-  applyVisualSettings();
+  applyAllSettings();
 });
 
 document.getElementById("ring-speed-input").addEventListener("input", (e) => {
   config.ringSpeed = Number(e.target.value);
   document.getElementById("speed-val").textContent = String(config.ringSpeed);
   saveConfig();
-  applyVisualSettings();
+  applyAllSettings();
+});
+
+document.getElementById("btn-count-select").addEventListener("change", (e) => {
+  config.buttonCount = Number(e.target.value);
+  saveConfig();
+  renderButtons();
+});
+
+document.getElementById("layout-mode-select").addEventListener("change", (e) => {
+  config.layoutMode = e.target.value;
+  saveConfig();
+  renderButtons();
+});
+
+document.getElementById("btn-ring-mode-select").addEventListener("change", (e) => {
+  config.btnRingMode = e.target.value;
+  saveConfig();
+  renderButtons();
+});
+
+document.getElementById("text-glow-select").addEventListener("change", (e) => {
+  config.textGlow = e.target.value;
+  saveConfig();
+  applyAllSettings();
 });
 
 ["coin", "sys", "start"].forEach((key) => {
   document.getElementById(`show-${key}`).addEventListener("change", (e) => {
     config[`show${key[0].toUpperCase() + key.slice(1)}`] = e.target.checked;
     saveConfig();
-    applyVisualSettings();
+    applyAllSettings();
   });
 });
 
 document.getElementById("reset-defaults-btn").addEventListener("click", () => {
   config = structuredClone(DEFAULT_CONFIG);
   saveConfig();
-  applyVisualSettings();
+  applyAllSettings();
   renderEditorList();
 });
 
@@ -328,16 +465,15 @@ document.getElementById("copy-obs-url-btn").addEventListener("click", async () =
   url.searchParams.set("obs", "1");
   try {
     await navigator.clipboard.writeText(url.toString());
-    document.getElementById("copy-feedback").textContent = "Link copiado: pégalo en Fuente Navegador de OBS.";
+    document.getElementById("copy-feedback").textContent = "Link copiado para Fuente Navegador de OBS.";
   } catch {
     document.getElementById("copy-feedback").textContent = url.toString();
   }
 });
 
-// Modo OBS si viene ?obs=1 en la URL
 if (new URLSearchParams(window.location.search).get("obs") === "1") {
   document.body.classList.add("obs-clean");
 }
 
-applyVisualSettings();
+applyAllSettings();
 requestAnimationFrame(pollGamepad);
