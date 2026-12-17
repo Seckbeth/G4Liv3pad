@@ -6,7 +6,7 @@
   --ring-color: #00a2ff;
   --ring-speed: 0.8s;
   --ball-color: #0088ff;
-  --ball-size: 36px;
+  --ball-size: 50px;
   --sticker-alpha: 0.85;
 }
 
@@ -46,33 +46,58 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-width: 660px;
+  min-width: 670px;
   overflow: hidden;
 }
 
+/* Modo líneas transparentes sutiles: solo bordes, sin color en el centro de la bola ni botones */
 body.style-wireframe .stick-deck {
-  background: rgba(12, 15, 22, 0.18);
-  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
   box-shadow: none;
 }
 
 body.style-wireframe .lever-gate {
-  background: rgba(12, 15, 22, 0.22);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+}
+
+body.style-wireframe .lever-ball.finish-gloss,
+body.style-wireframe .lever-ball.finish-matte {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: none;
 }
 
 body.style-wireframe .arcade-btn {
-  background: rgba(14, 18, 26, 0.26);
+  background: transparent;
   box-shadow: none;
 }
 
 body.style-wireframe .arcade-btn.active {
-  background: rgba(24, 30, 44, 0.85);
-  box-shadow: none;
+  background: transparent;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.15),
+    0 0 0 6px var(--btn-color, #0088ff);
 }
 
 body.style-wireframe .aux-btn {
-  background: rgba(15, 19, 28, 0.32);
+  background: transparent;
+}
+
+body.style-wireframe .controller-shell {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+}
+
+body.style-wireframe .ctrl-trigger,
+body.style-wireframe .ctrl-bumper,
+body.style-wireframe .ctrl-stick-well,
+body.style-wireframe .ctrl-stick-cap,
+body.style-wireframe .dpad-dir,
+body.style-wireframe .face-btn {
+  background: transparent;
+  box-shadow: none;
 }
 
 .deck-artwork-layer {
@@ -106,7 +131,6 @@ body.style-wireframe .aux-btn {
   padding-top: 2px;
 }
 
-/* Borde blanco suave para que el logo pixelado destaque sin perder nitidez */
 .brand-logo-img {
   height: 40px;
   width: auto;
@@ -151,7 +175,7 @@ body.style-wireframe .aux-btn {
 }
 
 .aux-btn.active {
-  transform: scale(0.95);
+  transform: translateY(1px) scale(0.96);
   background: var(--accent);
   color: #ffffff;
   border-color: #93c5fd;
@@ -216,10 +240,10 @@ body.style-wireframe .aux-btn {
   z-index: 4;
 }
 
-/* Aro de palanca reducido (~doble del diámetro de un botón de 54px) */
+/* Aro compacto alrededor de la bola de 50px */
 .lever-zone {
-  width: 122px;
-  height: 122px;
+  width: 136px;
+  height: 136px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -227,8 +251,8 @@ body.style-wireframe .aux-btn {
 }
 
 .neon-ring {
-  width: 108px;
-  height: 108px;
+  width: 122px;
+  height: 122px;
   border-radius: 50%;
   padding: 5px;
   display: flex;
@@ -377,12 +401,13 @@ body.style-wireframe .aux-btn {
   justify-content: center;
 }
 
+/* Todos los botones usan exactamente la misma base y respuesta sólida sin transparencias */
 .arcade-btn {
   --charge-glow: 1;
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #2b3242, #151922 82%);
+  background: #171c26;
   border: 3px solid var(--btn-color, #0088ff);
   color: #f8fafc;
   font-size: 0.98rem;
@@ -392,7 +417,6 @@ body.style-wireframe .aux-btn {
   justify-content: center;
   position: relative;
   box-shadow: 0 5px 0 #0a0c10, 0 9px 14px rgba(0, 0, 0, 0.55);
-  transition: transform 0.05s ease, box-shadow 0.07s ease, background-color 0.07s ease;
   user-select: none;
   z-index: 2;
 }
@@ -412,8 +436,8 @@ body.text-glow-on .arcade-btn.active .btn-label {
 
 .arcade-btn.active.btn-effect-wave-only,
 .arcade-btn.active.btn-effect-wave-hold {
-  transform: translateY(3px) scale(0.97);
-  background: #1d2433;
+  transform: translateY(3px);
+  background: #1e2534;
   box-shadow:
     0 2px 0 #0a0c10,
     0 0 0 4px #10141d,
@@ -443,7 +467,7 @@ body.text-glow-on .arcade-btn.active .btn-label {
 }
 
 .arcade-btn.active.btn-effect-glow {
-  transform: translateY(3px) scale(0.97);
+  transform: translateY(3px);
   background: #202838;
   box-shadow:
     0 2px 0 #0a0c10,
@@ -452,7 +476,7 @@ body.text-glow-on .arcade-btn.active .btn-label {
 }
 
 .arcade-btn.active.btn-effect-off {
-  transform: translateY(3px) scale(0.97);
+  transform: translateY(3px);
   background: #262f42;
   box-shadow: 0 2px 0 #0a0c10;
 }
@@ -466,6 +490,167 @@ body.text-glow-on .arcade-btn.active .btn-label {
   cursor: grabbing;
 }
 
+/* Vista de control (Xbox / PlayStation) */
+.gamepad-view {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 184px;
+}
+
+.controller-shell {
+  width: 560px;
+  background: rgba(22, 26, 36, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 34px 34px 48px 48px;
+  padding: 12px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ctrl-shoulder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ctrl-trigger,
+.ctrl-bumper {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: #1b202c;
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.ctrl-center-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #cbd5e1;
+}
+
+.ctrl-body-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.ctrl-left-cluster,
+.ctrl-right-cluster {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ctrl-stick-well {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: #12161f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.ctrl-stick-cap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: #252c3d;
+  transition: transform 0.04s linear;
+}
+
+.ctrl-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  grid-template-rows: repeat(3, 24px);
+  gap: 2px;
+  align-items: center;
+  justify-items: center;
+}
+
+.dpad-dir {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: #1b202c;
+  color: #e2e8f0;
+  font-size: 0.68rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-center { grid-column: 2; grid-row: 2; width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+.ctrl-face-diamond {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(3, 34px);
+  gap: 2px;
+  align-items: center;
+  justify-items: center;
+}
+
+.face-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--face-color, #00a2ff);
+  background: #181d28;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.face-top { grid-column: 2; grid-row: 1; }
+.face-left { grid-column: 1; grid-row: 2; }
+.face-right { grid-column: 3; grid-row: 2; }
+.face-bottom { grid-column: 2; grid-row: 3; }
+
+.ctrl-trigger.active,
+.ctrl-bumper.active,
+.dpad-dir.active,
+.face-btn.active {
+  background: #232b3d;
+  box-shadow: 0 0 12px var(--face-color, var(--accent));
+  transform: scale(0.95);
+}
+
+/* Modo Lite en control: oculta carcasa, sticks y cruceta, dejando solo los botones */
+body.gamepad-lite .controller-shell {
+  background: transparent;
+  border: none;
+  width: auto;
+  padding: 6px 12px;
+}
+
+body.gamepad-lite .ctrl-stick-well,
+body.gamepad-lite .ctrl-dpad,
+body.gamepad-lite .ctrl-center-badge {
+  display: none;
+}
+
+/* Panel lateral */
 .config-panel {
   position: fixed;
   top: 12px;
