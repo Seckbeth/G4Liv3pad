@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v24";
+const STORAGE_KEY = "liv3pad_config_v25";
 
 const ART_PRESET_URLS = [
   "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
@@ -241,6 +241,7 @@ function buildObsUrl() {
   saveConfig();
   const url = new URL(window.location.href);
   url.searchParams.set("obs", "1");
+  url.searchParams.set("fit", "1");
   url.searchParams.delete("cfg");
   const encoded = encodeConfigParam(config);
   if (encoded) {
@@ -256,6 +257,15 @@ let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
 let padActivatedByInput = false;
 const pressStartTimes = new Map();
+
+function applyObsAutoFit() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("obs") !== "1" || params.get("fit") !== "1") return;
+  const scaleX = window.innerWidth / 620;
+  const scaleY = window.innerHeight / 280;
+  const fitScale = Math.max(0.3, Math.min(scaleX, scaleY));
+  document.documentElement.style.setProperty("--global-scale", String(fitScale.toFixed(3)));
+}
 
 function renderSwatches() {
   const swatchRow = $("ball-swatches");
@@ -390,6 +400,7 @@ function applyAllSettings() {
 
   renderButtons();
   syncControlsToUI();
+  applyObsAutoFit();
 }
 
 function renderButtons() {
@@ -851,6 +862,8 @@ window.addEventListener("pointerdown", () => {
     }
   }
 });
+
+window.addEventListener("resize", applyObsAutoFit);
 
 on("global-scale-input", "input", (e) => {
   config.globalScale = Number(e.target.value);
