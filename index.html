@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=22" />
+  <link rel="stylesheet" href="./style.css?v=23" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
@@ -50,7 +50,8 @@
         <div class="lever-zone">
           <div class="neon-ring mode-spin" id="neon-ring">
             <div class="lever-gate" id="lever-gate">
-              <svg class="lever-trail-svg" id="lever-trail-svg" viewBox="0 0 110 110" aria-hidden="true">
+              <svg class="lever-trail-svg" id="lever-trail-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
                 <polyline id="lever-trail-line" points="" fill="none" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               <div class="lever-shaft" id="lever-shaft"></div>
@@ -64,40 +65,69 @@
 
       <div class="gamepad-view hidden" id="gamepad-view">
         <div class="controller-shell" id="controller-shell">
-          <div class="ctrl-shoulder-row">
-            <div class="ctrl-trigger" id="ctrl-lt" data-gp-btn="6">LT</div>
-            <div class="ctrl-bumper" id="ctrl-lb" data-gp-btn="4">LB</div>
-            <div class="ctrl-center-badge" id="ctrl-badge">XBOX</div>
-            <div class="ctrl-bumper" id="ctrl-rb" data-gp-btn="5">RB</div>
-            <div class="ctrl-trigger" id="ctrl-rt" data-gp-btn="7">RT</div>
-          </div>
+          <svg class="xbox-svg" id="xbox-svg" viewBox="0 0 520 220" aria-label="Esquema de mando">
+            <path
+              class="pad-part"
+              id="xbox-lt"
+              data-gp-btn="6"
+              d="M118 44 Q124 14 148 16 Q164 18 162 44 Z"
+            />
+            <path
+              class="pad-part"
+              id="xbox-rt"
+              data-gp-btn="7"
+              d="M358 44 Q356 18 372 16 Q396 14 402 44 Z"
+            />
+            <path
+              class="pad-part"
+              id="xbox-lb"
+              data-gp-btn="4"
+              d="M116 62 Q146 42 192 44 L182 62 L116 66 Z"
+            />
+            <path
+              class="pad-part"
+              id="xbox-rb"
+              data-gp-btn="5"
+              d="M404 62 Q374 42 328 44 L338 62 L404 66 Z"
+            />
+            <path
+              class="pad-shell"
+              d="M126 56 Q190 48 260 48 Q330 48 394 56 Q442 66 462 136 Q476 196 446 210 Q416 218 392 176 Q364 146 318 148 L202 148 Q156 146 128 176 Q104 218 74 210 Q44 196 58 136 Q78 66 126 56 Z"
+            />
+            <circle class="pad-nexus" cx="260" cy="76" r="18" />
+            <text class="pad-badge-text" id="xbox-badge-text" x="260" y="81" text-anchor="middle">X</text>
 
-          <div class="ctrl-body-row">
-            <div class="ctrl-left-cluster">
-              <div class="ctrl-stick-well" id="ctrl-ls-well">
-                <div class="ctrl-stick-cap" id="ctrl-ls-cap"></div>
-              </div>
-              <div class="ctrl-dpad" id="ctrl-dpad">
-                <span class="dpad-dir dpad-up" id="dpad-up">▲</span>
-                <span class="dpad-dir dpad-left" id="dpad-left">◀</span>
-                <span class="dpad-center"></span>
-                <span class="dpad-dir dpad-right" id="dpad-right">▶</span>
-                <span class="dpad-dir dpad-down" id="dpad-down">▼</span>
-              </div>
-            </div>
+            <g id="xbox-ls-group" transform="translate(154,104)">
+              <circle class="pad-ring" cx="0" cy="0" r="28" />
+              <circle class="pad-stick" id="xbox-ls-cap" cx="0" cy="0" r="18" />
+            </g>
 
-            <div class="ctrl-right-cluster">
-              <div class="ctrl-face-diamond">
-                <button type="button" class="face-btn face-top" id="face-3" data-slot="1">Y</button>
-                <button type="button" class="face-btn face-left" id="face-2" data-slot="0">X</button>
-                <button type="button" class="face-btn face-right" id="face-1" data-slot="5">B</button>
-                <button type="button" class="face-btn face-bottom" id="face-0" data-slot="4">A</button>
-              </div>
-              <div class="ctrl-stick-well" id="ctrl-rs-well">
-                <div class="ctrl-stick-cap" id="ctrl-rs-cap"></div>
-              </div>
-            </div>
-          </div>
+            <g id="xbox-rs-group" transform="translate(324,132)">
+              <circle class="pad-ring" cx="0" cy="0" r="26" />
+              <circle class="pad-stick" id="xbox-rs-cap" cx="0" cy="0" r="17" />
+            </g>
+
+            <g id="xbox-dpad-group" transform="translate(204,136)">
+              <circle class="pad-ring" cx="0" cy="0" r="27" />
+              <path class="pad-part" id="xbox-dpad-up" d="M-8 -21 L8 -21 L8 -8 L-8 -8 Z" />
+              <path class="pad-part" id="xbox-dpad-down" d="M-8 8 L8 8 L8 21 L-8 21 Z" />
+              <path class="pad-part" id="xbox-dpad-left" d="M-21 -8 L-8 -8 L-8 8 L-21 8 Z" />
+              <path class="pad-part" id="xbox-dpad-right" d="M8 -8 L21 -8 L21 8 L8 8 Z" />
+              <rect class="pad-dpad-center" x="-8" y="-8" width="16" height="16" />
+            </g>
+
+            <circle class="pad-part face-svg" id="xbox-btn-y" cx="386" cy="82" r="15" />
+            <text class="face-svg-text" x="386" y="87" text-anchor="middle" id="xbox-lbl-y">Y</text>
+
+            <circle class="pad-part face-svg" id="xbox-btn-x" cx="358" cy="108" r="15" />
+            <text class="face-svg-text" x="358" y="113" text-anchor="middle" id="xbox-lbl-x">X</text>
+
+            <circle class="pad-part face-svg" id="xbox-btn-b" cx="414" cy="108" r="15" />
+            <text class="face-svg-text" x="414" y="113" text-anchor="middle" id="xbox-lbl-b">B</text>
+
+            <circle class="pad-part face-svg" id="xbox-btn-a" cx="386" cy="134" r="15" />
+            <text class="face-svg-text" x="386" y="139" text-anchor="middle" id="xbox-lbl-a">A</text>
+          </svg>
         </div>
 
         <div class="sfc-shell hidden" id="sfc-shell">
@@ -351,6 +381,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=22"></script>
+  <script src="./app.js?v=23"></script>
 </body>
 </html>
