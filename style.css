@@ -41,6 +41,19 @@ body {
   padding: 18px;
 }
 
+body.obs-clean .app {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.deck-sizer {
+  position: relative;
+  width: calc(620px * var(--global-scale));
+  height: calc(280px * var(--global-scale));
+  flex-shrink: 0;
+}
+
 .stick-deck {
   position: relative;
   width: 620px;
@@ -56,6 +69,10 @@ body {
   padding: 14px 20px 18px;
   transform: scale(var(--global-scale));
   transform-origin: top left;
+}
+
+body.obs-clean .stick-deck {
+  box-shadow: none;
 }
 
 body.style-wireframe .stick-deck {
@@ -336,7 +353,7 @@ body.style-wireframe .stick-deck {
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25), var(--ball-color) 60%, rgba(0, 0, 0, 0.65) 100%);
 }
 
-/* Botones arcade: relleno limpio al pulsar + estela circular brillante a 0.5s */
+/* Botones arcade */
 .buttons-stage {
   position: relative;
   flex: 1;
@@ -412,7 +429,7 @@ body.text-glow-on .btn-label {
   }
 }
 
-/* Vista mando Xbox SVG fiel a captura */
+/* Vista mando Xbox SVG */
 .gamepad-view {
   flex: 1;
   display: flex;
