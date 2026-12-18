@@ -3,6 +3,7 @@
   --ring-speed: 0.8s;
   --ball-color: #0088ff;
   --ball-size: 50px;
+  --brand-text-color: #fbbf24;
   --global-scale: 1;
   --btn-scale: 1;
   --aux-scale: 1;
@@ -146,11 +147,25 @@ body.style-wireframe .stick-deck {
 
 .brand-script {
   font-family: "Great Vibes", cursive;
-  font-size: 26px;
-  color: #fbbf24;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+  font-size: 28px;
+  color: var(--brand-text-color);
   margin-left: 6px;
   line-height: 1;
+}
+
+.brand-script.brand-rainbow {
+  background: linear-gradient(90deg, #ff2a5f, #ffae00, #00f59b, #00b8ff, #b347ff, #ff2a5f);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brandHue 4.5s linear infinite;
+}
+
+@keyframes brandHue {
+  to {
+    background-position: 240% 0;
+  }
 }
 
 .top-right {
@@ -296,23 +311,6 @@ body.style-wireframe .stick-deck {
   justify-content: center;
 }
 
-/* Estela circular exagerada desde el borde */
-.lever-trail-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-#lever-trail-line {
-  stroke: var(--ball-color);
-  stroke-width: 9;
-  opacity: 0.85;
-  transition: opacity 0.16s ease-out;
-}
-
 .lever-shaft {
   position: relative;
   z-index: 2;
@@ -338,7 +336,7 @@ body.style-wireframe .stick-deck {
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25), var(--ball-color) 60%, rgba(0, 0, 0, 0.65) 100%);
 }
 
-/* Botones arcade: relleno limpio al pulsar + estela circular a 0.5s */
+/* Botones arcade: relleno limpio al pulsar + estela circular brillante a 0.5s */
 .buttons-stage {
   position: relative;
   flex: 1;
@@ -396,15 +394,16 @@ body.text-glow-on .btn-label {
 .arcade-btn.held-long::after {
   content: "";
   position: absolute;
-  inset: -7px;
+  inset: -8px;
   border-radius: 50%;
-  padding: 3px;
-  background: conic-gradient(transparent 0deg, transparent 190deg, var(--btn-color, #38bdf8) 360deg);
+  padding: 4px;
+  background: conic-gradient(transparent 0deg, transparent 150deg, #ffffff 300deg, var(--btn-color, #38bdf8) 360deg);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  animation: btnTrailSpin 0.45s linear infinite;
+  filter: drop-shadow(0 0 8px var(--btn-color, #38bdf8)) brightness(1.35);
+  animation: btnTrailSpin 0.42s linear infinite;
 }
 
 @keyframes btnTrailSpin {
@@ -413,7 +412,7 @@ body.text-glow-on .btn-label {
   }
 }
 
-/* Vista mando Xbox / PlayStation SVG */
+/* Vista mando Xbox SVG fiel a captura */
 .gamepad-view {
   flex: 1;
   display: flex;
@@ -422,22 +421,28 @@ body.text-glow-on .btn-label {
 }
 
 .controller-shell {
-  width: 520px;
-  padding: 4px 10px;
+  width: 470px;
+  max-height: 215px;
+  padding: 0;
   background: transparent;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .xbox-svg {
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-height: 215px;
   display: block;
 }
 
 .pad-shell {
-  fill: #f8fafc;
+  fill: #ffffff;
   stroke: #111827;
-  stroke-width: 4;
+  stroke-width: 7;
+  stroke-linejoin: round;
 }
 
 body.style-wireframe .pad-shell {
@@ -445,28 +450,21 @@ body.style-wireframe .pad-shell {
   stroke: #e2e8f0;
 }
 
-.pad-nexus {
-  fill: #e2e8f0;
-  stroke: #111827;
-  stroke-width: 3;
-}
-
-.pad-badge-text {
-  fill: #111827;
-  font-size: 16px;
-  font-weight: 900;
-}
-
 .pad-ring {
-  fill: rgba(15, 23, 42, 0.08);
+  stroke: #111827;
+  stroke-width: 4;
+}
+
+.pad-stick-well {
+  fill: #64748b;
   stroke: #111827;
   stroke-width: 3;
 }
 
 .pad-stick {
-  fill: #cbd5e1;
+  fill: #e2e8f0;
   stroke: #111827;
-  stroke-width: 3;
+  stroke-width: 3.5;
 }
 
 .pad-dpad-center {
@@ -474,9 +472,9 @@ body.style-wireframe .pad-shell {
 }
 
 .pad-part {
-  fill: #e2e8f0;
+  fill: #ffffff;
   stroke: #111827;
-  stroke-width: 2.5;
+  stroke-width: 4;
   transition: fill 0.06s ease;
 }
 
@@ -486,7 +484,7 @@ body.style-wireframe .pad-shell {
 
 .face-svg-text {
   fill: #111827;
-  font-size: 13px;
+  font-size: 23px;
   font-weight: 800;
   pointer-events: none;
 }
@@ -677,7 +675,7 @@ body.gamepad-lite #xbox-dpad-group {
   position: fixed;
   top: 12px;
   right: 12px;
-  width: 340px;
+  width: 345px;
   max-height: calc(100vh - 24px);
   overflow-y: auto;
   background: rgba(15, 23, 42, 0.96);
@@ -789,10 +787,14 @@ body.gamepad-lite #xbox-dpad-group {
 
 .editor-item {
   display: grid;
-  grid-template-columns: 34px 1fr 34px 42px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px 46px;
   gap: 6px;
   align-items: center;
   font-size: 11px;
+}
+
+.editor-item > * {
+  min-width: 0;
 }
 
 .editor-item input[type="text"] {
@@ -802,6 +804,23 @@ body.gamepad-lite #xbox-dpad-group {
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 5px;
   padding: 3px 6px;
+}
+
+.editor-item input[type="color"] {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn-map {
+  width: 100%;
+  padding: 3px 4px;
+  font-size: 11px;
+  text-align: center;
 }
 
 .btn-map.listening {
