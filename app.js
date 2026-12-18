@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v23";
+const STORAGE_KEY = "liv3pad_config_v24";
 
 const ART_PRESET_URLS = [
   "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
@@ -79,6 +79,8 @@ const DEFAULT_CONFIG = {
   padType: "arcade",
   gamepadMode: "full",
   visualStyle: "color",
+  brandColorMode: "rainbow",
+  brandColor: "#fbbf24",
   globalScale: 100,
   buttonCount: 8,
   btnScale: 100,
@@ -123,11 +125,11 @@ function readFileAsDataUrl(file) {
 function getCompactDiff(cfg) {
   const diff = {};
   const scalarKeys = [
-    "padType", "gamepadMode", "visualStyle", "globalScale", "buttonCount",
-    "btnScale", "auxScale", "leverScale", "layoutMode", "btnEffect",
-    "textGlow", "ballFinish", "ballColor", "ballSize", "stickerVisible",
-    "stickerAlpha", "ringMode", "ringColor", "ringSpeed", "showCoin",
-    "showSys", "showStart"
+    "padType", "gamepadMode", "visualStyle", "brandColorMode", "brandColor",
+    "globalScale", "buttonCount", "btnScale", "auxScale", "leverScale",
+    "layoutMode", "btnEffect", "textGlow", "ballFinish", "ballColor",
+    "ballSize", "stickerVisible", "stickerAlpha", "ringMode", "ringColor",
+    "ringSpeed", "showCoin", "showSys", "showStart"
   ];
   for (const key of scalarKeys) {
     if (cfg[key] !== DEFAULT_CONFIG[key]) {
@@ -254,59 +256,6 @@ let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
 let padActivatedByInput = false;
 const pressStartTimes = new Map();
-const stickTrailPoints = [];
-
-function updateLeverTrail(x, y, now) {
-  const lineEl = $("lever-trail-line");
-  if (!lineEl) return;
-
-  const mag = Math.hypot(x, y);
-  const nx = mag > 0.001 ? x / mag : 0;
-  const ny = mag > 0.001 ? y / mag : 0;
-
-  const edgeRadius = 46;
-  const px = 60 + nx * edgeRadius * Math.min(1, mag * 1.45);
-  const py = 60 + ny * edgeRadius * Math.min(1, mag * 1.45);
-
-  if (mag > 0.16) {
-    const last = stickTrailPoints[stickTrailPoints.length - 1];
-    if (last && mag > 0.5) {
-      const a1 = Math.atan2(last.y - 60, last.x - 60);
-      const a2 = Math.atan2(py - 60, px - 60);
-      let diff = a2 - a1;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      const steps = Math.min(6, Math.max(1, Math.ceil(Math.abs(diff) / 0.35)));
-      for (let s = 1; s <= steps; s++) {
-        const ang = a1 + (diff * s) / steps;
-        stickTrailPoints.push({
-          x: 60 + Math.cos(ang) * edgeRadius,
-          y: 60 + Math.sin(ang) * edgeRadius,
-          t: now
-        });
-      }
-    } else {
-      stickTrailPoints.push({ x: px, y: py, t: now });
-    }
-    if (stickTrailPoints.length > 28) {
-      stickTrailPoints.splice(0, stickTrailPoints.length - 28);
-    }
-  }
-
-  while (stickTrailPoints.length > 0 && now - stickTrailPoints[0].t > 260) {
-    stickTrailPoints.shift();
-  }
-
-  if (stickTrailPoints.length < 2) {
-    lineEl.setAttribute("points", "");
-    lineEl.style.opacity = "0";
-    return;
-  }
-
-  const ptsStr = stickTrailPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-  lineEl.setAttribute("points", ptsStr);
-  lineEl.style.opacity = "0.88";
-}
 
 function renderSwatches() {
   const swatchRow = $("ball-swatches");
@@ -352,11 +301,17 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--ring-speed", `${config.ringSpeed}s`);
   document.documentElement.style.setProperty("--ball-color", config.ballColor);
   document.documentElement.style.setProperty("--ball-size", `${config.ballSize}px`);
+  document.documentElement.style.setProperty("--brand-text-color", config.brandColor || "#fbbf24");
   document.documentElement.style.setProperty("--global-scale", String((Number(config.globalScale) || 100) / 100));
   document.documentElement.style.setProperty("--btn-scale", String((Number(config.btnScale) || 100) / 100));
   document.documentElement.style.setProperty("--aux-scale", String((Number(config.auxScale) || 100) / 100));
   document.documentElement.style.setProperty("--lever-scale", String((Number(config.leverScale) || 100) / 100));
   document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
+
+  const brandScript = $("brand-script");
+  if (brandScript) {
+    brandScript.classList.toggle("brand-rainbow", config.brandColorMode !== "solid");
+  }
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
   document.body.classList.toggle("style-wireframe", config.visualStyle === "wireframe");
@@ -381,7 +336,7 @@ function applyAllSettings() {
   }
   if (ctrlShell) {
     ctrlShell.classList.toggle("hidden", isSfc);
-    ctrlShell.style.display = isSfc ? "none" : "block";
+    ctrlShell.style.display = isSfc ? "none" : "flex";
   }
   if (sfcShell) {
     sfcShell.classList.toggle("hidden", !isSfc);
@@ -600,6 +555,8 @@ function syncControlsToUI() {
 
   setVal("global-scale-input", String(config.globalScale || 100));
   setTxt("global-scale-val", String(config.globalScale || 100));
+  setVal("brand-color-mode-select", config.brandColorMode || "rainbow");
+  setVal("brand-color-input", config.brandColor || "#fbbf24");
   setVal("pad-type-select", config.padType || "arcade");
   setVal("gamepad-mode-select", config.gamepadMode || "full");
   setVal("visual-style-select", config.visualStyle || "color");
@@ -717,7 +674,6 @@ function getActiveGamepad() {
 
 function updateXboxSvg(gp) {
   const isPS = config.padType === "playstation";
-  if ($("xbox-badge-text")) $("xbox-badge-text").textContent = isPS ? "PS" : "X";
   if ($("xbox-lbl-a")) $("xbox-lbl-a").textContent = isPS ? "✕" : "A";
   if ($("xbox-lbl-b")) $("xbox-lbl-b").textContent = isPS ? "○" : "B";
   if ($("xbox-lbl-x")) $("xbox-lbl-x").textContent = isPS ? "□" : "X";
@@ -736,6 +692,9 @@ function updateXboxSvg(gp) {
   setAct("xbox-rb", gp.buttons[5]?.pressed);
   setAct("xbox-lt", gp.buttons[6]?.pressed || (gp.buttons[6]?.value || 0) > 0.2);
   setAct("xbox-rt", gp.buttons[7]?.pressed || (gp.buttons[7]?.value || 0) > 0.2);
+  setAct("xbox-view", gp.buttons[8]?.pressed);
+  setAct("xbox-menu", gp.buttons[9]?.pressed);
+  setAct("xbox-guide", gp.buttons[16]?.pressed);
 
   const up = Boolean(gp.buttons[12]?.pressed);
   const down = Boolean(gp.buttons[13]?.pressed);
@@ -752,10 +711,10 @@ function updateXboxSvg(gp) {
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
   if ($("xbox-ls-cap")) {
-    $("xbox-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(1)}, ${(ly * 8).toFixed(1)})`);
+    $("xbox-ls-cap").setAttribute("transform", `translate(${(lx * 13).toFixed(1)}, ${(ly * 13).toFixed(1)})`);
   }
   if ($("xbox-rs-cap")) {
-    $("xbox-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(1)}, ${(ry * 8).toFixed(1)})`);
+    $("xbox-rs-cap").setAttribute("transform", `translate(${(rx * 13).toFixed(1)}, ${(ry * 13).toFixed(1)})`);
   }
 }
 
@@ -803,7 +762,6 @@ function pollGamepad() {
     if (gpStatus) gpStatus.textContent = "Sin control";
     if (axisDebug) axisDebug.textContent = "X: 0.00 | Y: 0.00";
     pressStartTimes.clear();
-    updateLeverTrail(0, 0, now);
     requestAnimationFrame(pollGamepad);
     return;
   }
@@ -831,7 +789,6 @@ function pollGamepad() {
 
   if (leverBall) leverBall.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
   if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
-  updateLeverTrail(x, y, now);
 
   const supportsCircleTrail = config.btnEffect === "wave-hold" || config.btnEffect === "wave-only";
 
@@ -899,6 +856,19 @@ on("global-scale-input", "input", (e) => {
   config.globalScale = Number(e.target.value);
   const v = $("global-scale-val");
   if (v) v.textContent = String(config.globalScale);
+  saveConfig();
+  applyAllSettings();
+});
+
+on("brand-color-mode-select", "change", (e) => {
+  config.brandColorMode = e.target.value;
+  saveConfig();
+  applyAllSettings();
+});
+
+on("brand-color-input", "input", (e) => {
+  config.brandColor = e.target.value;
+  config.brandColorMode = "solid";
   saveConfig();
   applyAllSettings();
 });
