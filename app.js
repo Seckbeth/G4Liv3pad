@@ -541,49 +541,51 @@ function getActiveGamepad() {
   return pads[0];
 }
 
+/* === LÓGICA DEL SVG DE CONTROLLERTEST.IO === */
 function updateXboxSvg(gp) {
-  const isPS = config.padType === "playstation";
-  if ($("xbox-lbl-a")) $("xbox-lbl-a").textContent = isPS ? "✕" : "A";
-  if ($("xbox-lbl-b")) $("xbox-lbl-b").textContent = isPS ? "○" : "B";
-  if ($("xbox-lbl-x")) $("xbox-lbl-x").textContent = isPS ? "□" : "X";
-  if ($("xbox-lbl-y")) $("xbox-lbl-y").textContent = isPS ? "△" : "Y";
-
   const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
 
-  setAct("xbox-btn-a", gp.buttons[0]?.pressed);
-  setAct("xbox-btn-b", gp.buttons[1]?.pressed);
-  setAct("xbox-btn-x", gp.buttons[2]?.pressed);
-  setAct("xbox-btn-y", gp.buttons[3]?.pressed);
-  setAct("xbox-lb", gp.buttons[4]?.pressed);
-  setAct("xbox-rb", gp.buttons[5]?.pressed);
-  setAct("xbox-view", gp.buttons[8]?.pressed);
-  setAct("xbox-menu", gp.buttons[9]?.pressed);
-  setAct("xbox-guide", gp.buttons[16]?.pressed);
+  // A(0), B(1), X(2), Y(3)
+  setAct("pzi-a", gp.buttons[0]?.pressed);
+  setAct("pzi-b", gp.buttons[1]?.pressed);
+  setAct("pzi-x", gp.buttons[2]?.pressed);
+  setAct("pzi-y", gp.buttons[3]?.pressed);
 
+  // LB(4), RB(5)
+  setAct("pzi-lb", gp.buttons[4]?.pressed);
+  setAct("pzi-rb", gp.buttons[5]?.pressed);
+
+  // View(8), Menu(9), Home(16)
+  setAct("pzi-view", gp.buttons[8]?.pressed);
+  setAct("pzi-menu", gp.buttons[9]?.pressed);
+  setAct("pzi-home", gp.buttons[16]?.pressed);
+
+  // D-Pad (12..15) independiente del stick
+  setAct("pzi-up", gp.buttons[12]?.pressed);
+  setAct("pzi-down", gp.buttons[13]?.pressed);
+  setAct("pzi-left", gp.buttons[14]?.pressed);
+  setAct("pzi-right", gp.buttons[15]?.pressed);
+
+  // Gatillos analógicos LT(6) / RT(7) con translateY como en controllertest.io
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
-  const ltFill = $("xbox-lt-fill");
-  const rtFill = $("xbox-rt-fill");
-  if (ltFill) ltFill.style.transform = `scaleY(${ltVal.toFixed(3)})`;
-  if (rtFill) rtFill.style.transform = `scaleY(${rtVal.toFixed(3)})`;
+  const ltFill = $("pzi-lt-fill");
+  const rtFill = $("pzi-rt-fill");
+  if (ltFill) ltFill.style.transform = `translateY(${(1 - ltVal) * 28}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${(1 - rtVal) * 28}px)`;
 
-  const l3 = Boolean(gp.buttons[10]?.pressed);
-  const r3 = Boolean(gp.buttons[11]?.pressed);
-  if ($("xbox-ls-fill")) $("xbox-ls-fill").classList.toggle("active", l3);
-  if ($("xbox-rs-fill")) $("xbox-rs-fill").classList.toggle("active", r3);
+  // L3(10) / R3(11): ilumina el círculo interior completo del stick
+  setAct("pzi-ls-btn", gp.buttons[10]?.pressed);
+  setAct("pzi-rs-btn", gp.buttons[11]?.pressed);
 
-  setAct("xbox-dpad-up", gp.buttons[12]?.pressed);
-  setAct("xbox-dpad-down", gp.buttons[13]?.pressed);
-  setAct("xbox-dpad-left", gp.buttons[14]?.pressed);
-  setAct("xbox-dpad-right", gp.buttons[15]?.pressed);
-
+  // Sticks SOLO por ejes (independientes de la cruceta)
   const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
   const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
-  if ($("xbox-ls-cap")) $("xbox-ls-cap").setAttribute("transform", `translate(${(lx * 13).toFixed(1)}, ${(ly * 13).toFixed(1)})`);
-  if ($("xbox-rs-cap")) $("xbox-rs-cap").setAttribute("transform", `translate(${(rx * 13).toFixed(1)}, ${(ry * 13).toFixed(1)})`);
+  if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
+  if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
 }
 
 function updateControllerView(gp) {
