@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=37" />
+  <link rel="stylesheet" href="./style.css?v=38" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
@@ -60,40 +60,8 @@
         <div class="gamepad-view hidden" id="gamepad-view">
           <div class="controller-shell" id="controller-shell">
             <svg class="xbox-svg pzi" id="xbox-svg" viewBox="0 16 600 310" preserveAspectRatio="xMidYMid meet" aria-label="Mando Xbox Series X">
-              <defs>
-                <!-- Gradiente X Xbox (se enciende de abajo hacia arriba) -->
-                <linearGradient id="gradXbox" x1="0%" y1="100%" x2="0%" y2="0%">
-                  <stop offset="0%" stop-color="#16a34a"/>
-                  <stop offset="60%" stop-color="#4ade80"/>
-                  <stop offset="100%" stop-color="#bbf7d0"/>
-                </linearGradient>
-                <!-- Clip X real proporcionada (centrada en 200,68 r=15) -->
-                <clipPath id="clip-xbox-x">
-                  <path d="M200 55
-                           C190 54 180 56 172 60
-                           C183 61 193 65 200 72
-                           C207 65 217 61 228 60
-                           C220 56 210 54 200 55 Z
-                           M166 64
-                           C160 71 157 80 158 90
-                           C162 81 169 75 178 71
-                           C173 68 169 65 166 64 Z
-                           M234 64
-                           C231 65 227 68 222 71
-                           C231 75 238 81 242 90
-                           C243 80 240 71 234 64 Z
-                           M200 79
-                           C191 85 176 96 168 107
-                           C163 114 163 122 168 129
-                           C172 123 179 115 200 98
-                           C221 115 228 123 232 129
-                           C237 122 237 114 232 107
-                           C224 96 209 85 200 79 Z"/>
-                </clipPath>
-              </defs>
-
               <g transform="translate(100 2)">
-                <!-- LT (restaurado con rect de Gemini) -->
+                <!-- LT -->
                 <g>
                   <clipPath id="pzi-clt">
                     <path d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
@@ -174,7 +142,7 @@
                 <rect class="pzi-k pzi-f" id="pzi-right" data-p="right" x="155" y="163" width="18" height="15" rx="3"></rect>
                 <rect class="pzi-hub" x="140.6" y="163.6" width="13.8" height="13.8"></rect>
 
-                <!-- View / Menu / Home con X real -->
+                <!-- View / Menu / Home (sin X grande, como al inicio) -->
                 <g class="pzi-k" id="pzi-view" data-p="view">
                   <circle class="pzi-f" cx="171.5" cy="107" r="9"></circle>
                   <path class="pzi-g" d="M170 106h5.5v4.5h-5.5zM167.5 108V103.5H172"></path>
@@ -185,11 +153,7 @@
                 </g>
                 <g class="pzi-k" id="pzi-home" data-p="home">
                   <circle class="pzi-f" cx="200" cy="68" r="15"></circle>
-                  <g clip-path="url(#clip-xbox-x)" id="xbox-x-fill-g">
-                    <!-- rect que sube según tiempo pulsado -->
-                    <rect id="xbox-x-fill" x="150" y="50" width="100" height="90" fill="url(#gradXbox)" style="transform: translateY(90px);"></rect>
-                  </g>
-                  <path class="pzi-g xbox-x-outline" d="M200 55 C190 54 180 56 172 60 C183 61 193 65 200 72 C207 65 217 61 228 60 C220 56 210 54 200 55 Z M166 64 C160 71 157 80 158 90 C162 81 169 75 178 71 C173 68 169 65 166 64 Z M234 64 C231 65 227 68 222 71 C231 75 238 81 242 90 C243 80 240 71 234 64 Z M200 79 C191 85 176 96 168 107 C163 114 163 122 168 129 C172 123 179 115 200 98 C221 115 228 123 232 129 C237 122 237 114 232 107 C224 96 209 85 200 79 Z"></path>
+                  <circle class="pzi-g" cx="200" cy="68" r="7"></circle>
                 </g>
                 <rect class="pzi-na" id="pzi-share" data-p="share" x="190" y="122.5" width="20" height="11" rx="5.5"></rect>
               </g>
@@ -454,6 +418,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=37"></script>
+  <script src="./app.js?v=38"></script>
 </body>
 </html>
