@@ -7,61 +7,38 @@ const ART_PRESET_URLS = [
 ];
 
 const HORI_STAGGER_POSITIONS = [
-  { x: 18, y: 26 },
-  { x: 118, y: 6 },
-  { x: 194, y: 12 },
-  { x: 270, y: 18 },
-  { x: 24, y: 112 },
-  { x: 126, y: 98 },
-  { x: 202, y: 104 },
-  { x: 278, y: 110 }
+  { x: 18, y: 26 }, { x: 118, y: 6 }, { x: 194, y: 12 }, { x: 270, y: 18 },
+  { x: 24, y: 112 }, { x: 126, y: 98 }, { x: 202, y: 104 }, { x: 278, y: 110 }
 ];
 
 const BALL_SWATCH_COLORS = [
-  "#ff1e7a", "#ff1e1e", "#0088ff", "#00c853", "#ffd000",
-  "#1c2029", "#f4f7fc", "#9333ea", "#ff8c00", "#cbd5e1"
+  "#ff1e7a","#ff1e1e","#0088ff","#00c853","#ffd000","#1c2029","#f4f7fc","#9333ea","#ff8c00","#cbd5e1"
 ];
 
 const PAD_PRESETS = {
   arcade: [
-    { label: "A", color: "#ff3355", gpIndex: 2 },
-    { label: "B", color: "#ffbb00", gpIndex: 1 },
-    { label: "C", color: "#00e676", gpIndex: 3 },
-    { label: "D", color: "#00a2ff", gpIndex: 0 },
-    { label: "E", color: "#a855f7", gpIndex: 4 },
-    { label: "F", color: "#00e5ff", gpIndex: 5 },
-    { label: "G", color: "#ff7700", gpIndex: 6 },
-    { label: "H", color: "#f43f5e", gpIndex: 7 }
+    { label: "A", color: "#ff3355", gpIndex: 2 }, { label: "B", color: "#ffbb00", gpIndex: 1 },
+    { label: "C", color: "#00e676", gpIndex: 3 }, { label: "D", color: "#00a2ff", gpIndex: 0 },
+    { label: "E", color: "#a855f7", gpIndex: 4 }, { label: "F", color: "#00e5ff", gpIndex: 5 },
+    { label: "G", color: "#ff7700", gpIndex: 6 }, { label: "H", color: "#f43f5e", gpIndex: 7 }
   ],
   sfc: [
-    { label: "B", color: "#eab308", gpIndex: 0 },
-    { label: "A", color: "#dc2626", gpIndex: 1 },
-    { label: "Y", color: "#16a34a", gpIndex: 2 },
-    { label: "X", color: "#2563eb", gpIndex: 3 },
-    { label: "L", color: "#38bdf8", gpIndex: 4 },
-    { label: "R", color: "#a855f7", gpIndex: 5 },
-    { label: "SEL", color: "#facc15", gpIndex: 8 },
-    { label: "STA", color: "#22c55e", gpIndex: 9 }
+    { label: "B", color: "#eab308", gpIndex: 0 }, { label: "A", color: "#dc2626", gpIndex: 1 },
+    { label: "Y", color: "#16a34a", gpIndex: 2 }, { label: "X", color: "#2563eb", gpIndex: 3 },
+    { label: "L", color: "#38bdf8", gpIndex: 4 }, { label: "R", color: "#a855f7", gpIndex: 5 },
+    { label: "SEL", color: "#facc15", gpIndex: 8 }, { label: "STA", color: "#22c55e", gpIndex: 9 }
   ],
   xbox: [
-    { label: "X", color: "#2563eb", gpIndex: 2 },
-    { label: "Y", color: "#eab308", gpIndex: 3 },
-    { label: "RB", color: "#a855f7", gpIndex: 5 },
-    { label: "RT", color: "#ec4899", gpIndex: 7 },
-    { label: "A", color: "#22c55e", gpIndex: 0 },
-    { label: "B", color: "#ef4444", gpIndex: 1 },
-    { label: "LB", color: "#06b6d4", gpIndex: 4 },
-    { label: "LT", color: "#f97316", gpIndex: 6 }
+    { label: "X", color: "#2563eb", gpIndex: 2 }, { label: "Y", color: "#eab308", gpIndex: 3 },
+    { label: "RB", color: "#a855f7", gpIndex: 5 }, { label: "RT", color: "#ec4899", gpIndex: 7 },
+    { label: "A", color: "#22c55e", gpIndex: 0 }, { label: "B", color: "#ef4444", gpIndex: 1 },
+    { label: "LB", color: "#06b6d4", gpIndex: 4 }, { label: "LT", color: "#f97316", gpIndex: 6 }
   ],
   playstation: [
-    { label: "□", color: "#ec4899", gpIndex: 2 },
-    { label: "△", color: "#22c55e", gpIndex: 3 },
-    { label: "R1", color: "#a855f7", gpIndex: 5 },
-    { label: "R2", color: "#38bdf8", gpIndex: 7 },
-    { label: "✕", color: "#60a5fa", gpIndex: 0 },
-    { label: "○", color: "#ef4444", gpIndex: 1 },
-    { label: "L1", color: "#facc15", gpIndex: 4 },
-    { label: "L2", color: "#fb923c", gpIndex: 6 }
+    { label: "□", color: "#ec4899", gpIndex: 2 }, { label: "△", color: "#22c55e", gpIndex: 3 },
+    { label: "R1", color: "#a855f7", gpIndex: 5 }, { label: "R2", color: "#38bdf8", gpIndex: 7 },
+    { label: "✕", color: "#60a5fa", gpIndex: 0 }, { label: "○", color: "#ef4444", gpIndex: 1 },
+    { label: "L1", color: "#facc15", gpIndex: 4 }, { label: "L2", color: "#fb923c", gpIndex: 6 }
   ]
 };
 
@@ -101,10 +78,7 @@ const DEFAULT_CONFIG = {
 };
 
 const $ = (id) => document.getElementById(id);
-const on = (id, event, handler) => {
-  const el = $(id);
-  if (el) el.addEventListener(event, handler);
-};
+const on = (id, event, handler) => { const el = $(id); if (el) el.addEventListener(event, handler); };
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve) => {
@@ -118,18 +92,13 @@ function readFileAsDataUrl(file) {
 function getCompactDiff(cfg) {
   const diff = {};
   const scalarKeys = [
-    "padType", "gamepadMode", "visualStyle", "padOpacity", "brandColorMode", "brandColor",
-    "globalScale", "buttonCount", "btnScale", "auxScale", "leverScale",
-    "layoutMode", "btnEffect", "textGlow", "ballFinish", "ballColor",
-    "ballSize", "stickerVisible", "stickerAlpha", "ringMode", "ringColor",
-    "ringSpeed", "showCoin", "showSys", "showStart"
+    "padType","gamepadMode","visualStyle","padOpacity","brandColorMode","brandColor",
+    "globalScale","buttonCount","btnScale","auxScale","leverScale","layoutMode","btnEffect",
+    "textGlow","ballFinish","ballColor","ballSize","stickerVisible","stickerAlpha","ringMode",
+    "ringColor","ringSpeed","showCoin","showSys","showStart"
   ];
-  for (const key of scalarKeys) {
-    if (cfg[key] !== DEFAULT_CONFIG[key]) diff[key] = cfg[key];
-  }
-  if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) {
-    diff.stickerSrc = cfg.stickerSrc;
-  }
+  for (const key of scalarKeys) if (cfg[key] !== DEFAULT_CONFIG[key]) diff[key] = cfg[key];
+  if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) diff.stickerSrc = cfg.stickerSrc;
   if (JSON.stringify(cfg.auxMap) !== JSON.stringify(DEFAULT_CONFIG.auxMap)) diff.auxMap = cfg.auxMap;
   if (JSON.stringify(cfg.auxLabels) !== JSON.stringify(DEFAULT_CONFIG.auxLabels)) diff.auxLabels = cfg.auxLabels;
   if (JSON.stringify(cfg.customPositions) !== JSON.stringify(DEFAULT_CONFIG.customPositions)) diff.customPositions = cfg.customPositions;
@@ -581,6 +550,7 @@ function updateXboxSvg(gp) {
 
   const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
 
+  // Botones XABY y bumpers
   setAct("xbox-btn-a", gp.buttons[0]?.pressed);
   setAct("xbox-btn-b", gp.buttons[1]?.pressed);
   setAct("xbox-btn-x", gp.buttons[2]?.pressed);
@@ -591,6 +561,7 @@ function updateXboxSvg(gp) {
   setAct("xbox-menu", gp.buttons[9]?.pressed);
   setAct("xbox-guide", gp.buttons[16]?.pressed);
 
+  // Gatillos analógicos LT / RT (relleno proporcional)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("xbox-lt-fill");
@@ -598,13 +569,16 @@ function updateXboxSvg(gp) {
   if (ltFill) ltFill.style.transform = `scaleY(${ltVal.toFixed(3)})`;
   if (rtFill) rtFill.style.transform = `scaleY(${rtVal.toFixed(3)})`;
 
+  // L3 / R3: ilumina la parte superior del stick (círculo superior), no solo el borde
   const l3 = Boolean(gp.buttons[10]?.pressed);
   const r3 = Boolean(gp.buttons[11]?.pressed);
-  const lsRing = $("xbox-ls-ring");
-  const rsRing = $("xbox-rs-ring");
-  if (lsRing) lsRing.classList.toggle("l3-active", l3);
-  if (rsRing) rsRing.classList.toggle("l3-active", r3);
+  if ($("xbox-ls-l3")) $("xbox-ls-l3").classList.toggle("active", l3);
+  if ($("xbox-rs-l3")) $("xbox-rs-l3").classList.toggle("active", r3);
+  // Además, ilumina el aro exterior como refuerzo visual
+  if ($("xbox-ls-ring")) $("xbox-ls-ring").classList.toggle("l3-active", l3);
+  if ($("xbox-rs-ring")) $("xbox-rs-ring").classList.toggle("l3-active", r3);
 
+  // D-Pad: solo botones 12-15 (independiente del stick)
   const up = Boolean(gp.buttons[12]?.pressed);
   const down = Boolean(gp.buttons[13]?.pressed);
   const left = Boolean(gp.buttons[14]?.pressed);
@@ -614,8 +588,9 @@ function updateXboxSvg(gp) {
   setAct("xbox-dpad-left", left);
   setAct("xbox-dpad-right", right);
 
-  const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : (left ? -1 : right ? 1 : 0);
-  const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : (up ? -1 : down ? 1 : 0);
+  // Sticks: SOLO ejes 0/1 y 2/3 (sin mezclar con D-Pad)
+  const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
+  const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
