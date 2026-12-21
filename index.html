@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=29" />
+  <link rel="stylesheet" href="./style.css?v=30" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
@@ -59,110 +59,104 @@
 
         <div class="gamepad-view hidden" id="gamepad-view">
           <div class="controller-shell" id="controller-shell">
-            <svg class="xbox-svg" id="xbox-svg" viewBox="0 0 640 440" aria-label="Mando Xbox Series X">
-              <defs>
-                <clipPath id="clip-lt">
-                  <path d="M124 96 C126 52 164 30 206 44 C220 50 226 62 228 80 L124 96 Z"/>
-                </clipPath>
-                <clipPath id="clip-rt">
-                  <path d="M516 96 C514 52 476 30 434 44 C420 50 414 62 412 80 L516 96 Z"/>
-                </clipPath>
-              </defs>
+            <!-- SVG EXACTO DE CONTROLLERTEST.IO ADAPTADO -->
+            <svg class="xbox-svg pzi" id="xbox-svg" viewBox="0 16 600 296" aria-label="Mando Xbox Series X">
+              <g transform="translate(100 2)">
+                <!-- LT -->
+                <g>
+                  <clipPath id="pzi-clt">
+                    <path d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
+                  </clipPath>
+                  <path class="pzi-trg" id="pzi-lt-outline" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
+                  <g clip-path="url(#pzi-clt)">
+                    <path class="pzi-tf" id="pzi-lt-fill" data-t="lt" d="M136.7 38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67V80H136.7Z" style="transform: translateY(0px);"></path>
+                  </g>
+                  <path class="pzi-tl" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
+                </g>
 
-              <!-- Gatillos LT / RT -->
-              <g class="trigger-group">
-                <path class="pad-trigger-outline" d="M124 96 C126 52 164 30 206 44 C220 50 226 62 228 80 L124 96 Z"/>
-                <rect id="xbox-lt-fill" class="pad-trigger-fill" x="124" y="28" width="108" height="70" clip-path="url(#clip-lt)"/>
-                <text class="trigger-label" x="176" y="80" text-anchor="middle">LT</text>
-              </g>
-              <g class="trigger-group">
-                <path class="pad-trigger-outline" d="M516 96 C514 52 476 30 434 44 C420 50 414 62 412 80 L516 96 Z"/>
-                <rect id="xbox-rt-fill" class="pad-trigger-fill" x="410" y="28" width="108" height="70" clip-path="url(#clip-rt)"/>
-                <text class="trigger-label" x="464" y="80" text-anchor="middle">RT</text>
-              </g>
+                <!-- RT -->
+                <g transform="translate(400 0) scale(-1 1)">
+                  <clipPath id="pzi-crt">
+                    <path d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
+                  </clipPath>
+                  <path class="pzi-trg" id="pzi-rt-outline" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
+                  <g clip-path="url(#pzi-crt)">
+                    <path class="pzi-tf" id="pzi-rt-fill" data-t="rt" d="M136.7 38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67V80H136.7Z" style="transform: translateY(0px);"></path>
+                  </g>
+                  <path class="pzi-tl" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
+                </g>
 
-              <!-- Bumpers LB / RB -->
-              <path class="pad-bumper" id="xbox-lb" d="M108 106 C146 78 210 72 262 76 L250 92 L108 108 Z"/>
-              <path class="pad-bumper" id="xbox-rb" d="M532 106 C494 78 430 72 378 76 L390 92 L532 108 Z"/>
+                <!-- LB / RB -->
+                <g>
+                  <path class="pzi-k pzi-f" id="pzi-lb" data-p="lb" d="M136.7 44V38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67L80 70H136.7Z"></path>
+                </g>
+                <g transform="translate(400 0) scale(-1 1)">
+                  <path class="pzi-k pzi-f" id="pzi-rb" data-p="rb" d="M136.7 44V38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67L80 70H136.7Z"></path>
+                </g>
 
-              <!-- Cuerpo principal -->
-              <path class="pad-shell"
-                d="M132 94
-                   C178 72, 250 66, 320 66
-                   C390 66, 462 72, 508 94
-                   C566 116, 598 176, 606 254
-                   C614 328, 594 396, 560 420
-                   C530 440, 490 432, 464 402
-                   C444 378, 428 334, 392 314
-                   C366 300, 344 296, 320 296
-                   C296 296, 274 300, 248 314
-                   C212 334, 196 378, 176 402
-                   C150 432, 110 440, 80 420
-                   C46 396, 26 328, 34 254
-                   C42 176, 74 116, 132 94 Z"/>
+                <!-- Cuerpo -->
+                <path class="pzi-body" d="M200 37.7C170 37.7 145 38.6 130 38.6C110 39 88 44 73 52.8C62 59 51 72 45 88.5C34 117 20 152 11 185C6 205 0 230 0 252C0 280 14 309 36 308C44 307.5 54 292 62 282.4C78 265 98 245 113 232.5C125 227.5 150 226 200 226C250 226 275 227.5 287 232.5C302 245 322 265 338 282.4C346 292 356 307.5 364 308C386 309 400 280 400 252C400 230 394 205 389 185C380 152 366 117 355 88.5C349 72 338 59 327 52.8C312 44 290 39 270 38.6C255 38.6 230 37.7 200 37.7Z"></path>
 
-              <!-- Guía Xbox -->
-              <g>
-                <circle class="pad-ring" cx="320" cy="126" r="27" fill="none"/>
-                <circle class="pad-part" id="xbox-guide" cx="320" cy="126" r="21"/>
-                <path class="xbox-logo-x" d="M310 118 L330 134 M330 118 L310 134"/>
-              </g>
+                <!-- Stick Izquierdo (LS) -->
+                <circle class="pzi-col" cx="98.5" cy="107" r="31"></circle>
+                <circle class="pzi-dt" cx="98.5" cy="107" r="28"></circle>
+                <g class="pzi-cap" id="pzi-ls-cap" transform="translate(0 0)">
+                  <g class="pzi-k" id="pzi-ls-btn" data-p="ls">
+                    <circle class="pzi-f" cx="98.5" cy="107" r="21"></circle>
+                    <circle class="pzi-cd" cx="98.5" cy="107" r="13"></circle>
+                  </g>
+                </g>
 
-              <!-- View / Share / Menu -->
-              <g class="pad-center-icons">
-                <circle class="pad-part" id="xbox-view" cx="254" cy="172" r="14"/>
-                <circle class="pad-part" id="xbox-menu" cx="386" cy="172" r="14"/>
-                <rect class="pad-part" id="xbox-share" x="303" y="190" width="34" height="19" rx="9.5"/>
-              </g>
+                <!-- Stick Derecho (RS) -->
+                <circle class="pzi-col" cx="251" cy="166" r="31"></circle>
+                <circle class="pzi-dt" cx="251" cy="166" r="28"></circle>
+                <g class="pzi-cap" id="pzi-rs-cap" transform="translate(0 0)">
+                  <g class="pzi-k" id="pzi-rs-btn" data-p="rs">
+                    <circle class="pzi-f" cx="251" cy="166" r="21"></circle>
+                    <circle class="pzi-cd" cx="251" cy="166" r="13"></circle>
+                  </g>
+                </g>
 
-              <!-- Stick Izquierdo (independiente de la cruceta) -->
-              <g id="xbox-ls-group" transform="translate(176,192)">
-                <circle class="pad-ring" cx="0" cy="0" r="46"/>
-                <circle class="pad-stick-well" cx="0" cy="0" r="38"/>
-                <circle class="pad-stick-fill" id="xbox-ls-fill" cx="0" cy="0" r="30"/>
-                <circle class="pad-stick-cap" id="xbox-ls-cap" cx="0" cy="0" r="20"/>
-              </g>
+                <!-- Botones A/B/X/Y -->
+                <g class="pzi-k" id="pzi-y" data-p="y">
+                  <circle class="pzi-f" cx="299" cy="82" r="13.5"></circle>
+                  <text class="pzi-l" x="299" y="86" text-anchor="middle">Y</text>
+                </g>
+                <g class="pzi-k" id="pzi-x" data-p="x">
+                  <circle class="pzi-f" cx="273" cy="108" r="13.5"></circle>
+                  <text class="pzi-l" x="273" y="112" text-anchor="middle">X</text>
+                </g>
+                <g class="pzi-k" id="pzi-b" data-p="b">
+                  <circle class="pzi-f" cx="325" cy="108" r="13.5"></circle>
+                  <text class="pzi-l" x="325" y="112" text-anchor="middle">B</text>
+                </g>
+                <g class="pzi-k" id="pzi-a" data-p="a">
+                  <circle class="pzi-f" cx="299" cy="134" r="13.5"></circle>
+                  <text class="pzi-l" x="299" y="138" text-anchor="middle">A</text>
+                </g>
 
-              <!-- D-Pad circular (independiente del stick) -->
-              <g id="xbox-dpad-group" transform="translate(246,286)">
-                <circle class="pad-ring" cx="0" cy="0" r="44"/>
-                <circle class="pad-stick-well" cx="0" cy="0" r="36"/>
-                <circle class="dpad-base" cx="0" cy="0" r="32"/>
-                <rect class="pad-part dpad-dir" id="xbox-dpad-up" x="-8" y="-28" width="16" height="22" rx="3"/>
-                <rect class="pad-part dpad-dir" id="xbox-dpad-down" x="-8" y="6" width="16" height="22" rx="3"/>
-                <rect class="pad-part dpad-dir" id="xbox-dpad-left" x="-28" y="-8" width="22" height="16" rx="3"/>
-                <rect class="pad-part dpad-dir" id="xbox-dpad-right" x="6" y="-8" width="22" height="16" rx="3"/>
-                <circle class="dpad-center" cx="0" cy="0" r="7"/>
-              </g>
+                <!-- D-Pad -->
+                <circle class="pzi-well" cx="147.5" cy="170.5" r="31"></circle>
+                <rect class="pzi-k pzi-f" id="pzi-up" data-p="up" x="140" y="145" width="15" height="18" rx="3"></rect>
+                <rect class="pzi-k pzi-f" id="pzi-down" data-p="down" x="140" y="178" width="15" height="18" rx="3"></rect>
+                <rect class="pzi-k pzi-f" id="pzi-left" data-p="left" x="122" y="163" width="18" height="15" rx="3"></rect>
+                <rect class="pzi-k pzi-f" id="pzi-right" data-p="right" x="155" y="163" width="18" height="15" rx="3"></rect>
+                <rect class="pzi-hub" x="140.6" y="163.6" width="13.8" height="13.8"></rect>
 
-              <!-- Stick Derecho -->
-              <g id="xbox-rs-group" transform="translate(414,274)">
-                <circle class="pad-ring" cx="0" cy="0" r="46"/>
-                <circle class="pad-stick-well" cx="0" cy="0" r="38"/>
-                <circle class="pad-stick-fill" id="xbox-rs-fill" cx="0" cy="0" r="30"/>
-                <circle class="pad-stick-cap" id="xbox-rs-cap" cx="0" cy="0" r="20"/>
-              </g>
-
-              <!-- Botones A / B / X / Y -->
-              <g id="xbox-btn-y-g">
-                <circle class="pad-ring" cx="490" cy="134" r="25"/>
-                <circle class="pad-part face-svg" id="xbox-btn-y" cx="490" cy="134" r="19"/>
-                <text class="face-svg-text" x="490" y="141" text-anchor="middle" id="xbox-lbl-y">Y</text>
-              </g>
-              <g id="xbox-btn-x-g">
-                <circle class="pad-ring" cx="442" cy="182" r="25"/>
-                <circle class="pad-part face-svg" id="xbox-btn-x" cx="442" cy="182" r="19"/>
-                <text class="face-svg-text" x="442" y="189" text-anchor="middle" id="xbox-lbl-x">X</text>
-              </g>
-              <g id="xbox-btn-b-g">
-                <circle class="pad-ring" cx="538" cy="182" r="25"/>
-                <circle class="pad-part face-svg" id="xbox-btn-b" cx="538" cy="182" r="19"/>
-                <text class="face-svg-text" x="538" y="189" text-anchor="middle" id="xbox-lbl-b">B</text>
-              </g>
-              <g id="xbox-btn-a-g">
-                <circle class="pad-ring" cx="490" cy="230" r="25"/>
-                <circle class="pad-part face-svg" id="xbox-btn-a" cx="490" cy="230" r="19"/>
-                <text class="face-svg-text" x="490" y="237" text-anchor="middle" id="xbox-lbl-a">A</text>
+                <!-- View / Menu / Home / Share -->
+                <g class="pzi-k" id="pzi-view" data-p="view">
+                  <circle class="pzi-f" cx="171.5" cy="107" r="9"></circle>
+                  <path class="pzi-g" d="M170 106h5.5v4.5h-5.5zM167.5 108V103.5H172"></path>
+                </g>
+                <g class="pzi-k" id="pzi-menu" data-p="menu">
+                  <circle class="pzi-f" cx="228.5" cy="107" r="9"></circle>
+                  <path class="pzi-g" d="M225.5 104.5h6M225.5 107h6M225.5 109.5h6"></path>
+                </g>
+                <g class="pzi-k" id="pzi-home" data-p="home">
+                  <circle class="pzi-f" cx="200" cy="68" r="15"></circle>
+                  <circle class="pzi-g" cx="200" cy="68" r="7"></circle>
+                </g>
+                <rect class="pzi-na" id="pzi-share" data-p="share" x="190" y="122.5" width="20" height="11" rx="5.5"></rect>
               </g>
             </svg>
           </div>
@@ -406,6 +400,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=29"></script>
+  <script src="./app.js?v=30"></script>
 </body>
 </html>
