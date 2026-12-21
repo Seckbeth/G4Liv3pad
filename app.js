@@ -74,6 +74,7 @@ const DEFAULT_CONFIG = {
   ringMode: "mode-spin",
   ringColor: "#00a2ff",
   ringSpeed: 0.8,
+  stickTrailStyle: "double",
   stickTrailSpeed: 0.9,
   stickTrailColor: "#22c55e",
   showCoin: true,
@@ -103,7 +104,8 @@ function getCompactDiff(cfg) {
     "padType","gamepadMode","visualStyle","padOpacity","brandColorMode","brandColor",
     "globalScale","buttonCount","btnScale","auxScale","leverScale","layoutMode","btnEffect",
     "holdTrail","textGlow","ballFinish","ballColor","ballSize","stickerVisible","stickerAlpha",
-    "ringMode","ringColor","ringSpeed","stickTrailSpeed","stickTrailColor","showCoin","showSys","showStart"
+    "ringMode","ringColor","ringSpeed","stickTrailStyle","stickTrailSpeed","stickTrailColor",
+    "showCoin","showSys","showStart"
   ];
   for (const key of scalarKeys) if (cfg[key] !== DEFAULT_CONFIG[key]) diff[key] = cfg[key];
   if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) diff.stickerSrc = cfg.stickerSrc;
@@ -262,6 +264,8 @@ function applyAllSettings() {
   document.body.classList.toggle("style-color", config.visualStyle !== "wireframe");
   document.body.classList.toggle("gamepad-lite", config.gamepadMode === "lite");
   document.body.classList.toggle("gamepad-full", config.gamepadMode !== "lite");
+  document.body.classList.toggle("trail-style-arcade", config.stickTrailStyle === "arcade");
+  document.body.classList.toggle("trail-style-double", config.stickTrailStyle !== "arcade");
 
   const isSfc = config.padType === "sfc";
   const isControllerPad = isSfc || config.padType === "xbox" || config.padType === "playstation";
@@ -494,6 +498,7 @@ function syncControlsToUI() {
   setVal("btn-effect-select", config.btnEffect);
   setVal("hold-trail-select", config.holdTrail || "on");
   setVal("text-glow-select", config.textGlow);
+  setVal("stick-trail-style-select", config.stickTrailStyle || "double");
   setVal("stick-speed-input", String(config.stickTrailSpeed || 0.9));
   setTxt("stick-speed-val", String(config.stickTrailSpeed || 0.9));
   setVal("stick-trail-color-input", config.stickTrailColor || "#22c55e");
@@ -576,16 +581,22 @@ function updateXboxSvg(gp) {
   setAct("pzi-lb", gp.buttons[4]?.pressed);
   setAct("pzi-rb", gp.buttons[5]?.pressed);
 
-  setAct("pzi-view", gp.buttons[8]?.pressed);
-  setAct("pzi-menu", gp.buttons[9]?.pressed);
-  setAct("pzi-home", gp.buttons[16]?.pressed);
+  // View(8) y Menu(9) independientes
+  const viewPressed = Boolean(gp.buttons[8]?.pressed);
+  const menuPressed = Boolean(gp.buttons[9]?.pressed);
+  setAct("pzi-view", viewPressed);
+  setAct("pzi-menu", menuPressed);
+
+  // Home SOLO índice 16, y solo si NO están pulsados 8 ni 9 para evitar conflictos de driver
+  const homePressed = Boolean(gp.buttons[16]?.pressed) && !viewPressed && !menuPressed;
+  setAct("pzi-home", homePressed);
 
   setAct("pzi-up", gp.buttons[12]?.pressed);
   setAct("pzi-down", gp.buttons[13]?.pressed);
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos LT/RT: rect con translateY de 34px (vacío) a 0px (lleno)
+  // Gatillos LT/RT
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
@@ -597,13 +608,13 @@ function updateXboxSvg(gp) {
   if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.05);
   if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.05);
 
-  // L3/R3 centro del stick
+  // L3/R3
   const l3 = Boolean(gp.buttons[10]?.pressed);
   const r3 = Boolean(gp.buttons[11]?.pressed);
   if ($("pzi-ls-center")) $("pzi-ls-center").classList.toggle("active", l3);
   if ($("pzi-rs-center")) $("pzi-rs-center").classList.toggle("active", r3);
 
-  // Sticks SOLO por ejes
+  // Sticks
   const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
   const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
@@ -695,7 +706,7 @@ function pollGamepad() {
     });
   }
 
-  // Estela en botones A/B/X/Y del mando al mantener > 0.5s
+  // Estela en botones A/B/X/Y al mantener > 0.5s
   if (config.padType === "xbox" || config.padType === "playstation") {
     const faceMap = [
       { id: "pzi-a", btn: 0 },
@@ -793,6 +804,7 @@ on("layout-mode-select", "change", (e) => { config.layoutMode=e.target.value; sa
 on("btn-effect-select", "change", (e) => { config.btnEffect=e.target.value; saveConfig(); renderButtons(); });
 on("hold-trail-select", "change", (e) => { config.holdTrail=e.target.value; saveConfig(); });
 on("text-glow-select", "change", (e) => { config.textGlow=e.target.value; saveConfig(); applyAllSettings(); });
+on("stick-trail-style-select", "change", (e) => { config.stickTrailStyle=e.target.value; saveConfig(); applyAllSettings(); });
 on("stick-speed-input", "input", (e) => { config.stickTrailSpeed=Number(e.target.value); const v=$("stick-speed-val"); if(v) v.textContent=String(config.stickTrailSpeed); saveConfig(); applyAllSettings(); });
 on("stick-trail-color-input", "input", (e) => { config.stickTrailColor=e.target.value; saveConfig(); applyAllSettings(); });
 ["coin","sys","start"].forEach((key)=>{ on(`show-${key}`,"change",(e)=>{ config[`show${key[0].toUpperCase()+key.slice(1)}`]=e.target.checked; saveConfig(); applyAllSettings(); }); });
