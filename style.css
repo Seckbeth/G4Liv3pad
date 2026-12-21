@@ -34,19 +34,19 @@ body.obs-clean .app { align-items: center; justify-content: center; padding: 0; 
 .deck-sizer {
   position: relative;
   width: calc(620px * var(--global-scale));
-  height: calc(280px * var(--global-scale));
+  height: calc(300px * var(--global-scale));
   flex-shrink: 0;
 }
 
 .stick-deck {
-  position: relative; width: 620px; height: 280px;
+  position: relative; width: 620px; height: 300px;
   border-radius: 26px;
   background: linear-gradient(145deg, #171b24, #0f1218);
   border: 2px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 14px 20px 18px;
+  padding: 12px 20px 12px;
   transform: scale(var(--global-scale));
   transform-origin: top left;
 }
@@ -68,9 +68,19 @@ body.style-wireframe .stick-deck {
 .deck-artwork-layer.hidden-art { display: none; }
 .stick-deck > :not(.deck-artwork-layer) { position: relative; z-index: 1; }
 
-.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
-.top-left { display: flex; align-items: center; gap: 8px; }
-.brand-logo-img { height: 30px; width: auto; max-width: 150px; object-fit: contain; display: block; }
+/* Barra superior */
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+
+.top-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1;
+}
+
+.brand-logo-img { height: 26px; width: auto; max-width: 140px; object-fit: contain; display: block; }
+
 .top-center { display: flex; align-items: center; justify-content: center; flex: 1; }
 
 .aux-row {
@@ -92,11 +102,12 @@ body.style-wireframe .stick-deck {
 .aux-btn.hidden-aux { display: none; }
 .aux-btn.active { background: #38bdf8; color: #071019; transform: scale(0.92); }
 
+/* Letrero Liv3Pad debajo del logo, más compacto */
 .brand-script {
   font-family: "Great Vibes", cursive;
-  font-size: 28px;
+  font-size: 22px;
   color: var(--brand-text-color);
-  margin-left: 6px; line-height: 1;
+  line-height: 0.9;
 }
 .brand-script.brand-rainbow {
   background: linear-gradient(90deg, #ff2a5f, #ffae00, #00f59b, #00b8ff, #b347ff, #ff2a5f);
@@ -128,6 +139,10 @@ body.style-wireframe .stick-deck {
 .btn-config { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
 .btn-small { padding: 5px 10px; font-size: 12px; }
 .btn-primary { padding: 7px 12px; font-size: 12px; background: #0284c7; border-color: #38bdf8; }
+
+/* En modo mando ocultamos auxiliares y letrero superior */
+body.mode-gamepad .aux-row { display: none !important; }
+body.mode-gamepad .brand-script { display: none !important; }
 
 .play-area.arcade-view {
   display: flex; align-items: center; justify-content: space-between;
@@ -222,11 +237,12 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 10px 4px;
 }
 
 .controller-shell {
-  width: 500px;
-  max-height: 240px;
+  width: 520px;
+  max-height: 245px;
   padding: 0;
   background: transparent;
   border: none;
@@ -240,7 +256,7 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
 .xbox-svg.pzi {
   width: 100%;
   height: 100%;
-  max-height: 240px;
+  max-height: 245px;
   display: block;
   overflow: visible;
 }
@@ -259,7 +275,7 @@ body.style-wireframe .pzi-body {
   stroke-width: 1.8;
 }
 
-/* Gatillos traseros */
+/* Gatillos traseros LT/RT */
 .pzi-trg {
   fill: transparent;
   stroke: #1e293b;
@@ -269,6 +285,9 @@ body.style-wireframe .pzi-body {
 body.style-wireframe .pzi-trg {
   stroke: #f8fafc;
   stroke-width: 1.5;
+}
+.pzi-trg.active {
+  stroke: #22c55e;
 }
 .pzi-tl {
   fill: transparent;
@@ -282,8 +301,8 @@ body.style-wireframe .pzi-tl {
   stroke-width: 1.6;
 }
 .pzi-tf {
-  fill: #22c55e;
-  opacity: 0.85;
+  fill: #22e56b;
+  opacity: 0.9;
   transition: transform 0.04s linear;
 }
 
@@ -302,7 +321,7 @@ body.style-wireframe .pzi-k.pzi-f {
   stroke-width: 1.4;
 }
 
-/* Activo general (botones, bumpers, dpad) */
+/* Activo general */
 .pzi-k.active .pzi-f,
 .pzi-k.pzi-f.active {
   fill: #38bdf8 !important;
@@ -331,13 +350,11 @@ body.style-wireframe .pzi-k.pzi-f.active {
   pointer-events: none;
 }
 
-/* Al presionar A/B/X/Y: iluminación clara */
 #pzi-a.active .pzi-f { fill: #4ade80 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #22c55e); }
 #pzi-b.active .pzi-f { fill: #f87171 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #ef4444); }
 #pzi-x.active .pzi-f { fill: #60a5fa !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #2563eb); }
 #pzi-y.active .pzi-f { fill: #fde047 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #eab308); }
 
-/* En wireframe, al presionar mantienen su color de letra */
 body.style-wireframe #pzi-a .pzi-f { fill: transparent; stroke: #22c55e; }
 body.style-wireframe #pzi-b .pzi-f { fill: transparent; stroke: #ef4444; }
 body.style-wireframe #pzi-x .pzi-f { fill: transparent; stroke: #2563eb; }
@@ -372,6 +389,7 @@ body.style-wireframe .pzi-well {
   fill: #94a3b8;
   stroke: #1e293b;
   stroke-width: 1.4;
+  transition: fill 0.06s ease, stroke 0.06s ease, filter 0.06s ease;
 }
 body.style-wireframe .pzi-cd {
   fill: transparent;
@@ -379,15 +397,18 @@ body.style-wireframe .pzi-cd {
   stroke-width: 1.2;
 }
 
-/* L3 / R3: como en controllertest.io, el círculo interior del stick se ilumina */
-.pzi-cap .pzi-k.active .pzi-f {
+/* L3 / R3: círculo interior completo iluminado en verde (controllertest.io) */
+.pzi-cd.active {
   fill: #22e56b !important;
-  stroke: #16a34a !important;
+  stroke: #111827 !important;
+  stroke-width: 2.2 !important;
   filter: drop-shadow(0 0 6px #22e56b);
 }
-body.style-wireframe .pzi-cap .pzi-k.active .pzi-f {
-  fill: rgba(34, 229, 107, 0.35) !important;
+body.style-wireframe .pzi-cd.active {
+  fill: rgba(34, 229, 107, 0.55) !important;
   stroke: #22e56b !important;
+  stroke-width: 2 !important;
+  filter: drop-shadow(0 0 6px #22e56b);
 }
 
 .pzi-cap {
@@ -426,6 +447,13 @@ body.style-wireframe .pzi-g {
 }
 body.style-wireframe .pzi-na {
   stroke: #f8fafc;
+}
+
+/* En modo líneas, bases de stick sin relleno oscuro */
+body.style-wireframe .pzi-col,
+body.style-wireframe .pzi-well,
+body.style-wireframe .pzi-cd {
+  fill: transparent !important;
 }
 
 body.gamepad-lite #pzi-ls-cap,
