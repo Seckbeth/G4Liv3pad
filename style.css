@@ -214,30 +214,45 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
 }
 @keyframes btnTrailSpin { to { transform: rotate(360deg); } }
 
-/* === XBOX SVG === */
-.gamepad-view { flex: 1; display: flex; align-items: center; justify-content: center; }
+/* === XBOX SERIES X SVG === */
+.gamepad-view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .controller-shell {
-  width: 480px; max-height: 225px;
-  padding: 0; background: transparent; border: none;
-  display: flex; align-items: center; justify-content: center;
+  width: 480px;
+  max-height: 225px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   opacity: var(--pad-opacity, 1);
   transition: opacity 0.2s ease;
 }
 
-.xbox-svg { width: 100%; height: 100%; max-height: 225px; display: block; }
+.xbox-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 225px;
+  display: block;
+}
 
 .pad-shell {
   fill: #ffffff;
   stroke: #111827;
-  stroke-width: 5;
+  stroke-width: 4.5;
   stroke-linejoin: round;
   transition: fill 0.15s ease, stroke 0.15s ease;
 }
 body.style-wireframe .pad-shell {
   fill: transparent;
   stroke: #f8fafc;
-  stroke-width: 3;
+  stroke-width: 2.5;
 }
 
 .pad-trigger-outline {
@@ -251,7 +266,6 @@ body.style-wireframe .pad-trigger-outline {
   stroke: #f8fafc;
   stroke-width: 2.5;
 }
-
 .pad-trigger-fill {
   fill: #22c55e;
   opacity: 0.85;
@@ -259,8 +273,12 @@ body.style-wireframe .pad-trigger-outline {
   transform-origin: bottom center;
   transition: transform 0.06s linear;
 }
-
-.trigger-label { font-size: 11px; font-weight: 800; fill: #111827; pointer-events: none; }
+.trigger-label {
+  font-size: 11px;
+  font-weight: 800;
+  fill: #111827;
+  pointer-events: none;
+}
 body.style-wireframe .trigger-label { fill: #f8fafc; }
 
 .pad-bumper {
@@ -274,53 +292,106 @@ body.style-wireframe .pad-bumper {
   stroke: #f8fafc;
   stroke-width: 2.5;
 }
-.pad-bumper.active { fill: #22c55e; }
+.pad-bumper.active { fill: #22c55e; stroke: #0f172a; }
 
-.pad-ring { stroke: #111827; stroke-width: 3.5; }
-body.style-wireframe .pad-ring { stroke: #f8fafc; stroke-width: 2; fill: none; }
-
-.pad-stick-well { fill: #64748b; stroke: #111827; stroke-width: 3; }
-body.style-wireframe .pad-stick-well { fill: transparent; stroke: #cbd5e1; stroke-width: 2; }
-
-.pad-stick { fill: #e2e8f0; stroke: #111827; stroke-width: 3.5; transition: transform 0.05s linear; }
-body.style-wireframe .pad-stick { fill: transparent; stroke: #f8fafc; stroke-width: 2.5; }
-
-/* L3/R3 iluminan la parte superior del stick + aro */
-.l3-top {
-  fill: transparent;
+.pad-ring {
   stroke: #111827;
-  stroke-width: 3;
-  transition: fill 0.08s ease, stroke 0.08s ease;
+  stroke-width: 3.5;
+  fill: none;
 }
-body.style-wireframe .l3-top {
+body.style-wireframe .pad-ring {
   stroke: #f8fafc;
   stroke-width: 2;
 }
-.l3-top.active {
-  fill: #38bdf8;
-  stroke: #38bdf8;
-  filter: drop-shadow(0 0 8px #38bdf8);
+.pad-stick-well {
+  fill: #64748b;
+  stroke: #111827;
+  stroke-width: 3;
 }
-.pad-ring.l3-active {
-  stroke: #38bdf8;
-  stroke-width: 6;
-  filter: drop-shadow(0 0 8px #38bdf8);
+body.style-wireframe .pad-stick-well {
+  fill: transparent;
+  stroke: #cbd5e1;
+  stroke-width: 2;
+}
+.pad-stick-fill {
+  fill: #94a3b8;
+  stroke: #111827;
+  stroke-width: 2.5;
+  transition: fill 0.08s ease, filter 0.08s ease;
+}
+body.style-wireframe .pad-stick-fill {
+  fill: transparent;
+  stroke: #f8fafc;
+  stroke-width: 2;
+}
+.pad-stick-fill.active {
+  fill: #22e56b !important;
+  stroke: #0f172a;
+  filter: drop-shadow(0 0 8px #22e56b);
+}
+.pad-stick-cap {
+  fill: #e2e8f0;
+  stroke: #111827;
+  stroke-width: 3;
+  transition: transform 0.05s linear;
+}
+body.style-wireframe .pad-stick-cap {
+  fill: transparent;
+  stroke: #f8fafc;
+  stroke-width: 2;
 }
 
-.dpad-base { fill: #1e293b; stroke: #111827; stroke-width: 3; }
-body.style-wireframe .dpad-base { fill: transparent; stroke: #f8fafc; stroke-width: 2; }
+.dpad-base {
+  fill: #1e293b;
+  stroke: #111827;
+  stroke-width: 3;
+}
+body.style-wireframe .dpad-base {
+  fill: transparent;
+  stroke: #f8fafc;
+  stroke-width: 2;
+}
+.dpad-center {
+  fill: #334155;
+  stroke: #111827;
+  stroke-width: 2;
+}
+body.style-wireframe .dpad-center {
+  fill: transparent;
+  stroke: #f8fafc;
+  stroke-width: 1.5;
+}
 
-.dpad-center { fill: #334155; stroke: #111827; stroke-width: 2; }
-body.style-wireframe .dpad-center { fill: transparent; stroke: #f8fafc; stroke-width: 1.5; }
-
-.pad-part { fill: #ffffff; stroke: #111827; stroke-width: 4; transition: fill 0.08s ease; }
-body.style-wireframe .pad-part { fill: transparent; stroke: #f8fafc; stroke-width: 2.5; }
-.pad-part.active { fill: #22c55e; }
+.pad-part {
+  fill: #ffffff;
+  stroke: #111827;
+  stroke-width: 3.5;
+  transition: fill 0.08s ease;
+}
+body.style-wireframe .pad-part {
+  fill: transparent;
+  stroke: #f8fafc;
+  stroke-width: 2.2;
+}
+.pad-part.active {
+  fill: #22c55e !important;
+  stroke: #0f172a;
+}
 
 #xbox-btn-a { fill: #22c55e; stroke: #0f172a; }
 #xbox-btn-b { fill: #ef4444; stroke: #0f172a; }
 #xbox-btn-x { fill: #2563eb; stroke: #0f172a; }
 #xbox-btn-y { fill: #eab308; stroke: #0f172a; }
+
+#xbox-btn-a.active,
+#xbox-btn-b.active,
+#xbox-btn-x.active,
+#xbox-btn-y.active {
+  stroke: #ffffff !important;
+  stroke-width: 4.5 !important;
+  filter: drop-shadow(0 0 8px currentColor) brightness(1.3);
+}
+
 body.style-wireframe #xbox-btn-a,
 body.style-wireframe #xbox-btn-b,
 body.style-wireframe #xbox-btn-x,
@@ -328,16 +399,32 @@ body.style-wireframe #xbox-btn-y {
   fill: transparent;
   stroke: #f8fafc;
 }
+body.style-wireframe #xbox-btn-a.active { stroke: #22c55e !important; fill: rgba(34,197,94,0.25); }
+body.style-wireframe #xbox-btn-b.active { stroke: #ef4444 !important; fill: rgba(239,68,68,0.25); }
+body.style-wireframe #xbox-btn-x.active { stroke: #2563eb !important; fill: rgba(37,99,235,0.25); }
+body.style-wireframe #xbox-btn-y.active { stroke: #eab308 !important; fill: rgba(234,179,8,0.25); }
 
-.face-svg-text { font-size: 21px; font-weight: 800; fill: #ffffff; pointer-events: none; }
+.face-svg-text {
+  font-size: 21px;
+  font-weight: 800;
+  fill: #ffffff;
+  pointer-events: none;
+}
 body.style-wireframe .face-svg-text { fill: #f8fafc; }
 
-.xbox-logo-x { stroke: #111827; fill: none; }
+.xbox-logo-x {
+  stroke: #111827;
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
 body.style-wireframe .xbox-logo-x { stroke: #f8fafc; }
 
-body.gamepad-lite #xbox-ls-group,
-body.gamepad-lite #xbox-rs-group,
-body.gamepad-lite #xbox-dpad-group { opacity: 0.25; }
+body.gamepad-lite #xbox-ls-fill,
+body.gamepad-lite #xbox-rs-fill,
+body.gamepad-lite #xbox-dpad-group {
+  opacity: 0.25;
+}
 
 /* SFC */
 .sfc-shell {
