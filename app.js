@@ -194,7 +194,7 @@ function applyObsAutoFit() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("obs") !== "1" || params.get("fit") !== "1") return;
   const scaleX = window.innerWidth / 620;
-  const scaleY = window.innerHeight / 280;
+  const scaleY = window.innerHeight / 300;
   const fitScale = Math.max(0.3, Math.min(scaleX, scaleY));
   document.documentElement.style.setProperty("--global-scale", String(fitScale.toFixed(3)));
 }
@@ -547,46 +547,42 @@ function getActiveGamepad() {
 function updateXboxSvg(gp) {
   const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
 
-  // A(0), B(1), X(2), Y(3)
   setAct("pzi-a", gp.buttons[0]?.pressed);
   setAct("pzi-b", gp.buttons[1]?.pressed);
   setAct("pzi-x", gp.buttons[2]?.pressed);
   setAct("pzi-y", gp.buttons[3]?.pressed);
 
-  // LB(4), RB(5)
   setAct("pzi-lb", gp.buttons[4]?.pressed);
   setAct("pzi-rb", gp.buttons[5]?.pressed);
 
-  // View/Select (8), Menu/Start (9), Home SOLO 16
   setAct("pzi-view", gp.buttons[8]?.pressed);
   setAct("pzi-menu", gp.buttons[9]?.pressed);
   setAct("pzi-home", gp.buttons[16]?.pressed);
 
-  // D-Pad (12..15) independiente del stick
   setAct("pzi-up", gp.buttons[12]?.pressed);
   setAct("pzi-down", gp.buttons[13]?.pressed);
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos analógicos LT(6) / RT(7): 0 = vacío (24px), 1 = lleno (0px)
+  // Gatillos LT/RT: 0 = vacío (50px), 1 = lleno (0px) -> llena toda la uña
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
   const rtFill = $("pzi-rt-fill");
   const ltOutline = $("pzi-lt-outline");
   const rtOutline = $("pzi-rt-outline");
-  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 24).toFixed(1)}px)`;
-  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 24).toFixed(1)}px)`;
-  if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.1);
-  if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.1);
+  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 50).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 50).toFixed(1)}px)`;
+  if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.08);
+  if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.08);
 
-  // L3(10) / R3(11): ilumina el círculo interior completo del stick
+  // L3/R3 centro del stick
   const l3 = Boolean(gp.buttons[10]?.pressed);
   const r3 = Boolean(gp.buttons[11]?.pressed);
   if ($("pzi-ls-center")) $("pzi-ls-center").classList.toggle("active", l3);
   if ($("pzi-rs-center")) $("pzi-rs-center").classList.toggle("active", r3);
 
-  // Sticks SOLO por ejes (independientes de la cruceta)
+  // Sticks SOLO por ejes
   const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
   const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
