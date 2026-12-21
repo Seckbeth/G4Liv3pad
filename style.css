@@ -223,39 +223,42 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
 .pzi-hub { fill: #64748b; stroke: #1e293b; stroke-width: 1.4; }
 .pzi-g { fill: none; stroke: #1e293b; stroke-width: 1.4; stroke-linecap: round; }
 .pzi-na { fill: transparent; stroke: #1e293b; stroke-width: 1.4; stroke-dasharray: 2 2; }
-.xbox-x-outline { fill: none; stroke: #1e293b; stroke-width: 1.6; }
 
 /* === MODO LÍNEAS: TODO BLANCO VISIBLE === */
 body.style-wireframe .pzi-body {
   fill: transparent !important;
   stroke: #f8fafc !important;
-  stroke-width: 1.8 !important;
+  stroke-width: 2 !important;
+  opacity: 1 !important;
 }
 body.style-wireframe .pzi-trg,
 body.style-wireframe .pzi-tl {
   fill: transparent !important;
   stroke: #f8fafc !important;
-  stroke-width: 1.5 !important;
+  stroke-width: 1.6 !important;
+  opacity: 1 !important;
 }
 body.style-wireframe .pzi-k .pzi-f,
 body.style-wireframe .pzi-k.pzi-f {
   fill: transparent !important;
   stroke: #f8fafc !important;
-  stroke-width: 1.4 !important;
+  stroke-width: 1.5 !important;
+  opacity: 1 !important;
 }
 body.style-wireframe .pzi-col,
 body.style-wireframe .pzi-well,
 body.style-wireframe .pzi-cd {
   fill: transparent !important;
   stroke: #f8fafc !important;
-  stroke-width: 1.4 !important;
+  stroke-width: 1.5 !important;
+  opacity: 1 !important;
 }
 body.style-wireframe .pzi-hub,
 body.style-wireframe .pzi-g,
-body.style-wireframe .pzi-na,
-body.style-wireframe .xbox-x-outline {
+body.style-wireframe .pzi-na {
   fill: transparent !important;
   stroke: #f8fafc !important;
+  opacity: 1 !important;
 }
 body.style-wireframe .pzi-tf { fill: #22e56b; opacity: 0.9; }
 body.style-wireframe .pzi-k.active .pzi-f,
