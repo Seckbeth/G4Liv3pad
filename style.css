@@ -59,6 +59,42 @@ body.style-wireframe .stick-deck {
   box-shadow: none;
 }
 
+/* === MODO MANDO: SIN MARCO, SIN FONDO, SIN LOGO === */
+body.mode-gamepad .stick-deck {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+body.mode-gamepad .deck-sizer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.mode-gamepad .app {
+  padding: 0;
+}
+
+body.mode-gamepad .top-bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: auto;
+  z-index: 5;
+  min-height: 0;
+}
+
+body.mode-gamepad .top-left,
+body.mode-gamepad .top-center {
+  display: none !important;
+}
+
 .deck-artwork-layer {
   position: absolute; inset: 0;
   background-size: cover; background-position: center; background-repeat: no-repeat;
@@ -102,7 +138,7 @@ body.style-wireframe .stick-deck {
 .aux-btn.hidden-aux { display: none; }
 .aux-btn.active { background: #38bdf8; color: #071019; transform: scale(0.92); }
 
-/* Letrero Liv3Pad debajo del logo, más separado */
+/* Letrero Liv3Pad debajo del logo */
 .brand-script {
   font-family: "Great Vibes", cursive;
   font-size: 24px;
@@ -141,10 +177,6 @@ body.style-wireframe .stick-deck {
 .btn-config { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
 .btn-small { padding: 5px 10px; font-size: 12px; }
 .btn-primary { padding: 7px 12px; font-size: 12px; background: #0284c7; border-color: #38bdf8; }
-
-/* En modo mando ocultamos auxiliares y letrero superior */
-body.mode-gamepad .aux-row { display: none !important; }
-body.mode-gamepad .brand-script { display: none !important; }
 
 .play-area.arcade-view {
   display: flex; align-items: center; justify-content: space-between;
@@ -240,11 +272,14 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
   align-items: center;
   justify-content: center;
   padding: 0 10px 4px;
+  width: 100%;
+  height: 100%;
 }
 
 .controller-shell {
-  width: 520px;
-  max-height: 245px;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
   padding: 0;
   background: transparent;
   border: none;
@@ -258,7 +293,7 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
 .xbox-svg.pzi {
   width: 100%;
   height: 100%;
-  max-height: 245px;
+  max-height: 100%;
   display: block;
   overflow: visible;
 }
@@ -304,7 +339,7 @@ body.style-wireframe .pzi-tl {
 }
 .pzi-tf {
   fill: #22e56b;
-  opacity: 0.95;
+  opacity: 1;
   transition: transform 0.04s linear;
 }
 
