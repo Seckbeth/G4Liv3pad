@@ -69,13 +69,13 @@ body.style-wireframe .stick-deck {
 .stick-deck > :not(.deck-artwork-layer) { position: relative; z-index: 1; }
 
 /* Barra superior */
-.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; }
 
 .top-left {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 10px;
   line-height: 1;
 }
 
@@ -105,11 +105,11 @@ body.style-wireframe .stick-deck {
 /* Letrero Liv3Pad debajo del logo, más separado */
 .brand-script {
   font-family: "Great Vibes", cursive;
-  font-size: 22px;
+  font-size: 24px;
   color: var(--brand-text-color);
   line-height: 1;
-  margin-top: 4px;
-  margin-left: 2px;
+  margin-top: 6px;
+  margin-left: 4px;
 }
 .brand-script.brand-rainbow {
   background: linear-gradient(90deg, #ff2a5f, #ffae00, #00f59b, #00b8ff, #b347ff, #ff2a5f);
@@ -378,7 +378,6 @@ body.style-wireframe .pzi-col {
   stroke: #f8fafc;
   stroke-width: 1.4;
 }
-/* Anillo iluminado en verde cuando se mueve el stick */
 .pzi-col.moving {
   stroke: #22c55e !important;
   stroke-width: 2.8 !important;
