@@ -259,6 +259,9 @@ function applyAllSettings() {
   const ctrlShell = $("controller-shell");
   const sfcShell = $("sfc-shell");
 
+  // Oculta COIN/SYS/START y letrero en modo mando
+  document.body.classList.toggle("mode-gamepad", isControllerPad);
+
   if (arcadeView) {
     arcadeView.classList.toggle("hidden", isControllerPad);
     arcadeView.style.display = isControllerPad ? "none" : "flex";
@@ -566,17 +569,23 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos analógicos LT(6) / RT(7) con translateY como en controllertest.io
+  // Gatillos analógicos LT(6) / RT(7): 0 = vacío (28px), 1 = lleno (0px)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
   const rtFill = $("pzi-rt-fill");
-  if (ltFill) ltFill.style.transform = `translateY(${(1 - ltVal) * 28}px)`;
-  if (rtFill) rtFill.style.transform = `translateY(${(1 - rtVal) * 28}px)`;
+  const ltOutline = $("pzi-lt-outline");
+  const rtOutline = $("pzi-rt-outline");
+  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 28).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 28).toFixed(1)}px)`;
+  if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.1);
+  if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.1);
 
   // L3(10) / R3(11): ilumina el círculo interior completo del stick
-  setAct("pzi-ls-btn", gp.buttons[10]?.pressed);
-  setAct("pzi-rs-btn", gp.buttons[11]?.pressed);
+  const l3 = Boolean(gp.buttons[10]?.pressed);
+  const r3 = Boolean(gp.buttons[11]?.pressed);
+  if ($("pzi-ls-center")) $("pzi-ls-center").classList.toggle("active", l3);
+  if ($("pzi-rs-center")) $("pzi-rs-center").classList.toggle("active", r3);
 
   // Sticks SOLO por ejes (independientes de la cruceta)
   const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
