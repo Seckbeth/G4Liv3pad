@@ -1,6 +1,5 @@
 const STORAGE_KEY = "liv3pad_config_v25";
 
-// Fondo magenta cuando se abre con ?chroma=1
 if (new URLSearchParams(window.location.search).get("chroma") === "1") {
   document.documentElement.style.background = "#ff00ff";
   document.body.style.background = "#ff00ff";
@@ -586,15 +585,15 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos LT/RT: 0 = vacío (24px), 1 = lleno (0px)
+  // Gatillos LT/RT: rect con translateY de 34px (vacío) a 0px (lleno)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
   const rtFill = $("pzi-rt-fill");
   const ltOutline = $("pzi-lt-outline");
   const rtOutline = $("pzi-rt-outline");
-  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 24).toFixed(1)}px)`;
-  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 24).toFixed(1)}px)`;
+  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 34).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 34).toFixed(1)}px)`;
   if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.05);
   if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.05);
 
@@ -610,20 +609,29 @@ function updateXboxSvg(gp) {
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
-  // Estela de luz animada en los aros del stick al moverse
   if ($("pzi-ls-ring")) $("pzi-ls-ring").classList.toggle("moving", Math.abs(lx) > 0.12 || Math.abs(ly) > 0.12);
   if ($("pzi-rs-ring")) $("pzi-rs-ring").classList.toggle("moving", Math.abs(rx) > 0.12 || Math.abs(ry) > 0.12);
 
   if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
   if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
 
-  // X del centro (Home) con relleno degradado verde
+  // X del centro: se llena poco a poco según tiempo pulsado Home
   const homePressed = Boolean(gp.buttons[16]?.pressed);
   const xFill = $("xbox-x-fill");
+  const xGroup = $("xbox-x-fill-g");
+  if (xGroup) xGroup.classList.toggle("active", homePressed);
   if (xFill) {
-    xFill.setAttribute("fill", homePressed ? "url(#gradXbox)" : "transparent");
+    if (homePressed) {
+      const start = pressStartTimes.get("home-x") || performance.now();
+      if (!pressStartTimes.has("home-x")) pressStartTimes.set("home-x", start);
+      const elapsed = performance.now() - start;
+      const progress = Math.min(1, elapsed / 800);
+      xFill.style.transform = `translateY(${(90 - progress * 90).toFixed(1)}px)`;
+    } else {
+      pressStartTimes.delete("home-x");
+      xFill.style.transform = "translateY(90px)";
+    }
   }
-  if ($("xbox-x-fill-g")) $("xbox-x-fill-g").classList.toggle("active", homePressed);
 }
 
 function updateControllerView(gp) {
@@ -705,7 +713,7 @@ function pollGamepad() {
     });
   }
 
-  // Estela de botones del mando Xbox si se mantiene >0.5s
+  // Estela en botones A/B/X/Y del mando al mantener > 0.5s
   if (config.padType === "xbox" || config.padType === "playstation") {
     const faceMap = [
       { id: "pzi-a", btn: 0 },
