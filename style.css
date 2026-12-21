@@ -10,6 +10,8 @@
   --lever-scale: 1;
   --sticker-alpha: 0.85;
   --pad-opacity: 1;
+  --stick-speed: 0.9s;
+  --stick-trail-color: #22c55e;
 }
 
 * { box-sizing: border-box; user-select: none; }
@@ -77,9 +79,7 @@ body.mode-gamepad .deck-sizer {
   justify-content: center;
 }
 
-body.mode-gamepad .app {
-  padding: 0;
-}
+body.mode-gamepad .app { padding: 0; }
 
 body.mode-gamepad .top-bar {
   position: absolute;
@@ -91,9 +91,7 @@ body.mode-gamepad .top-bar {
 }
 
 body.mode-gamepad .top-left,
-body.mode-gamepad .top-center {
-  display: none !important;
-}
+body.mode-gamepad .top-center { display: none !important; }
 
 .deck-artwork-layer {
   position: absolute; inset: 0;
@@ -104,49 +102,17 @@ body.mode-gamepad .top-center {
 .deck-artwork-layer.hidden-art { display: none; }
 .stick-deck > :not(.deck-artwork-layer) { position: relative; z-index: 1; }
 
-/* Barra superior */
 .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; }
-
-.top-left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  line-height: 1;
-}
-
+.top-left { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; line-height: 1; }
 .brand-logo-img { height: 26px; width: auto; max-width: 140px; object-fit: contain; display: block; }
-
 .top-center { display: flex; align-items: center; justify-content: center; flex: 1; }
 
-.aux-row {
-  display: flex; align-items: center; gap: 10px;
-  transform: scale(var(--aux-scale));
-  transform-origin: center center;
-}
-
-.aux-btn {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(25, 31, 43, 0.85);
-  color: #e2e8f0;
-  border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
-  cursor: pointer;
-  transition: transform 0.06s ease, background 0.08s ease;
-}
+.aux-row { display: flex; align-items: center; gap: 10px; transform: scale(var(--aux-scale)); transform-origin: center center; }
+.aux-btn { border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(25, 31, 43, 0.85); color: #e2e8f0; border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; cursor: pointer; transition: transform 0.06s ease, background 0.08s ease; }
 .aux-btn.hidden-aux { display: none; }
 .aux-btn.active { background: #38bdf8; color: #071019; transform: scale(0.92); }
 
-/* Letrero Liv3Pad debajo del logo */
-.brand-script {
-  font-family: "Great Vibes", cursive;
-  font-size: 24px;
-  color: var(--brand-text-color);
-  line-height: 1;
-  margin-top: 6px;
-  margin-left: 4px;
-}
+.brand-script { font-family: "Great Vibes", cursive; font-size: 24px; color: var(--brand-text-color); line-height: 1; margin-top: 6px; margin-left: 4px; }
 .brand-script.brand-rainbow {
   background: linear-gradient(90deg, #ff2a5f, #ffae00, #00f59b, #00b8ff, #b347ff, #ff2a5f);
   background-size: 240% 100%;
@@ -158,52 +124,18 @@ body.mode-gamepad .top-center {
 @keyframes brandHue { to { background-position: 240% 0; } }
 
 .top-right { display: flex; align-items: center; gap: 8px; }
+.status-dot { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; }
 
-.status-dot {
-  font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #cbd5e1;
-}
-
-.btn-config, .btn-small, .btn-primary, .btn-map {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(30, 41, 59, 0.9);
-  color: #f8fafc;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-}
+.btn-config, .btn-small, .btn-primary, .btn-map { border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(30, 41, 59, 0.9); color: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .btn-config { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
 .btn-small { padding: 5px 10px; font-size: 12px; }
 .btn-primary { padding: 7px 12px; font-size: 12px; background: #0284c7; border-color: #38bdf8; }
 
-.play-area.arcade-view {
-  display: flex; align-items: center; justify-content: space-between;
-  flex: 1; padding: 6px 14px 0; gap: 20px;
-}
+.play-area.arcade-view { display: flex; align-items: center; justify-content: space-between; flex: 1; padding: 6px 14px 0; gap: 20px; }
+.lever-zone { width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transform: scale(var(--lever-scale)); transform-origin: center center; }
 
-.lever-zone {
-  width: 150px; height: 150px;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  transform: scale(var(--lever-scale));
-  transform-origin: center center;
-}
-
-.neon-ring {
-  position: relative; width: 124px; height: 124px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  padding: 7px;
-  background: rgba(10, 14, 22, 0.9);
-}
-.neon-ring::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 5px;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
+.neon-ring { position: relative; width: 124px; height: 124px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 7px; background: rgba(10, 14, 22, 0.9); }
+.neon-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 5px; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 .neon-ring.mode-spin::before { background: conic-gradient(#ff0055, #ffaa00, #00ff88, #00a2ff, #aa00ff, #ff0055); animation: ringSpin var(--ring-speed) linear infinite; }
 .neon-ring.mode-spin-single::before { background: conic-gradient(transparent 0deg, transparent 220deg, var(--ring-color) 360deg); animation: ringSpin var(--ring-speed) linear infinite; }
 .neon-ring.mode-pulse::before { background: var(--ring-color); animation: ringPulse var(--ring-speed) ease-in-out infinite; }
@@ -212,26 +144,10 @@ body.mode-gamepad .top-center {
 @keyframes ringSpin { to { transform: rotate(360deg); } }
 @keyframes ringPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
-.lever-gate {
-  position: relative; width: 100%; height: 100%; border-radius: 50%;
-  background: radial-gradient(circle at center, #090c12 55%, #161c28 100%);
-  display: flex; align-items: center; justify-content: center;
-}
-.lever-shaft {
-  position: relative; z-index: 2; width: 14px; height: 14px; border-radius: 50%;
-  background: #64748b;
-  transition: transform 0.025s linear;
-}
-.lever-ball {
-  position: absolute; z-index: 3;
-  width: var(--ball-size); height: var(--ball-size); border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75), var(--ball-color) 48%, rgba(0, 0, 0, 0.75) 100%);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
-  transition: transform 0.025s linear;
-}
-.lever-ball.finish-matte {
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25), var(--ball-color) 60%, rgba(0, 0, 0, 0.65) 100%);
-}
+.lever-gate { position: relative; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at center, #090c12 55%, #161c28 100%); display: flex; align-items: center; justify-content: center; }
+.lever-shaft { position: relative; z-index: 2; width: 14px; height: 14px; border-radius: 50%; background: #64748b; transition: transform 0.025s linear; }
+.lever-ball { position: absolute; z-index: 3; width: var(--ball-size); height: var(--ball-size); border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75), var(--ball-color) 48%, rgba(0, 0, 0, 0.75) 100%); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65); transition: transform 0.025s linear; }
+.lever-ball.finish-matte { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25), var(--ball-color) 60%, rgba(0, 0, 0, 0.65) 100%); }
 
 .buttons-stage { position: relative; flex: 1; height: 185px; }
 .buttons-stage.layout-grid2 { display: grid; grid-template-columns: repeat(4, 58px); gap: 16px 22px; align-content: center; justify-content: center; }
@@ -266,132 +182,116 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
 /* ==========================================================
    SVG EXACTO DE CONTROLLERTEST.IO (pzi) ESTILIZADO
    ========================================================== */
-.gamepad-view {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px 4px;
-  width: 100%;
-  height: 100%;
-}
-
+.gamepad-view { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 10px 4px; width: 100%; height: 100%; }
 .controller-shell {
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  padding: 0;
-  background: transparent;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%; height: 100%; max-height: 100%; padding: 0;
+  background: transparent; border: none;
+  display: flex; align-items: center; justify-content: center;
   opacity: var(--pad-opacity, 1);
   transition: opacity 0.2s ease;
 }
+.xbox-svg.pzi { width: 100%; height: 100%; max-height: 100%; display: block; overflow: visible; }
 
-.xbox-svg.pzi {
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  display: block;
-  overflow: visible;
-}
+/* Modo color */
+.pzi-body { fill: #ffffff; stroke: #1e293b; stroke-width: 2.2; stroke-linejoin: round; transition: fill 0.15s ease, stroke 0.15s ease; }
 
-/* Cuerpo principal */
-.pzi-body {
-  fill: #ffffff;
-  stroke: #1e293b;
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  transition: fill 0.15s ease, stroke 0.15s ease;
-}
-body.style-wireframe .pzi-body {
-  fill: transparent;
-  stroke: #f8fafc;
-  stroke-width: 1.8;
-}
+/* Gatillos traseros */
+.pzi-trg { fill: transparent; stroke: #1e293b; stroke-width: 1.8; stroke-linejoin: round; }
+.pzi-tl { fill: transparent; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; pointer-events: none; }
+.pzi-tf { fill: #22e56b; opacity: 1; transition: transform 0.04s linear; }
+.pzi-trg.active { stroke: #22c55e; }
 
-/* Gatillos traseros LT/RT */
-.pzi-trg {
-  fill: transparent;
-  stroke: #1e293b;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-body.style-wireframe .pzi-trg {
-  stroke: #f8fafc;
-  stroke-width: 1.5;
-}
-.pzi-trg.active {
-  stroke: #22c55e;
-}
-.pzi-tl {
-  fill: transparent;
-  stroke: #1e293b;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-body.style-wireframe .pzi-tl {
-  stroke: #f8fafc;
-  stroke-width: 1.6;
-}
-.pzi-tf {
-  fill: #22e56b;
-  opacity: 1;
-  transition: transform 0.04s linear;
-}
+/* Bumpers y botones */
+.pzi-k .pzi-f, .pzi-k.pzi-f { fill: #f8fafc; stroke: #1e293b; stroke-width: 1.8; transition: fill 0.06s ease, stroke 0.06s ease, filter 0.06s ease; }
+.pzi-k.active .pzi-f, .pzi-k.pzi-f.active { fill: #38bdf8 !important; stroke: #0ea5e9 !important; filter: drop-shadow(0 0 4px #38bdf8); }
 
-/* Bumpers LB/RB */
-.pzi-k .pzi-f,
-.pzi-k.pzi-f {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 1.8;
-  transition: fill 0.06s ease, stroke 0.06s ease, filter 0.06s ease;
-}
-body.style-wireframe .pzi-k .pzi-f,
-body.style-wireframe .pzi-k.pzi-f {
-  fill: transparent;
-  stroke: #f8fafc;
-  stroke-width: 1.4;
-}
-
-/* Activo general */
-.pzi-k.active .pzi-f,
-.pzi-k.pzi-f.active {
-  fill: #38bdf8 !important;
-  stroke: #0ea5e9 !important;
-  filter: drop-shadow(0 0 4px #38bdf8);
-}
-body.style-wireframe .pzi-k.active .pzi-f,
-body.style-wireframe .pzi-k.pzi-f.active {
-  fill: rgba(56, 189, 248, 0.28) !important;
-  stroke: #38bdf8 !important;
-}
-
-/* Colores específicos de A/B/X/Y */
+/* Colores A/B/X/Y */
 #pzi-a .pzi-f { fill: #22c55e; stroke: #14532d; }
 #pzi-b .pzi-f { fill: #ef4444; stroke: #7f1d1d; }
 #pzi-x .pzi-f { fill: #2563eb; stroke: #1e3a8a; }
 #pzi-y .pzi-f { fill: #eab308; stroke: #713f12; }
-
-#pzi-a .pzi-l,
-#pzi-b .pzi-l,
-#pzi-x .pzi-l,
-#pzi-y .pzi-l {
-  fill: #ffffff;
-  font-weight: 800;
-  font-size: 12px;
-  pointer-events: none;
-}
+#pzi-a .pzi-l, #pzi-b .pzi-l, #pzi-x .pzi-l, #pzi-y .pzi-l { fill: #ffffff; font-weight: 800; font-size: 12px; pointer-events: none; }
 
 #pzi-a.active .pzi-f { fill: #4ade80 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #22c55e); }
 #pzi-b.active .pzi-f { fill: #f87171 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #ef4444); }
 #pzi-x.active .pzi-f { fill: #60a5fa !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #2563eb); }
 #pzi-y.active .pzi-f { fill: #fde047 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #eab308); }
 
+/* Estela en botones del mando al mantener > 0.5s */
+.pzi-k.held-long { position: relative; }
+.pzi-k.held-long .pzi-f { filter: drop-shadow(0 0 6px currentColor) brightness(1.25); }
+
+/* Sticks: base, well, cap */
+.pzi-col { fill: #e2e8f0; stroke: #1e293b; stroke-width: 1.8; transition: stroke 0.08s ease, filter 0.08s ease; }
+.pzi-well { fill: #cbd5e1; stroke: #1e293b; stroke-width: 1.8; }
+.pzi-cd { fill: #94a3b8; stroke: #1e293b; stroke-width: 1.4; transition: fill 0.06s ease, stroke 0.06s ease, filter 0.06s ease; }
+
+/* Estela de luz en el aro del stick al moverse */
+.pzi-col.moving {
+  stroke: var(--stick-trail-color, #22c55e) !important;
+  stroke-width: 2.8 !important;
+  filter: drop-shadow(0 0 6px var(--stick-trail-color, #22c55e));
+  stroke-dasharray: 10 6;
+  animation: stickTrailSpin var(--stick-speed, 0.9s) linear infinite;
+}
+@keyframes stickTrailSpin { to { stroke-dashoffset: -32; } }
+
+/* L3/R3 centro del stick */
+.pzi-cd.active { fill: #22e56b !important; stroke: #111827 !important; stroke-width: 2.2 !important; filter: drop-shadow(0 0 6px #22e56b); }
+.pzi-cap { transition: transform 0.04s linear; }
+
+/* D-Pad */
+.pzi-hub { fill: #64748b; stroke: #1e293b; stroke-width: 1.4; }
+.pzi-g { fill: none; stroke: #1e293b; stroke-width: 1.4; stroke-linecap: round; }
+.pzi-na { fill: transparent; stroke: #1e293b; stroke-width: 1.4; stroke-dasharray: 2 2; }
+
+/* X real de Xbox en el centro */
+.xbox-x-outline { fill: none; stroke: #1e293b; stroke-width: 1.6; }
+#xbox-x-fill-g.active #xbox-x-fill { filter: drop-shadow(0 0 4px #22c55e) brightness(1.15); }
+
+/* ==========================================================
+   MODO LÍNEAS / WIREFRAME: TODO BLANCO, SIN RELLENO
+   ========================================================== */
+body.style-wireframe .pzi-body {
+  fill: transparent !important;
+  stroke: #f8fafc !important;
+  stroke-width: 1.8 !important;
+}
+body.style-wireframe .pzi-trg,
+body.style-wireframe .pzi-tl {
+  fill: transparent !important;
+  stroke: #f8fafc !important;
+  stroke-width: 1.5 !important;
+}
+body.style-wireframe .pzi-k .pzi-f,
+body.style-wireframe .pzi-k.pzi-f {
+  fill: transparent !important;
+  stroke: #f8fafc !important;
+  stroke-width: 1.4 !important;
+}
+body.style-wireframe .pzi-col,
+body.style-wireframe .pzi-well,
+body.style-wireframe .pzi-cd {
+  fill: transparent !important;
+  stroke: #f8fafc !important;
+  stroke-width: 1.4 !important;
+}
+body.style-wireframe .pzi-hub,
+body.style-wireframe .pzi-g,
+body.style-wireframe .pzi-na,
+body.style-wireframe .xbox-x-outline {
+  fill: transparent !important;
+  stroke: #f8fafc !important;
+}
+body.style-wireframe .pzi-tf {
+  fill: #22e56b;
+  opacity: 0.9;
+}
+body.style-wireframe .pzi-k.active .pzi-f,
+body.style-wireframe .pzi-k.pzi-f.active {
+  fill: rgba(56, 189, 248, 0.25) !important;
+  stroke: #38bdf8 !important;
+}
 body.style-wireframe #pzi-a .pzi-f { fill: transparent; stroke: #22c55e; }
 body.style-wireframe #pzi-b .pzi-f { fill: transparent; stroke: #ef4444; }
 body.style-wireframe #pzi-x .pzi-f { fill: transparent; stroke: #2563eb; }
@@ -400,133 +300,24 @@ body.style-wireframe #pzi-a.active .pzi-f { fill: rgba(34,197,94,0.3) !important
 body.style-wireframe #pzi-b.active .pzi-f { fill: rgba(239,68,68,0.3) !important; stroke: #f87171 !important; }
 body.style-wireframe #pzi-x.active .pzi-f { fill: rgba(37,99,235,0.3) !important; stroke: #60a5fa !important; }
 body.style-wireframe #pzi-y.active .pzi-f { fill: rgba(234,179,8,0.3) !important; stroke: #fde047 !important; }
-
-/* Sticks: base, well, cap */
-.pzi-col {
-  fill: #e2e8f0;
-  stroke: #1e293b;
-  stroke-width: 1.8;
-  transition: stroke 0.08s ease, filter 0.08s ease;
-}
-body.style-wireframe .pzi-col {
-  fill: transparent;
-  stroke: #f8fafc;
-  stroke-width: 1.4;
-}
-.pzi-col.moving {
-  stroke: #22c55e !important;
-  stroke-width: 2.8 !important;
-  filter: drop-shadow(0 0 6px #22c55e);
-}
+body.style-wireframe .pzi-cd.active { fill: rgba(34,229,107,0.5) !important; stroke: #22e56b !important; }
 body.style-wireframe .pzi-col.moving {
-  stroke: #22c55e !important;
-  stroke-width: 2.4 !important;
+  stroke: var(--stick-trail-color, #22c55e) !important;
+  stroke-width: 2.6 !important;
 }
 
-.pzi-well {
-  fill: #cbd5e1;
-  stroke: #1e293b;
-  stroke-width: 1.8;
-}
-body.style-wireframe .pzi-well {
-  fill: transparent;
-  stroke: #f8fafc;
-  stroke-width: 1.4;
-}
-.pzi-cd {
-  fill: #94a3b8;
-  stroke: #1e293b;
-  stroke-width: 1.4;
-  transition: fill 0.06s ease, stroke 0.06s ease, filter 0.06s ease;
-}
-body.style-wireframe .pzi-cd {
-  fill: transparent;
-  stroke: #f8fafc;
-  stroke-width: 1.2;
-}
-
-/* L3 / R3: círculo interior completo iluminado en verde */
-.pzi-cd.active {
-  fill: #22e56b !important;
-  stroke: #111827 !important;
-  stroke-width: 2.2 !important;
-  filter: drop-shadow(0 0 6px #22e56b);
-}
-body.style-wireframe .pzi-cd.active {
-  fill: rgba(34, 229, 107, 0.55) !important;
-  stroke: #22e56b !important;
-  stroke-width: 2 !important;
-  filter: drop-shadow(0 0 6px #22e56b);
-}
-
-.pzi-cap {
-  transition: transform 0.04s linear;
-}
-
-/* D-Pad */
-.pzi-hub {
-  fill: #64748b;
-  stroke: #1e293b;
-  stroke-width: 1.4;
-}
-body.style-wireframe .pzi-hub {
-  fill: transparent;
-  stroke: #f8fafc;
-  stroke-width: 1.2;
-}
-
-/* Iconos view/menu/home */
-.pzi-g {
-  fill: none;
-  stroke: #1e293b;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-body.style-wireframe .pzi-g {
-  stroke: #f8fafc;
-}
-
-/* Share */
-.pzi-na {
-  fill: transparent;
-  stroke: #1e293b;
-  stroke-width: 1.4;
-  stroke-dasharray: 2 2;
-}
-body.style-wireframe .pzi-na {
-  stroke: #f8fafc;
-}
-
-/* En modo líneas, bases de stick sin relleno oscuro */
-body.style-wireframe .pzi-col,
-body.style-wireframe .pzi-well,
-body.style-wireframe .pzi-cd {
-  fill: transparent !important;
-}
-
+/* Lite */
 body.gamepad-lite #pzi-ls-cap,
 body.gamepad-lite #pzi-rs-cap,
 body.gamepad-lite #pzi-up,
 body.gamepad-lite #pzi-down,
 body.gamepad-lite #pzi-left,
-body.gamepad-lite #pzi-right {
-  opacity: 0.25;
-}
+body.gamepad-lite #pzi-right { opacity: 0.25; }
 
 /* SFC */
-.sfc-shell {
-  width: 390px; padding: 12px 18px 18px; border-radius: 34px;
-  background: #c8cbd2; border: 3px solid #2b2f38;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); color: #20242c;
-}
+.sfc-shell { width: 390px; padding: 12px 18px 18px; border-radius: 34px; background: #c8cbd2; border: 3px solid #2b2f38; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); color: #20242c; }
 .sfc-shoulders { display: flex; justify-content: space-between; padding: 0 14px 8px; gap: 80px; }
-.sfc-shoulder {
-  flex: 1; height: 18px; border-radius: 10px 10px 4px 4px;
-  background: #aeb3bd; border: 2px solid #353a45;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 800;
-  transition: transform 0.06s ease, background 0.08s ease;
-}
+.sfc-shoulder { flex: 1; height: 18px; border-radius: 10px 10px 4px 4px; background: #aeb3bd; border: 2px solid #353a45; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; transition: transform 0.06s ease, background 0.08s ease; }
 .sfc-shoulder.active { background: #38bdf8; color: #0b1220; transform: translateY(2px); }
 .sfc-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sfc-dpad { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
@@ -564,11 +355,7 @@ body.gamepad-lite #pzi-right {
 .panel-section { border-top: 1px solid rgba(148, 163, 184, 0.18); padding: 10px 0; display: flex; flex-direction: column; gap: 8px; }
 .panel-section h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #7dd3fc; }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
-.field-row input[type="text"], .field-row select {
-  max-width: 175px; background: #0f172a; color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 6px; padding: 4px 6px; font-size: 12px;
-}
+.field-row input[type="text"], .field-row select { max-width: 175px; background: #0f172a; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 6px; padding: 4px 6px; font-size: 12px; }
 .field-row input[type="range"] { max-width: 130px; }
 .swatch-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); cursor: pointer; padding: 0; }
