@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=30" />
+  <link rel="stylesheet" href="./style.css?v=31" />
 </head>
 <body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
@@ -24,9 +24,10 @@
               src="https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/logo.png"
               alt="G4MER'S Co"
             />
+            <span class="brand-script brand-rainbow" id="brand-script">Liv3Pad</span>
           </div>
           <div class="top-center">
-            <div class="aux-row">
+            <div class="aux-row" id="aux-row">
               <button type="button" class="aux-btn" id="aux-coin" data-aux="coin">
                 <span class="aux-label">COIN</span>
               </button>
@@ -36,7 +37,6 @@
               <button type="button" class="aux-btn aux-start" id="aux-start" data-aux="start">
                 <span class="aux-label">START</span>
               </button>
-              <span class="brand-script brand-rainbow" id="brand-script">Liv3Pad</span>
             </div>
           </div>
           <div class="top-right">
@@ -60,7 +60,7 @@
         <div class="gamepad-view hidden" id="gamepad-view">
           <div class="controller-shell" id="controller-shell">
             <!-- SVG EXACTO DE CONTROLLERTEST.IO ADAPTADO -->
-            <svg class="xbox-svg pzi" id="xbox-svg" viewBox="0 16 600 296" aria-label="Mando Xbox Series X">
+            <svg class="xbox-svg pzi" id="xbox-svg" viewBox="0 16 600 310" aria-label="Mando Xbox Series X">
               <g transform="translate(100 2)">
                 <!-- LT -->
                 <g>
@@ -69,7 +69,7 @@
                   </clipPath>
                   <path class="pzi-trg" id="pzi-lt-outline" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
                   <g clip-path="url(#pzi-clt)">
-                    <path class="pzi-tf" id="pzi-lt-fill" data-t="lt" d="M136.7 38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67V80H136.7Z" style="transform: translateY(0px);"></path>
+                    <path class="pzi-tf" id="pzi-lt-fill" data-t="lt" d="M136.7 38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67V80H136.7Z" style="transform: translateY(28px);"></path>
                   </g>
                   <path class="pzi-tl" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
                 </g>
@@ -81,7 +81,7 @@
                   </clipPath>
                   <path class="pzi-trg" id="pzi-rt-outline" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
                   <g clip-path="url(#pzi-crt)">
-                    <path class="pzi-tf" id="pzi-rt-fill" data-t="rt" d="M136.7 38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67V80H136.7Z" style="transform: translateY(0px);"></path>
+                    <path class="pzi-tf" id="pzi-rt-fill" data-t="rt" d="M136.7 38.6C134 34.5 128 29.2 122 29.2C110 29.2 95 33.5 83 37.7C74 40.85 68.6 55.4 64.83 58.67V80H136.7Z" style="transform: translateY(28px);"></path>
                   </g>
                   <path class="pzi-tl" d="M126 40V27C126 22.5 122 20 117 20H104C97 20 92 22.5 88 27L76.2 52Z"></path>
                 </g>
@@ -103,7 +103,7 @@
                 <g class="pzi-cap" id="pzi-ls-cap" transform="translate(0 0)">
                   <g class="pzi-k" id="pzi-ls-btn" data-p="ls">
                     <circle class="pzi-f" cx="98.5" cy="107" r="21"></circle>
-                    <circle class="pzi-cd" cx="98.5" cy="107" r="13"></circle>
+                    <circle class="pzi-cd" id="pzi-ls-center" cx="98.5" cy="107" r="13"></circle>
                   </g>
                 </g>
 
@@ -113,7 +113,7 @@
                 <g class="pzi-cap" id="pzi-rs-cap" transform="translate(0 0)">
                   <g class="pzi-k" id="pzi-rs-btn" data-p="rs">
                     <circle class="pzi-f" cx="251" cy="166" r="21"></circle>
-                    <circle class="pzi-cd" cx="251" cy="166" r="13"></circle>
+                    <circle class="pzi-cd" id="pzi-rs-center" cx="251" cy="166" r="13"></circle>
                   </g>
                 </g>
 
@@ -400,6 +400,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=30"></script>
+  <script src="./app.js?v=31"></script>
 </body>
 </html>
