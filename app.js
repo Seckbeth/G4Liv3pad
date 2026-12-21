@@ -550,7 +550,6 @@ function updateXboxSvg(gp) {
 
   const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
 
-  // Botones XABY y bumpers
   setAct("xbox-btn-a", gp.buttons[0]?.pressed);
   setAct("xbox-btn-b", gp.buttons[1]?.pressed);
   setAct("xbox-btn-x", gp.buttons[2]?.pressed);
@@ -561,7 +560,6 @@ function updateXboxSvg(gp) {
   setAct("xbox-menu", gp.buttons[9]?.pressed);
   setAct("xbox-guide", gp.buttons[16]?.pressed);
 
-  // Gatillos analógicos LT / RT (relleno proporcional)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("xbox-lt-fill");
@@ -569,33 +567,23 @@ function updateXboxSvg(gp) {
   if (ltFill) ltFill.style.transform = `scaleY(${ltVal.toFixed(3)})`;
   if (rtFill) rtFill.style.transform = `scaleY(${rtVal.toFixed(3)})`;
 
-  // L3 / R3: ilumina la parte superior del stick (círculo superior), no solo el borde
   const l3 = Boolean(gp.buttons[10]?.pressed);
   const r3 = Boolean(gp.buttons[11]?.pressed);
-  if ($("xbox-ls-l3")) $("xbox-ls-l3").classList.toggle("active", l3);
-  if ($("xbox-rs-l3")) $("xbox-rs-l3").classList.toggle("active", r3);
-  // Además, ilumina el aro exterior como refuerzo visual
-  if ($("xbox-ls-ring")) $("xbox-ls-ring").classList.toggle("l3-active", l3);
-  if ($("xbox-rs-ring")) $("xbox-rs-ring").classList.toggle("l3-active", r3);
+  if ($("xbox-ls-fill")) $("xbox-ls-fill").classList.toggle("active", l3);
+  if ($("xbox-rs-fill")) $("xbox-rs-fill").classList.toggle("active", r3);
 
-  // D-Pad: solo botones 12-15 (independiente del stick)
-  const up = Boolean(gp.buttons[12]?.pressed);
-  const down = Boolean(gp.buttons[13]?.pressed);
-  const left = Boolean(gp.buttons[14]?.pressed);
-  const right = Boolean(gp.buttons[15]?.pressed);
-  setAct("xbox-dpad-up", up);
-  setAct("xbox-dpad-down", down);
-  setAct("xbox-dpad-left", left);
-  setAct("xbox-dpad-right", right);
+  setAct("xbox-dpad-up", gp.buttons[12]?.pressed);
+  setAct("xbox-dpad-down", gp.buttons[13]?.pressed);
+  setAct("xbox-dpad-left", gp.buttons[14]?.pressed);
+  setAct("xbox-dpad-right", gp.buttons[15]?.pressed);
 
-  // Sticks: SOLO ejes 0/1 y 2/3 (sin mezclar con D-Pad)
   const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
   const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
-  if ($("xbox-ls-cap")) $("xbox-ls-cap").setAttribute("transform", `translate(${(lx * 12).toFixed(1)}, ${(ly * 12).toFixed(1)})`);
-  if ($("xbox-rs-cap")) $("xbox-rs-cap").setAttribute("transform", `translate(${(rx * 12).toFixed(1)}, ${(ry * 12).toFixed(1)})`);
+  if ($("xbox-ls-cap")) $("xbox-ls-cap").setAttribute("transform", `translate(${(lx * 13).toFixed(1)}, ${(ly * 13).toFixed(1)})`);
+  if ($("xbox-rs-cap")) $("xbox-rs-cap").setAttribute("transform", `translate(${(rx * 13).toFixed(1)}, ${(ry * 13).toFixed(1)})`);
 }
 
 function updateControllerView(gp) {
