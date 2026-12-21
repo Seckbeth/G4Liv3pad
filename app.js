@@ -259,7 +259,6 @@ function applyAllSettings() {
   const ctrlShell = $("controller-shell");
   const sfcShell = $("sfc-shell");
 
-  // Oculta COIN/SYS/START y letrero en modo mando
   document.body.classList.toggle("mode-gamepad", isControllerPad);
 
   if (arcadeView) {
@@ -558,7 +557,7 @@ function updateXboxSvg(gp) {
   setAct("pzi-lb", gp.buttons[4]?.pressed);
   setAct("pzi-rb", gp.buttons[5]?.pressed);
 
-  // View(8), Menu(9), Home(16)
+  // View/Select (8), Menu/Start (9), Home SOLO 16
   setAct("pzi-view", gp.buttons[8]?.pressed);
   setAct("pzi-menu", gp.buttons[9]?.pressed);
   setAct("pzi-home", gp.buttons[16]?.pressed);
@@ -569,15 +568,15 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos analógicos LT(6) / RT(7): 0 = vacío (28px), 1 = lleno (0px)
+  // Gatillos analógicos LT(6) / RT(7): 0 = vacío (30px), 1 = lleno (-2px)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
   const rtFill = $("pzi-rt-fill");
   const ltOutline = $("pzi-lt-outline");
   const rtOutline = $("pzi-rt-outline");
-  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 28).toFixed(1)}px)`;
-  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 28).toFixed(1)}px)`;
+  if (ltFill) ltFill.style.transform = `translateY(${(30 - ltVal * 32).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${(30 - rtVal * 32).toFixed(1)}px)`;
   if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.1);
   if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.1);
 
@@ -592,6 +591,10 @@ function updateXboxSvg(gp) {
   const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
+
+  // Anillo del stick se ilumina en verde cuando se mueve
+  if ($("pzi-ls-ring")) $("pzi-ls-ring").classList.toggle("moving", Math.abs(lx) > 0.12 || Math.abs(ly) > 0.12);
+  if ($("pzi-rs-ring")) $("pzi-rs-ring").classList.toggle("moving", Math.abs(rx) > 0.12 || Math.abs(ry) > 0.12);
 
   if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
   if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
