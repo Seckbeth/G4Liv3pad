@@ -1,6 +1,6 @@
 const STORAGE_KEY = "liv3pad_config_v25";
 
-// Fondo magenta cuando se abre con ?chroma=1 (para Chroma Key en TikTok LIVE Studio)
+// Fondo magenta cuando se abre con ?chroma=1
 if (new URLSearchParams(window.location.search).get("chroma") === "1") {
   document.documentElement.style.background = "#ff00ff";
   document.body.style.background = "#ff00ff";
@@ -64,6 +64,7 @@ const DEFAULT_CONFIG = {
   leverScale: 100,
   layoutMode: "layout-hori",
   btnEffect: "wave-hold",
+  holdTrail: "on",
   textGlow: "on",
   ballFinish: "finish-gloss",
   ballColor: "#0088ff",
@@ -74,6 +75,8 @@ const DEFAULT_CONFIG = {
   ringMode: "mode-spin",
   ringColor: "#00a2ff",
   ringSpeed: 0.8,
+  stickTrailSpeed: 0.9,
+  stickTrailColor: "#22c55e",
   showCoin: true,
   showSys: true,
   showStart: true,
@@ -100,8 +103,8 @@ function getCompactDiff(cfg) {
   const scalarKeys = [
     "padType","gamepadMode","visualStyle","padOpacity","brandColorMode","brandColor",
     "globalScale","buttonCount","btnScale","auxScale","leverScale","layoutMode","btnEffect",
-    "textGlow","ballFinish","ballColor","ballSize","stickerVisible","stickerAlpha","ringMode",
-    "ringColor","ringSpeed","showCoin","showSys","showStart"
+    "holdTrail","textGlow","ballFinish","ballColor","ballSize","stickerVisible","stickerAlpha",
+    "ringMode","ringColor","ringSpeed","stickTrailSpeed","stickTrailColor","showCoin","showSys","showStart"
   ];
   for (const key of scalarKeys) if (cfg[key] !== DEFAULT_CONFIG[key]) diff[key] = cfg[key];
   if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) diff.stickerSrc = cfg.stickerSrc;
@@ -249,6 +252,8 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--lever-scale", String((Number(config.leverScale) || 100) / 100));
   document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
   document.documentElement.style.setProperty("--pad-opacity", String((Number(config.padOpacity ?? 100) / 100)));
+  document.documentElement.style.setProperty("--stick-speed", `${config.stickTrailSpeed || 0.9}s`);
+  document.documentElement.style.setProperty("--stick-trail-color", config.stickTrailColor || "#22c55e");
 
   const brandScript = $("brand-script");
   if (brandScript) brandScript.classList.toggle("brand-rainbow", config.brandColorMode !== "solid");
@@ -488,7 +493,11 @@ function syncControlsToUI() {
   setTxt("aux-scale-val", String(config.auxScale || 100));
   setVal("layout-mode-select", config.layoutMode);
   setVal("btn-effect-select", config.btnEffect);
+  setVal("hold-trail-select", config.holdTrail || "on");
   setVal("text-glow-select", config.textGlow);
+  setVal("stick-speed-input", String(config.stickTrailSpeed || 0.9));
+  setTxt("stick-speed-val", String(config.stickTrailSpeed || 0.9));
+  setVal("stick-trail-color-input", config.stickTrailColor || "#22c55e");
   setChk("show-coin", config.showCoin);
   setChk("show-sys", config.showSys);
   setChk("show-start", config.showStart);
@@ -577,7 +586,7 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos analógicos LT/RT: 0 = vacío (24px), 1 = lleno (0px)
+  // Gatillos LT/RT: 0 = vacío (24px), 1 = lleno (0px)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
@@ -601,11 +610,20 @@ function updateXboxSvg(gp) {
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
+  // Estela de luz animada en los aros del stick al moverse
   if ($("pzi-ls-ring")) $("pzi-ls-ring").classList.toggle("moving", Math.abs(lx) > 0.12 || Math.abs(ly) > 0.12);
   if ($("pzi-rs-ring")) $("pzi-rs-ring").classList.toggle("moving", Math.abs(rx) > 0.12 || Math.abs(ry) > 0.12);
 
   if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
   if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
+
+  // X del centro (Home) con relleno degradado verde
+  const homePressed = Boolean(gp.buttons[16]?.pressed);
+  const xFill = $("xbox-x-fill");
+  if (xFill) {
+    xFill.setAttribute("fill", homePressed ? "url(#gradXbox)" : "transparent");
+  }
+  if ($("xbox-x-fill-g")) $("xbox-x-fill-g").classList.toggle("active", homePressed);
 }
 
 function updateControllerView(gp) {
@@ -668,18 +686,44 @@ function pollGamepad() {
   if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
 
   const supportsCircleTrail = config.btnEffect === "wave-hold" || config.btnEffect === "wave-only";
+  const holdTrailEnabled = config.holdTrail !== "off";
+
   if (buttonsStage && gp.buttons) {
     buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
       const idx = Number(el.dataset.idx);
       const gpBtnIdx = config.buttons[idx]?.gpIndex;
       const isPressed = Boolean(gp.buttons[gpBtnIdx]?.pressed);
       el.classList.toggle("active", isPressed);
-      if (isPressed && supportsCircleTrail) {
+      if (isPressed && (supportsCircleTrail || holdTrailEnabled)) {
         if (!pressStartTimes.has(idx)) pressStartTimes.set(idx, now);
         const heldMs = now - pressStartTimes.get(idx);
-        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
+        el.classList.toggle("held-long", holdTrailEnabled && heldMs >= HOLD_THRESHOLD_MS);
       } else {
         pressStartTimes.delete(idx);
+        el.classList.remove("held-long");
+      }
+    });
+  }
+
+  // Estela de botones del mando Xbox si se mantiene >0.5s
+  if (config.padType === "xbox" || config.padType === "playstation") {
+    const faceMap = [
+      { id: "pzi-a", btn: 0 },
+      { id: "pzi-b", btn: 1 },
+      { id: "pzi-x", btn: 2 },
+      { id: "pzi-y", btn: 3 }
+    ];
+    faceMap.forEach(({ id, btn }) => {
+      const el = $(id);
+      if (!el) return;
+      const pressed = Boolean(gp.buttons[btn]?.pressed);
+      const key = `gp-${id}`;
+      if (pressed && holdTrailEnabled) {
+        if (!pressStartTimes.has(key)) pressStartTimes.set(key, now);
+        const heldMs = now - pressStartTimes.get(key);
+        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
+      } else {
+        pressStartTimes.delete(key);
         el.classList.remove("held-long");
       }
     });
@@ -757,7 +801,10 @@ on("btn-scale-input", "input", (e) => { config.btnScale=Number(e.target.value); 
 on("aux-scale-input", "input", (e) => { config.auxScale=Number(e.target.value); const v=$("aux-scale-val"); if(v) v.textContent=String(config.auxScale); saveConfig(); applyAllSettings(); });
 on("layout-mode-select", "change", (e) => { config.layoutMode=e.target.value; saveConfig(); renderButtons(); });
 on("btn-effect-select", "change", (e) => { config.btnEffect=e.target.value; saveConfig(); renderButtons(); });
+on("hold-trail-select", "change", (e) => { config.holdTrail=e.target.value; saveConfig(); });
 on("text-glow-select", "change", (e) => { config.textGlow=e.target.value; saveConfig(); applyAllSettings(); });
+on("stick-speed-input", "input", (e) => { config.stickTrailSpeed=Number(e.target.value); const v=$("stick-speed-val"); if(v) v.textContent=String(config.stickTrailSpeed); saveConfig(); applyAllSettings(); });
+on("stick-trail-color-input", "input", (e) => { config.stickTrailColor=e.target.value; saveConfig(); applyAllSettings(); });
 ["coin","sys","start"].forEach((key)=>{ on(`show-${key}`,"change",(e)=>{ config[`show${key[0].toUpperCase()+key.slice(1)}`]=e.target.checked; saveConfig(); applyAllSettings(); }); });
 on("reset-defaults-btn", "click", () => { config=structuredClone(DEFAULT_CONFIG); saveConfig(); applyAllSettings(); renderEditorList(); });
 on("save-config-btn", "click", () => { saveConfig(); const fb=$("copy-feedback"); if(fb) fb.textContent="Configuración guardada."; });
