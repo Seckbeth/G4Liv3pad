@@ -1,4 +1,10 @@
-const STORAGE_KEY = "liv3pad_config_v36";
+const STORAGE_KEY = "liv3pad_config_v25";
+
+// Fondo magenta cuando se abre con ?chroma=1 (para Chroma Key en TikTok LIVE Studio)
+if (new URLSearchParams(window.location.search).get("chroma") === "1") {
+  document.documentElement.style.background = "#ff00ff";
+  document.body.style.background = "#ff00ff";
+}
 
 const ART_PRESET_URLS = [
   "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
@@ -189,7 +195,6 @@ let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
 let lastValidPad = null;
 let padActivatedByInput = false;
-let lastPollTime = 0;
 const pressStartTimes = new Map();
 
 function applyObsAutoFit() {
@@ -572,15 +577,15 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos analógicos LT/RT: rect de altura 34px -> 0 = 34px (vacío), 1 = 0px (100% lleno)
+  // Gatillos analógicos LT/RT: 0 = vacío (24px), 1 = lleno (0px)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
   const rtFill = $("pzi-rt-fill");
   const ltOutline = $("pzi-lt-outline");
   const rtOutline = $("pzi-rt-outline");
-  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 34).toFixed(1)}px)`;
-  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 34).toFixed(1)}px)`;
+  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 24).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 24).toFixed(1)}px)`;
   if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.05);
   if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.05);
 
@@ -619,158 +624,4 @@ function updateControllerView(gp) {
     if ($("sfc-y")) $("sfc-y").classList.toggle("active", Boolean(gp.buttons[2]?.pressed));
     if ($("sfc-x")) $("sfc-x").classList.toggle("active", Boolean(gp.buttons[3]?.pressed));
     if ($("sfc-l")) $("sfc-l").classList.toggle("active", Boolean(gp.buttons[4]?.pressed));
-    if ($("sfc-r")) $("sfc-r").classList.toggle("active", Boolean(gp.buttons[5]?.pressed));
-    if ($("sfc-select")) $("sfc-select").classList.toggle("active", Boolean(gp.buttons[8]?.pressed));
-    if ($("sfc-start")) $("sfc-start").classList.toggle("active", Boolean(gp.buttons[9]?.pressed));
-    return;
-  }
-  if (config.padType === "xbox" || config.padType === "playstation") updateXboxSvg(gp);
-}
-
-function pollGamepadFrame() {
-  const gpStatus = $("gp-status");
-  const axisDebug = $("axis-debug");
-  const leverBall = $("lever-ball");
-  const leverShaft = $("lever-shaft");
-  const buttonsStage = $("buttons-stage");
-  const gp = getActiveGamepad();
-  const now = performance.now();
-
-  if (!gp) {
-    if (gpStatus) gpStatus.textContent = "Sin control";
-    if (axisDebug) axisDebug.textContent = "X: 0.00 | Y: 0.00";
-    pressStartTimes.clear();
-    return;
-  }
-
-  if (gpStatus) gpStatus.textContent = padActivatedByInput ? "ON" : "Mando listo (pulsa)";
-
-  if (listeningTarget && gp.buttons) {
-    const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
-    if (pressedIndex !== -1) {
-      if (listeningTarget.type === "main") config.buttons[listeningTarget.index].gpIndex = pressedIndex;
-      else config.auxMap[listeningTarget.index] = pressedIndex;
-      listeningTarget = null;
-      saveConfig();
-      renderEditorList();
-    }
-  }
-
-  const { x, y } = readStickAxes(gp);
-  if (axisDebug) axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
-  if (leverBall) leverBall.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
-  if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
-
-  const supportsCircleTrail = config.btnEffect === "wave-hold" || config.btnEffect === "wave-only";
-  if (buttonsStage && gp.buttons) {
-    buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
-      const idx = Number(el.dataset.idx);
-      const gpBtnIdx = config.buttons[idx]?.gpIndex;
-      const isPressed = Boolean(gp.buttons[gpBtnIdx]?.pressed);
-      el.classList.toggle("active", isPressed);
-      if (isPressed && supportsCircleTrail) {
-        if (!pressStartTimes.has(idx)) pressStartTimes.set(idx, now);
-        const heldMs = now - pressStartTimes.get(idx);
-        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
-      } else {
-        pressStartTimes.delete(idx);
-        el.classList.remove("held-long");
-      }
-    });
-  }
-
-  updateControllerView(gp);
-
-  if (gp.buttons) {
-    ["coin", "sys", "start"].forEach((key) => {
-      const el = $(`aux-${key}`);
-      if (el) {
-        const gpBtnIdx = config.auxMap[key];
-        el.classList.toggle("active", Boolean(gp.buttons[gpBtnIdx]?.pressed));
-      }
-    });
-  }
-}
-
-function pollLoop() {
-  lastPollTime = performance.now();
-  pollGamepadFrame();
-  requestAnimationFrame(pollLoop);
-}
-
-// Respaldo con setInterval para cuando TikTok Studio / Electron ralentiza requestAnimationFrame en segundo plano
-setInterval(() => {
-  if (performance.now() - lastPollTime > 28) {
-    pollGamepadFrame();
-  }
-}, 20);
-
-window.addEventListener("gamepadconnected", (e) => {
-  if (e.gamepad) {
-    connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
-    connectedPads.push(e.gamepad);
-    lastValidPad = e.gamepad;
-    padActivatedByInput = true;
-  }
-});
-window.addEventListener("gamepaddisconnected", (e) => {
-  if (e.gamepad) connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
-});
-window.addEventListener("pointerdown", () => {
-  if (navigator.getGamepads) {
-    for (const pad of navigator.getGamepads()) {
-      if (pad && !connectedPads.some((c) => c.index === pad.index)) connectedPads.push(pad);
-    }
-  }
-});
-window.addEventListener("resize", applyObsAutoFit);
-
-on("global-scale-input", "input", (e) => { config.globalScale = Number(e.target.value); const v=$("global-scale-val"); if(v) v.textContent=String(config.globalScale); saveConfig(); applyAllSettings(); });
-on("brand-color-mode-select", "change", (e) => { config.brandColorMode = e.target.value; saveConfig(); applyAllSettings(); });
-on("brand-color-input", "input", (e) => { config.brandColor = e.target.value; config.brandColorMode = "solid"; saveConfig(); applyAllSettings(); });
-on("pad-type-select", "change", (e) => {
-  const type = e.target.value;
-  config.padType = type;
-  if (PAD_PRESETS[type]) {
-    config.buttons = structuredClone(PAD_PRESETS[type]);
-    if (type === "xbox") config.auxLabels.sys = "XBOX";
-    else if (type === "playstation") config.auxLabels.sys = "PS";
-    else if (type === "sfc") config.auxLabels.sys = "SFC";
-    else config.auxLabels.sys = "PS / X";
-  }
-  saveConfig(); applyAllSettings(); renderEditorList();
-});
-on("gamepad-mode-select", "change", (e) => { config.gamepadMode = e.target.value; saveConfig(); applyAllSettings(); });
-on("visual-style-select", "change", (e) => { config.visualStyle = e.target.value; saveConfig(); applyAllSettings(); });
-on("pad-opacity-input", "input", (e) => { config.padOpacity = Number(e.target.value); const v=$("pad-opacity-val"); if(v) v.textContent=String(config.padOpacity); saveConfig(); applyAllSettings(); });
-on("art-preset-select", "change", (e) => { const val=e.target.value; if(val==="custom") return; config.stickerSrc=val; if(val) config.stickerVisible=true; saveConfig(); applyAllSettings(); });
-on("art-url-input", "change", (e) => { const val=String(e.target.value||"").trim(); config.stickerSrc=val; if(val) config.stickerVisible=true; saveConfig(); applyAllSettings(); });
-on("sticker-file-input", "change", async (e) => { const file=e.target.files?.[0]; if(!file) return; const dataUrl=await readFileAsDataUrl(file); config.stickerSrc=dataUrl; config.stickerVisible=true; saveConfig(); applyAllSettings(); });
-on("sticker-visible-select", "change", (e) => { config.stickerVisible=e.target.value==="on"; saveConfig(); applyAllSettings(); });
-on("sticker-alpha-input", "input", (e) => { config.stickerAlpha=Number(e.target.value); const v=$("sticker-alpha-val"); if(v) v.textContent=String(config.stickerAlpha); saveConfig(); applyAllSettings(); });
-on("clear-sticker-btn", "click", () => { config.stickerSrc=""; saveConfig(); applyAllSettings(); });
-on("toggle-panel-btn", "click", () => { renderEditorList(); const panel=$("config-panel"); if(panel) panel.classList.toggle("hidden"); });
-on("close-panel-btn", "click", () => { listeningTarget=null; const panel=$("config-panel"); if(panel) panel.classList.add("hidden"); });
-on("lever-scale-input", "input", (e) => { config.leverScale=Number(e.target.value); const v=$("lever-scale-val"); if(v) v.textContent=String(config.leverScale); saveConfig(); applyAllSettings(); });
-on("ball-finish-select", "change", (e) => { config.ballFinish=e.target.value; saveConfig(); applyAllSettings(); });
-on("ball-color-input", "input", (e) => { config.ballColor=e.target.value; saveConfig(); applyAllSettings(); });
-on("ball-size-input", "input", (e) => { config.ballSize=Number(e.target.value); const v=$("ball-size-val"); if(v) v.textContent=String(config.ballSize); saveConfig(); applyAllSettings(); });
-on("ring-mode-select", "change", (e) => { config.ringMode=e.target.value; saveConfig(); applyAllSettings(); });
-on("ring-color-input", "input", (e) => { config.ringColor=e.target.value; saveConfig(); applyAllSettings(); });
-on("ring-speed-input", "input", (e) => { config.ringSpeed=Number(e.target.value); const v=$("speed-val"); if(v) v.textContent=String(config.ringSpeed); saveConfig(); applyAllSettings(); });
-on("btn-count-select", "change", (e) => { config.buttonCount=Number(e.target.value); saveConfig(); renderButtons(); });
-on("btn-scale-input", "input", (e) => { config.btnScale=Number(e.target.value); const v=$("btn-scale-val"); if(v) v.textContent=String(config.btnScale); saveConfig(); applyAllSettings(); });
-on("aux-scale-input", "input", (e) => { config.auxScale=Number(e.target.value); const v=$("aux-scale-val"); if(v) v.textContent=String(config.auxScale); saveConfig(); applyAllSettings(); });
-on("layout-mode-select", "change", (e) => { config.layoutMode=e.target.value; saveConfig(); renderButtons(); });
-on("btn-effect-select", "change", (e) => { config.btnEffect=e.target.value; saveConfig(); renderButtons(); });
-on("text-glow-select", "change", (e) => { config.textGlow=e.target.value; saveConfig(); applyAllSettings(); });
-["coin","sys","start"].forEach((key)=>{ on(`show-${key}`,"change",(e)=>{ config[`show${key[0].toUpperCase()+key.slice(1)}`]=e.target.checked; saveConfig(); applyAllSettings(); }); });
-on("reset-defaults-btn", "click", () => { config=structuredClone(DEFAULT_CONFIG); saveConfig(); applyAllSettings(); renderEditorList(); });
-on("save-config-btn", "click", () => { saveConfig(); const fb=$("copy-feedback"); if(fb) fb.textContent="Configuración guardada."; });
-on("copy-obs-url-btn", "click", async () => { const fullUrl=buildObsUrl(); const fb=$("copy-feedback"); try { await navigator.clipboard.writeText(fullUrl); if(fb) fb.textContent="Link copiado para OBS."; } catch { if(fb) fb.textContent=fullUrl; } });
-
-if (new URLSearchParams(window.location.search).get("obs") === "1") document.body.classList.add("obs-clean");
-
-renderSwatches();
-applyAllSettings();
-requestAnimationFrame(pollLoop);
+    if ($("sfc-r")) $("sfc-r").classList.toggle("active", Boolean(g
