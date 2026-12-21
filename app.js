@@ -614,24 +614,6 @@ function updateXboxSvg(gp) {
 
   if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
   if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
-
-  // X del centro: se llena poco a poco según tiempo pulsado Home
-  const homePressed = Boolean(gp.buttons[16]?.pressed);
-  const xFill = $("xbox-x-fill");
-  const xGroup = $("xbox-x-fill-g");
-  if (xGroup) xGroup.classList.toggle("active", homePressed);
-  if (xFill) {
-    if (homePressed) {
-      const start = pressStartTimes.get("home-x") || performance.now();
-      if (!pressStartTimes.has("home-x")) pressStartTimes.set("home-x", start);
-      const elapsed = performance.now() - start;
-      const progress = Math.min(1, elapsed / 800);
-      xFill.style.transform = `translateY(${(90 - progress * 90).toFixed(1)}px)`;
-    } else {
-      pressStartTimes.delete("home-x");
-      xFill.style.transform = "translateY(90px)";
-    }
-  }
 }
 
 function updateControllerView(gp) {
