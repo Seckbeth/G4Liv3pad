@@ -201,15 +201,32 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
 #pzi-x.active .pzi-f { fill: #60a5fa !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #2563eb); }
 #pzi-y.active .pzi-f { fill: #fde047 !important; stroke: #ffffff !important; filter: drop-shadow(0 0 5px #eab308); }
 
-/* Estela botones mando (>0.5s) */
-.pzi-k.held-long .pzi-f { filter: drop-shadow(0 0 6px currentColor) brightness(1.25); stroke-dasharray: 4 2; }
+/* Estela en botones del mando al mantener >0.5s: arco girando (sin puntitos) */
+.pzi-trail {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.pzi-k.held-long .pzi-trail {
+  stroke: currentColor;
+  stroke-dasharray: 40 80;
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: pziTrailSpin 0.8s linear infinite;
+}
+#pzi-a.held-long .pzi-trail { color: #4ade80; stroke: #4ade80; }
+#pzi-b.held-long .pzi-trail { color: #f87171; stroke: #f87171; }
+#pzi-x.held-long .pzi-trail { color: #60a5fa; stroke: #60a5fa; }
+#pzi-y.held-long .pzi-trail { color: #fde047; stroke: #fde047; }
+@keyframes pziTrailSpin { to { stroke-dashoffset: -120; } }
 
 .pzi-col { fill: #e2e8f0; stroke: #1e293b; stroke-width: 1.8; transition: stroke 0.08s ease, filter 0.08s ease; }
 .pzi-well { fill: #cbd5e1; stroke: #1e293b; stroke-width: 1.8; }
 .pzi-cd { fill: #94a3b8; stroke: #1e293b; stroke-width: 1.4; transition: fill 0.06s ease, stroke 0.06s ease, filter 0.06s ease; }
 
-/* Estela de analógico: línea continua */
-.pzi-col.moving {
+/* Estela de analógico: estilo doble línea girando */
+.trail-style-double .pzi-col.moving {
   stroke: var(--stick-trail-color, #22c55e) !important;
   stroke-width: 2.8 !important;
   filter: drop-shadow(0 0 6px var(--stick-trail-color, #22c55e));
@@ -217,6 +234,16 @@ body.text-glow-on .btn-label { text-shadow: 0 0 8px var(--btn-color, #38bdf8); }
   animation: stickTrailSpin var(--stick-speed, 0.9s) linear infinite;
 }
 @keyframes stickTrailSpin { to { stroke-dashoffset: -120; } }
+
+/* Estela de analógico: estilo arcade (estela circular tipo palanca) */
+.trail-style-arcade .pzi-col.moving {
+  stroke: var(--stick-trail-color, #22c55e) !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 6px var(--stick-trail-color, #22c55e));
+  stroke-dasharray: 30 160;
+  animation: stickTrailArcade var(--stick-speed, 0.9s) linear infinite;
+}
+@keyframes stickTrailArcade { to { stroke-dashoffset: -190; } }
 
 .pzi-cd.active { fill: #22e56b !important; stroke: #111827 !important; stroke-width: 2.2 !important; filter: drop-shadow(0 0 6px #22e56b); }
 .pzi-cap { transition: transform 0.04s linear; }
