@@ -187,6 +187,7 @@ let listeningTarget = null;
 let draggedBtnIdx = null;
 let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
+let lastValidPad = null;
 let padActivatedByInput = false;
 const pressStartTimes = new Map();
 
@@ -533,14 +534,20 @@ function getAllGamepads() {
 
 function getActiveGamepad() {
   const pads = getAllGamepads();
-  if (pads.length === 0) return null;
+  if (pads.length === 0) return lastValidPad || null;
   const activePad = pads.find((p) => {
     const anyBtn = p.buttons && p.buttons.some((b) => b && b.pressed);
     const anyAxis = p.axes && p.axes.some((a) => typeof a === "number" && Math.abs(a) > 0.25);
     return anyBtn || anyAxis;
   });
-  if (activePad) { padActivatedByInput = true; return activePad; }
-  return pads[0];
+  if (activePad) {
+    lastValidPad = activePad;
+    padActivatedByInput = true;
+    return activePad;
+  }
+  const fallback = pads[0] || lastValidPad;
+  if (fallback) lastValidPad = fallback;
+  return fallback;
 }
 
 /* === LÓGICA DEL SVG DE CONTROLLERTEST.IO === */
@@ -564,17 +571,17 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos LT/RT: 0 = vacío (50px), 1 = lleno (0px) -> llena toda la uña
+  // Gatillos analógicos LT/RT: 0 = vacío (24px), 1 = lleno (0px)
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
   const rtFill = $("pzi-rt-fill");
   const ltOutline = $("pzi-lt-outline");
   const rtOutline = $("pzi-rt-outline");
-  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 50).toFixed(1)}px)`;
-  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 50).toFixed(1)}px)`;
-  if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.08);
-  if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.08);
+  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 24).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 24).toFixed(1)}px)`;
+  if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.05);
+  if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.05);
 
   // L3/R3 centro del stick
   const l3 = Boolean(gp.buttons[10]?.pressed);
@@ -690,6 +697,7 @@ window.addEventListener("gamepadconnected", (e) => {
   if (e.gamepad) {
     connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
     connectedPads.push(e.gamepad);
+    lastValidPad = e.gamepad;
     padActivatedByInput = true;
   }
 });
