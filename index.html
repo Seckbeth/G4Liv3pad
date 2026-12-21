@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=25" />
+  <link rel="stylesheet" href="./style.css?v=26" />
 </head>
-<body class="notranslate style-color pad-arcade gamepad-full">
+<body class="notetranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
     <div class="deck-sizer" id="deck-sizer">
       <main class="stick-deck" id="stick-deck">
@@ -62,101 +62,121 @@
 
         <div class="gamepad-view hidden" id="gamepad-view">
           <div class="controller-shell" id="controller-shell">
-            <svg class="xbox-svg" id="xbox-svg" viewBox="0 0 640 430" aria-label="Mando Xbox">
-              <path
-                class="pad-part"
-                id="xbox-lt"
-                data-gp-btn="6"
-                d="M142 64 Q152 24 196 22 Q218 22 224 52 L142 64 Z"
-              />
-              <path
-                class="pad-part"
-                id="xbox-rt"
-                data-gp-btn="7"
-                d="M498 64 Q488 24 444 22 Q422 22 416 52 L498 64 Z"
-              />
-              <path
-                class="pad-part"
-                id="xbox-lb"
-                data-gp-btn="4"
-                d="M126 84 Q168 54 238 56 L222 80 L126 88 Z"
-              />
-              <path
-                class="pad-part"
-                id="xbox-rb"
-                data-gp-btn="5"
-                d="M514 84 Q472 54 402 56 L418 80 L514 88 Z"
-              />
+            <!-- NUEVO SVG XBOX SERIES X -->
+            <svg class="xbox-svg" id="xbox-svg" viewBox="0 0 640 440" aria-label="Mando Xbox Series X">
+              <defs>
+                <!-- Clip para gatillos (relleno proporcional) -->
+                <clipPath id="clip-lt"><path d="M128 86 C132 50 168 36 200 46 C214 50 220 60 222 74 L128 86 Z"/></clipPath>
+                <clipPath id="clip-rt"><path d="M512 86 C508 50 472 36 440 46 C426 50 420 60 418 74 L512 86 Z"/></clipPath>
+              </defs>
 
-              <path
-                class="pad-shell"
-                d="M138 76 Q226 64 320 64 Q414 64 502 76 Q566 92 594 192 Q616 286 592 368 Q572 414 532 412 Q494 408 462 346 Q430 294 378 292 L262 292 Q210 294 178 346 Q146 408 108 412 Q68 414 48 368 Q24 286 46 192 Q74 92 138 76 Z"
-              />
+              <!-- Gatillos LT / RT (fondo contorno + relleno interno) -->
+              <g class="trigger-group">
+                <path class="pad-trigger-outline" d="M128 86 C132 50 168 36 200 46 C214 50 220 60 222 74 L128 86 Z"/>
+                <rect id="xbox-lt-fill" class="pad-trigger-fill" x="128" y="36" width="94" height="50" clip-path="url(#clip-lt)" />
+                <text class="trigger-label" x="172" y="70" text-anchor="middle">LT</text>
+              </g>
+              <g class="trigger-group">
+                <path class="pad-trigger-outline" d="M512 86 C508 50 472 36 440 46 C426 50 420 60 418 74 L512 86 Z"/>
+                <rect id="xbox-rt-fill" class="pad-trigger-fill" x="418" y="36" width="94" height="50" clip-path="url(#clip-rt)" />
+                <text class="trigger-label" x="468" y="70" text-anchor="middle">RT</text>
+              </g>
 
-              <circle class="pad-part" id="xbox-guide" cx="320" cy="118" r="32" />
-              <circle class="pad-ring" cx="320" cy="118" r="24" fill="none" />
+              <!-- Bumpers LB / RB -->
+              <path class="pad-bumper" id="xbox-lb" d="M120 94 C150 72 200 68 250 72 L242 88 L120 96 Z"/>
+              <path class="pad-bumper" id="xbox-rb" d="M520 94 C490 72 440 68 390 72 L398 88 L520 96 Z"/>
 
+              <!-- Cuerpo principal Xbox Series X (curvas reales) -->
+              <path class="pad-shell"
+                d="M138 88
+                   C180 72, 250 68, 320 68
+                   C390 68, 460 72, 502 88
+                   C560 108, 592 168, 600 248
+                   C608 322, 590 390, 558 414
+                   C530 434, 492 428, 466 400
+                   C446 378, 430 334, 392 316
+                   C366 304, 346 302, 320 302
+                   C294 302, 274 304, 248 316
+                   C210 334, 194 378, 174 400
+                   C148 428, 110 434, 82 414
+                   C50 390, 32 322, 40 248
+                   C48 168, 80 108, 138 88 Z"/>
+
+              <!-- Botón Xbox Guide (logo X) -->
+              <g id="xbox-guide-group">
+                <circle class="pad-ring" cx="320" cy="120" r="28" fill="none"/>
+                <circle class="pad-part" id="xbox-guide" data-gp-btn="16" cx="320" cy="120" r="22"/>
+                <!-- X logo estilizada -->
+                <path class="xbox-logo-x" d="M310 112 L330 128 M330 112 L310 128" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Iconos centrales: View / Share / Menu -->
               <g class="pad-center-icons">
-                <circle class="pad-part" id="xbox-view" data-gp-btn="8" cx="256" cy="166" r="16" />
-                <rect x="249" y="160" width="9" height="9" rx="1.5" fill="none" stroke="#111827" stroke-width="2" />
-                <rect x="255" y="165" width="9" height="9" rx="1.5" fill="#fff" stroke="#111827" stroke-width="2" />
+                <circle class="pad-part" id="xbox-view" data-gp-btn="8" cx="254" cy="166" r="15"/>
+                <rect x="247" y="160" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="253" y="165" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
 
-                <rect class="pad-part" id="xbox-share" x="303" y="186" width="34" height="22" rx="11" />
-                <path d="M320 191 L320 202 M316 195 L320 191 L324 195" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+                <rect class="pad-part" id="xbox-share" x="303" y="184" width="34" height="20" rx="10"/>
+                <path d="M320 190 L320 200 M316 194 L320 190 L324 194" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
 
-                <circle class="pad-part" id="xbox-menu" data-gp-btn="9" cx="384" cy="166" r="16" />
-                <line x1="376" y1="160" x2="392" y2="160" stroke="#111827" stroke-width="2.4" stroke-linecap="round" />
-                <line x1="376" y1="166" x2="392" y2="166" stroke="#111827" stroke-width="2.4" stroke-linecap="round" />
-                <line x1="376" y1="172" x2="392" y2="172" stroke="#111827" stroke-width="2.4" stroke-linecap="round" />
+                <circle class="pad-part" id="xbox-menu" data-gp-btn="9" cx="386" cy="166" r="15"/>
+                <line x1="378" y1="161" x2="394" y2="161" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="378" y1="166" x2="394" y2="166" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="378" y1="171" x2="394" y2="171" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </g>
 
-              <g id="xbox-ls-group" transform="translate(174,174)">
-                <circle class="pad-ring" cx="0" cy="0" r="46" />
-                <circle class="pad-stick-well" cx="0" cy="0" r="39" />
-                <circle class="pad-stick" id="xbox-ls-cap" cx="0" cy="0" r="24" />
+              <!-- Stick izquierdo (LS) + anillo L3 -->
+              <g id="xbox-ls-group" transform="translate(176,186)">
+                <circle class="pad-ring" id="xbox-ls-ring" cx="0" cy="0" r="44"/>
+                <circle class="pad-stick-well" cx="0" cy="0" r="36"/>
+                <circle class="pad-stick" id="xbox-ls-cap" cx="0" cy="0" r="23"/>
               </g>
 
-              <g id="xbox-dpad-group" transform="translate(244,256)">
-                <circle class="pad-ring" cx="0" cy="0" r="46" />
-                <path class="pad-part" id="xbox-dpad-up" d="M-13 -36 L13 -36 L13 -13 L-13 -13 Z" />
-                <path class="pad-part" id="xbox-dpad-down" d="M-13 13 L13 13 L13 36 L-13 36 Z" />
-                <path class="pad-part" id="xbox-dpad-left" d="M-36 -13 L-13 -13 L-13 13 L-36 13 Z" />
-                <path class="pad-part" id="xbox-dpad-right" d="M13 -13 L36 -13 L36 13 L13 13 Z" />
-                <rect class="pad-dpad-center" x="-13" y="-13" width="26" height="26" />
+              <!-- D-Pad híbrido Xbox Series X -->
+              <g id="xbox-dpad-group" transform="translate(246,282)">
+                <circle class="pad-ring" cx="0" cy="0" r="42"/>
+                <circle class="pad-stick-well" cx="0" cy="0" r="34"/>
+                <!-- Forma circular con cruz interior -->
+                <circle class="dpad-base" cx="0" cy="0" r="30"/>
+                <path class="pad-part dpad-dir" id="xbox-dpad-up" d="M-9 -28 L9 -28 L9 -9 L-9 -9 Z"/>
+                <path class="pad-part dpad-dir" id="xbox-dpad-down" d="M-9 9 L9 9 L9 28 L-9 28 Z"/>
+                <path class="pad-part dpad-dir" id="xbox-dpad-left" d="M-28 -9 L-9 -9 L-9 9 L-28 9 Z"/>
+                <path class="pad-part dpad-dir" id="xbox-dpad-right" d="M9 -9 L28 -9 L28 9 L9 9 Z"/>
+                <circle class="dpad-center" cx="0" cy="0" r="8"/>
               </g>
 
-              <g id="xbox-rs-group" transform="translate(396,256)">
-                <circle class="pad-ring" cx="0" cy="0" r="46" />
-                <circle class="pad-stick-well" cx="0" cy="0" r="39" />
-                <circle class="pad-stick" id="xbox-rs-cap" cx="0" cy="0" r="24" />
+              <!-- Stick derecho (RS) + anillo R3 -->
+              <g id="xbox-rs-group" transform="translate(414,270)">
+                <circle class="pad-ring" id="xbox-rs-ring" cx="0" cy="0" r="44"/>
+                <circle class="pad-stick-well" cx="0" cy="0" r="36"/>
+                <circle class="pad-stick" id="xbox-rs-cap" cx="0" cy="0" r="23"/>
               </g>
 
-              <g id="xbox-btn-y-g">
-                <circle class="pad-ring" cx="478" cy="128" r="26" />
-                <circle class="pad-part face-svg" id="xbox-btn-y" cx="478" cy="128" r="21" />
-                <text class="face-svg-text" x="478" y="136" text-anchor="middle" id="xbox-lbl-y">Y</text>
+              <!-- Botones ABXY con colores configurables -->
+              <g id="xbox-btn-y-g" class="face-group">
+                <circle class="pad-ring" cx="490" cy="130" r="25"/>
+                <circle class="pad-part face-svg" id="xbox-btn-y" cx="490" cy="130" r="19"/>
+                <text class="face-svg-text" x="490" y="137" text-anchor="middle" id="xbox-lbl-y">Y</text>
               </g>
-
-              <g id="xbox-btn-x-g">
-                <circle class="pad-ring" cx="430" cy="176" r="26" />
-                <circle class="pad-part face-svg" id="xbox-btn-x" cx="430" cy="176" r="21" />
-                <text class="face-svg-text" x="430" y="184" text-anchor="middle" id="xbox-lbl-x">X</text>
+              <g id="xbox-btn-x-g" class="face-group">
+                <circle class="pad-ring" cx="442" cy="178" r="25"/>
+                <circle class="pad-part face-svg" id="xbox-btn-x" cx="442" cy="178" r="19"/>
+                <text class="face-svg-text" x="442" y="185" text-anchor="middle" id="xbox-lbl-x">X</text>
               </g>
-
-              <g id="xbox-btn-b-g">
-                <circle class="pad-ring" cx="526" cy="176" r="26" />
-                <circle class="pad-part face-svg" id="xbox-btn-b" cx="526" cy="176" r="21" />
-                <text class="face-svg-text" x="526" y="184" text-anchor="middle" id="xbox-lbl-b">B</text>
+              <g id="xbox-btn-b-g" class="face-group">
+                <circle class="pad-ring" cx="538" cy="178" r="25"/>
+                <circle class="pad-part face-svg" id="xbox-btn-b" cx="538" cy="178" r="19"/>
+                <text class="face-svg-text" x="538" y="185" text-anchor="middle" id="xbox-lbl-b">B</text>
               </g>
-
-              <g id="xbox-btn-a-g">
-                <circle class="pad-ring" cx="478" cy="224" r="26" />
-                <circle class="pad-part face-svg" id="xbox-btn-a" cx="478" cy="224" r="21" />
-                <text class="face-svg-text" x="478" y="232" text-anchor="middle" id="xbox-lbl-a">A</text>
+              <g id="xbox-btn-a-g" class="face-group">
+                <circle class="pad-ring" cx="490" cy="226" r="25"/>
+                <circle class="pad-part face-svg" id="xbox-btn-a" cx="490" cy="226" r="19"/>
+                <text class="face-svg-text" x="490" y="233" text-anchor="middle" id="xbox-lbl-a">A</text>
               </g>
             </svg>
           </div>
 
+          <!-- SFC (sin cambios) -->
           <div class="sfc-shell hidden" id="sfc-shell">
             <div class="sfc-shoulders">
               <div class="sfc-shoulder" id="sfc-l" data-gp-btn="4">L</div>
@@ -170,7 +190,6 @@
                 <span class="sfc-dir sfc-right" id="sfc-right">▶</span>
                 <span class="sfc-dpad-hub"></span>
               </div>
-
               <div class="sfc-center-pills">
                 <div class="sfc-pill-group">
                   <button type="button" class="sfc-pill" id="sfc-select" data-gp-btn="8"></button>
@@ -181,7 +200,6 @@
                   <span>START</span>
                 </div>
               </div>
-
               <div class="sfc-face-cluster">
                 <button type="button" class="sfc-btn sfc-x" id="sfc-x" data-gp-btn="3">X</button>
                 <button type="button" class="sfc-btn sfc-y" id="sfc-y" data-gp-btn="2">Y</button>
@@ -194,6 +212,7 @@
       </main>
     </div>
 
+    <!-- PANEL DE AJUSTES -->
     <aside class="config-panel hidden" id="config-panel">
       <div class="panel-header">
         <h2>Ajustes Liv3Pad</h2>
@@ -247,6 +266,12 @@
           </select>
         </label>
 
+        <!-- NUEVO: OPACIDAD DEL MANDO (0-100) -->
+        <label class="field-row">
+          <span>Opacidad del mando (<span id="pad-opacity-val">100</span>%):</span>
+          <input type="range" id="pad-opacity-input" min="0" max="100" step="5" value="100" />
+        </label>
+
         <label class="field-row">
           <span>Menú de carátulas:</span>
           <select id="art-preset-select">
@@ -289,12 +314,10 @@
 
       <div class="panel-section">
         <h3>Palanca y aro</h3>
-
         <label class="field-row">
           <span>Tamaño palanca / aro (<span id="lever-scale-val">100</span>%):</span>
           <input type="range" id="lever-scale-input" min="60" max="150" step="5" value="100" />
         </label>
-
         <label class="field-row">
           <span>Acabado de la bola:</span>
           <select id="ball-finish-select">
@@ -302,19 +325,15 @@
             <option value="finish-matte">Metálico esmerilado</option>
           </select>
         </label>
-
         <label class="field-row">
           <span>Color de la bola:</span>
           <input type="color" id="ball-color-input" value="#0088ff" />
         </label>
-
         <div class="swatch-row" id="ball-swatches" title="Colores de bola arcade"></div>
-
         <label class="field-row">
           <span>Tamaño de la bola (<span id="ball-size-val">50</span>px):</span>
           <input type="range" id="ball-size-input" min="36" max="68" step="2" value="50" />
         </label>
-
         <label class="field-row">
           <span>Luz del aro:</span>
           <select id="ring-mode-select">
@@ -325,17 +344,14 @@
             <option value="mode-off">Apagado</option>
           </select>
         </label>
-
         <label class="field-row">
           <span>Color de aro / estela:</span>
           <input type="color" id="ring-color-input" value="#00a2ff" />
         </label>
-
         <label class="field-row">
           <span>Velocidad (<span id="speed-val">0.8</span>s):</span>
           <input type="range" id="ring-speed-input" min="0.15" max="12" step="0.05" value="0.8" />
         </label>
-
         <div class="field-row">
           <span>Eje detectado en vivo:</span>
           <span id="axis-debug" class="mono-badge">X: 0.00 | Y: 0.00</span>
@@ -344,7 +360,6 @@
 
       <div class="panel-section">
         <h3>Botones, auxiliares y carga (0.5s)</h3>
-
         <label class="field-row">
           <span>Cantidad (2 - 8):</span>
           <select id="btn-count-select">
@@ -357,17 +372,14 @@
             <option value="8" selected>8 botones</option>
           </select>
         </label>
-
         <label class="field-row">
           <span>Tamaño botones acción (<span id="btn-scale-val">100</span>%):</span>
           <input type="range" id="btn-scale-input" min="70" max="160" step="5" value="100" />
         </label>
-
         <label class="field-row">
           <span>Tamaño COIN / SYS / START (<span id="aux-scale-val">100</span>%):</span>
           <input type="range" id="aux-scale-input" min="70" max="160" step="5" value="100" />
         </label>
-
         <label class="field-row">
           <span>Disposición:</span>
           <select id="layout-mode-select">
@@ -377,7 +389,6 @@
             <option value="layout-custom">Libre (arrastra botones)</option>
           </select>
         </label>
-
         <label class="field-row">
           <span>Efecto al pulsar / 0.5s:</span>
           <select id="btn-effect-select">
@@ -387,7 +398,6 @@
             <option value="off">Desactivado</option>
           </select>
         </label>
-
         <label class="field-row">
           <span>Brillo de las letras:</span>
           <select id="text-glow-select">
@@ -395,7 +405,6 @@
             <option value="off">Normal</option>
           </select>
         </label>
-
         <div class="aux-toggles">
           <label><input type="checkbox" id="show-coin" checked /> Coin</label>
           <label><input type="checkbox" id="show-sys" checked /> PS/Xbox</label>
@@ -422,6 +431,6 @@
     </aside>
   </div>
 
-  <script src="./app.js?v=25"></script>
+  <script src="./app.js?v=26"></script>
 </body>
 </html>
