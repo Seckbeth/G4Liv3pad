@@ -1,4 +1,4 @@
-const STORAGE_KEY = "liv3pad_config_v25";
+const STORAGE_KEY = "liv3pad_config_v36";
 
 const ART_PRESET_URLS = [
   "https://raw.githubusercontent.com/Seckbeth/G4Liv3pad/main/Artes/kof96d.jpg",
@@ -7,69 +7,38 @@ const ART_PRESET_URLS = [
 ];
 
 const HORI_STAGGER_POSITIONS = [
-  { x: 18, y: 26 },
-  { x: 118, y: 6 },
-  { x: 194, y: 12 },
-  { x: 270, y: 18 },
-  { x: 24, y: 112 },
-  { x: 126, y: 98 },
-  { x: 202, y: 104 },
-  { x: 278, y: 110 }
+  { x: 18, y: 26 }, { x: 118, y: 6 }, { x: 194, y: 12 }, { x: 270, y: 18 },
+  { x: 24, y: 112 }, { x: 126, y: 98 }, { x: 202, y: 104 }, { x: 278, y: 110 }
 ];
 
 const BALL_SWATCH_COLORS = [
-  "#ff1e7a",
-  "#ff1e1e",
-  "#0088ff",
-  "#00c853",
-  "#ffd000",
-  "#1c2029",
-  "#f4f7fc",
-  "#9333ea",
-  "#ff8c00",
-  "#cbd5e1"
+  "#ff1e7a","#ff1e1e","#0088ff","#00c853","#ffd000","#1c2029","#f4f7fc","#9333ea","#ff8c00","#cbd5e1"
 ];
 
 const PAD_PRESETS = {
   arcade: [
-    { label: "A", color: "#ff3355", gpIndex: 2 },
-    { label: "B", color: "#ffbb00", gpIndex: 1 },
-    { label: "C", color: "#00e676", gpIndex: 3 },
-    { label: "D", color: "#00a2ff", gpIndex: 0 },
-    { label: "E", color: "#a855f7", gpIndex: 4 },
-    { label: "F", color: "#00e5ff", gpIndex: 5 },
-    { label: "G", color: "#ff7700", gpIndex: 6 },
-    { label: "H", color: "#f43f5e", gpIndex: 7 }
+    { label: "A", color: "#ff3355", gpIndex: 2 }, { label: "B", color: "#ffbb00", gpIndex: 1 },
+    { label: "C", color: "#00e676", gpIndex: 3 }, { label: "D", color: "#00a2ff", gpIndex: 0 },
+    { label: "E", color: "#a855f7", gpIndex: 4 }, { label: "F", color: "#00e5ff", gpIndex: 5 },
+    { label: "G", color: "#ff7700", gpIndex: 6 }, { label: "H", color: "#f43f5e", gpIndex: 7 }
   ],
   sfc: [
-    { label: "B", color: "#eab308", gpIndex: 0 },
-    { label: "A", color: "#dc2626", gpIndex: 1 },
-    { label: "Y", color: "#16a34a", gpIndex: 2 },
-    { label: "X", color: "#2563eb", gpIndex: 3 },
-    { label: "L", color: "#38bdf8", gpIndex: 4 },
-    { label: "R", color: "#a855f7", gpIndex: 5 },
-    { label: "SEL", color: "#facc15", gpIndex: 8 },
-    { label: "STA", color: "#22c55e", gpIndex: 9 }
+    { label: "B", color: "#eab308", gpIndex: 0 }, { label: "A", color: "#dc2626", gpIndex: 1 },
+    { label: "Y", color: "#16a34a", gpIndex: 2 }, { label: "X", color: "#2563eb", gpIndex: 3 },
+    { label: "L", color: "#38bdf8", gpIndex: 4 }, { label: "R", color: "#a855f7", gpIndex: 5 },
+    { label: "SEL", color: "#facc15", gpIndex: 8 }, { label: "STA", color: "#22c55e", gpIndex: 9 }
   ],
   xbox: [
-    { label: "X", color: "#2563eb", gpIndex: 2 },
-    { label: "Y", color: "#eab308", gpIndex: 3 },
-    { label: "RB", color: "#a855f7", gpIndex: 5 },
-    { label: "RT", color: "#ec4899", gpIndex: 7 },
-    { label: "A", color: "#22c55e", gpIndex: 0 },
-    { label: "B", color: "#ef4444", gpIndex: 1 },
-    { label: "LB", color: "#06b6d4", gpIndex: 4 },
-    { label: "LT", color: "#f97316", gpIndex: 6 }
+    { label: "X", color: "#2563eb", gpIndex: 2 }, { label: "Y", color: "#eab308", gpIndex: 3 },
+    { label: "RB", color: "#a855f7", gpIndex: 5 }, { label: "RT", color: "#ec4899", gpIndex: 7 },
+    { label: "A", color: "#22c55e", gpIndex: 0 }, { label: "B", color: "#ef4444", gpIndex: 1 },
+    { label: "LB", color: "#06b6d4", gpIndex: 4 }, { label: "LT", color: "#f97316", gpIndex: 6 }
   ],
   playstation: [
-    { label: "□", color: "#ec4899", gpIndex: 2 },
-    { label: "△", color: "#22c55e", gpIndex: 3 },
-    { label: "R1", color: "#a855f7", gpIndex: 5 },
-    { label: "R2", color: "#38bdf8", gpIndex: 7 },
-    { label: "✕", color: "#60a5fa", gpIndex: 0 },
-    { label: "○", color: "#ef4444", gpIndex: 1 },
-    { label: "L1", color: "#facc15", gpIndex: 4 },
-    { label: "L2", color: "#fb923c", gpIndex: 6 }
+    { label: "□", color: "#ec4899", gpIndex: 2 }, { label: "△", color: "#22c55e", gpIndex: 3 },
+    { label: "R1", color: "#a855f7", gpIndex: 5 }, { label: "R2", color: "#38bdf8", gpIndex: 7 },
+    { label: "✕", color: "#60a5fa", gpIndex: 0 }, { label: "○", color: "#ef4444", gpIndex: 1 },
+    { label: "L1", color: "#facc15", gpIndex: 4 }, { label: "L2", color: "#fb923c", gpIndex: 6 }
   ]
 };
 
@@ -79,6 +48,7 @@ const DEFAULT_CONFIG = {
   padType: "arcade",
   gamepadMode: "full",
   visualStyle: "color",
+  padOpacity: 100,
   brandColorMode: "rainbow",
   brandColor: "#fbbf24",
   globalScale: 100,
@@ -108,10 +78,7 @@ const DEFAULT_CONFIG = {
 };
 
 const $ = (id) => document.getElementById(id);
-const on = (id, event, handler) => {
-  const el = $(id);
-  if (el) el.addEventListener(event, handler);
-};
+const on = (id, event, handler) => { const el = $(id); if (el) el.addEventListener(event, handler); };
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve) => {
@@ -125,32 +92,17 @@ function readFileAsDataUrl(file) {
 function getCompactDiff(cfg) {
   const diff = {};
   const scalarKeys = [
-    "padType", "gamepadMode", "visualStyle", "brandColorMode", "brandColor",
-    "globalScale", "buttonCount", "btnScale", "auxScale", "leverScale",
-    "layoutMode", "btnEffect", "textGlow", "ballFinish", "ballColor",
-    "ballSize", "stickerVisible", "stickerAlpha", "ringMode", "ringColor",
-    "ringSpeed", "showCoin", "showSys", "showStart"
+    "padType","gamepadMode","visualStyle","padOpacity","brandColorMode","brandColor",
+    "globalScale","buttonCount","btnScale","auxScale","leverScale","layoutMode","btnEffect",
+    "textGlow","ballFinish","ballColor","ballSize","stickerVisible","stickerAlpha","ringMode",
+    "ringColor","ringSpeed","showCoin","showSys","showStart"
   ];
-  for (const key of scalarKeys) {
-    if (cfg[key] !== DEFAULT_CONFIG[key]) {
-      diff[key] = cfg[key];
-    }
-  }
-  if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) {
-    diff.stickerSrc = cfg.stickerSrc;
-  }
-  if (JSON.stringify(cfg.auxMap) !== JSON.stringify(DEFAULT_CONFIG.auxMap)) {
-    diff.auxMap = cfg.auxMap;
-  }
-  if (JSON.stringify(cfg.auxLabels) !== JSON.stringify(DEFAULT_CONFIG.auxLabels)) {
-    diff.auxLabels = cfg.auxLabels;
-  }
-  if (JSON.stringify(cfg.customPositions) !== JSON.stringify(DEFAULT_CONFIG.customPositions)) {
-    diff.customPositions = cfg.customPositions;
-  }
-  if (JSON.stringify(cfg.buttons) !== JSON.stringify(DEFAULT_CONFIG.buttons)) {
-    diff.buttons = cfg.buttons;
-  }
+  for (const key of scalarKeys) if (cfg[key] !== DEFAULT_CONFIG[key]) diff[key] = cfg[key];
+  if (typeof cfg.stickerSrc === "string" && cfg.stickerSrc && !cfg.stickerSrc.startsWith("data:")) diff.stickerSrc = cfg.stickerSrc;
+  if (JSON.stringify(cfg.auxMap) !== JSON.stringify(DEFAULT_CONFIG.auxMap)) diff.auxMap = cfg.auxMap;
+  if (JSON.stringify(cfg.auxLabels) !== JSON.stringify(DEFAULT_CONFIG.auxLabels)) diff.auxLabels = cfg.auxLabels;
+  if (JSON.stringify(cfg.customPositions) !== JSON.stringify(DEFAULT_CONFIG.customPositions)) diff.customPositions = cfg.customPositions;
+  if (JSON.stringify(cfg.buttons) !== JSON.stringify(DEFAULT_CONFIG.buttons)) diff.buttons = cfg.buttons;
   return diff;
 }
 
@@ -161,13 +113,9 @@ function encodeConfigParam(cfg) {
     const jsonStr = JSON.stringify(diff);
     const bytes = new TextEncoder().encode(jsonStr);
     let bin = "";
-    for (let i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i]);
-    }
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  } catch {
-    return "";
-  }
+  } catch { return ""; }
 }
 
 function decodeConfigParam(token) {
@@ -177,13 +125,9 @@ function decodeConfigParam(token) {
     while (b64.length % 4) b64 += "=";
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 function normalizeConfig(parsed) {
@@ -193,11 +137,9 @@ function normalizeConfig(parsed) {
     auxMap: { ...DEFAULT_CONFIG.auxMap, ...(parsed?.auxMap || {}) },
     auxLabels: { ...DEFAULT_CONFIG.auxLabels, ...(parsed?.auxLabels || {}) },
     customPositions: Array.isArray(parsed?.customPositions) && parsed.customPositions.length === 8
-      ? parsed.customPositions
-      : structuredClone(HORI_STAGGER_POSITIONS),
+      ? parsed.customPositions : structuredClone(HORI_STAGGER_POSITIONS),
     buttons: Array.isArray(parsed?.buttons) && parsed.buttons.length === 8
-      ? parsed.buttons
-      : structuredClone(DEFAULT_CONFIG.buttons)
+      ? parsed.buttons : structuredClone(DEFAULT_CONFIG.buttons)
   };
 }
 
@@ -211,30 +153,22 @@ function loadConfig() {
         if (prev?.stickerSrc) existingSticker = prev.stickerSrc;
       }
     } catch {}
-
     const params = new URLSearchParams(window.location.search);
     const urlCfg = decodeConfigParam(params.get("cfg"));
     if (urlCfg) {
       const normalized = normalizeConfig(urlCfg);
-      if (!normalized.stickerSrc && existingSticker) {
-        normalized.stickerSrc = existingSticker;
-      }
+      if (!normalized.stickerSrc && existingSticker) normalized.stickerSrc = existingSticker;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       return normalized;
     }
-
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_CONFIG);
     return normalizeConfig(JSON.parse(raw));
-  } catch {
-    return structuredClone(DEFAULT_CONFIG);
-  }
+  } catch { return structuredClone(DEFAULT_CONFIG); }
 }
 
 function saveConfig() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch {}
 }
 
 function buildObsUrl() {
@@ -244,9 +178,7 @@ function buildObsUrl() {
   url.searchParams.set("fit", "1");
   url.searchParams.delete("cfg");
   const encoded = encodeConfigParam(config);
-  if (encoded) {
-    url.searchParams.set("cfg", encoded);
-  }
+  if (encoded) url.searchParams.set("cfg", encoded);
   return url.toString();
 }
 
@@ -255,14 +187,16 @@ let listeningTarget = null;
 let draggedBtnIdx = null;
 let dragOffset = { x: 0, y: 0 };
 let connectedPads = [];
+let lastValidPad = null;
 let padActivatedByInput = false;
+let lastPollTime = 0;
 const pressStartTimes = new Map();
 
 function applyObsAutoFit() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("obs") !== "1" || params.get("fit") !== "1") return;
   const scaleX = window.innerWidth / 620;
-  const scaleY = window.innerHeight / 280;
+  const scaleY = window.innerHeight / 300;
   const fitScale = Math.max(0.3, Math.min(scaleX, scaleY));
   document.documentElement.style.setProperty("--global-scale", String(fitScale.toFixed(3)));
 }
@@ -290,20 +224,12 @@ function syncArtworkControls() {
   const presetSelect = $("art-preset-select");
   const urlInput = $("art-url-input");
   const src = config.stickerSrc || "";
-
   if (presetSelect) {
-    if (!src) {
-      presetSelect.value = "";
-    } else if (ART_PRESET_URLS.includes(src)) {
-      presetSelect.value = src;
-    } else {
-      presetSelect.value = "custom";
-    }
+    if (!src) presetSelect.value = "";
+    else if (ART_PRESET_URLS.includes(src)) presetSelect.value = src;
+    else presetSelect.value = "custom";
   }
-
-  if (urlInput) {
-    urlInput.value = src.startsWith("data:") ? "" : src;
-  }
+  if (urlInput) urlInput.value = src.startsWith("data:") ? "" : src;
 }
 
 function applyAllSettings() {
@@ -317,11 +243,10 @@ function applyAllSettings() {
   document.documentElement.style.setProperty("--aux-scale", String((Number(config.auxScale) || 100) / 100));
   document.documentElement.style.setProperty("--lever-scale", String((Number(config.leverScale) || 100) / 100));
   document.documentElement.style.setProperty("--sticker-alpha", String((Number(config.stickerAlpha) || 85) / 100));
+  document.documentElement.style.setProperty("--pad-opacity", String((Number(config.padOpacity ?? 100) / 100)));
 
   const brandScript = $("brand-script");
-  if (brandScript) {
-    brandScript.classList.toggle("brand-rainbow", config.brandColorMode !== "solid");
-  }
+  if (brandScript) brandScript.classList.toggle("brand-rainbow", config.brandColorMode !== "solid");
 
   document.body.classList.toggle("text-glow-on", config.textGlow === "on");
   document.body.classList.toggle("style-wireframe", config.visualStyle === "wireframe");
@@ -335,6 +260,8 @@ function applyAllSettings() {
   const gamepadView = $("gamepad-view");
   const ctrlShell = $("controller-shell");
   const sfcShell = $("sfc-shell");
+
+  document.body.classList.toggle("mode-gamepad", isControllerPad);
 
   if (arcadeView) {
     arcadeView.classList.toggle("hidden", isControllerPad);
@@ -358,45 +285,28 @@ function applyAllSettings() {
     if (!isControllerPad && config.stickerSrc && config.stickerVisible) {
       artLayer.style.backgroundImage = `url("${config.stickerSrc}")`;
       artLayer.classList.remove("hidden-art");
-    } else {
-      artLayer.classList.add("hidden-art");
-    }
+    } else artLayer.classList.add("hidden-art");
   }
 
   const neonRing = $("neon-ring");
   if (neonRing) {
-    neonRing.classList.remove("mode-spin", "mode-spin-single", "mode-pulse", "mode-solid", "mode-off");
+    neonRing.classList.remove("mode-spin","mode-spin-single","mode-pulse","mode-solid","mode-off");
     neonRing.classList.add(config.ringMode);
   }
 
   const leverBall = $("lever-ball");
   if (leverBall) {
-    leverBall.classList.remove("finish-gloss", "finish-matte");
+    leverBall.classList.remove("finish-gloss","finish-matte");
     leverBall.classList.add(config.ballFinish);
     leverBall.style.width = `${config.ballSize}px`;
     leverBall.style.height = `${config.ballSize}px`;
     leverBall.style.setProperty("--ball-color", config.ballColor);
   }
 
-  const coinEl = $("aux-coin");
-  const sysEl = $("aux-sys");
-  const startEl = $("aux-start");
-
-  if (coinEl) {
-    coinEl.classList.toggle("hidden-aux", !config.showCoin);
-    const lbl = coinEl.querySelector(".aux-label");
-    if (lbl) lbl.textContent = config.auxLabels.coin || "COIN";
-  }
-  if (sysEl) {
-    sysEl.classList.toggle("hidden-aux", !config.showSys);
-    const lbl = sysEl.querySelector(".aux-label");
-    if (lbl) lbl.textContent = config.auxLabels.sys || "PS / X";
-  }
-  if (startEl) {
-    startEl.classList.toggle("hidden-aux", !config.showStart);
-    const lbl = startEl.querySelector(".aux-label");
-    if (lbl) lbl.textContent = config.auxLabels.start || "START";
-  }
+  const coinEl = $("aux-coin"), sysEl = $("aux-sys"), startEl = $("aux-start");
+  if (coinEl) { coinEl.classList.toggle("hidden-aux", !config.showCoin); const l=coinEl.querySelector(".aux-label"); if(l) l.textContent=config.auxLabels.coin||"COIN"; }
+  if (sysEl) { sysEl.classList.toggle("hidden-aux", !config.showSys); const l=sysEl.querySelector(".aux-label"); if(l) l.textContent=config.auxLabels.sys||"PS / X"; }
+  if (startEl) { startEl.classList.toggle("hidden-aux", !config.showStart); const l=startEl.querySelector(".aux-label"); if(l) l.textContent=config.auxLabels.start||"START"; }
 
   renderButtons();
   syncControlsToUI();
@@ -406,10 +316,8 @@ function applyAllSettings() {
 function renderButtons() {
   const buttonsStage = $("buttons-stage");
   if (!buttonsStage) return;
-
   buttonsStage.innerHTML = "";
   buttonsStage.className = `buttons-stage ${config.layoutMode}`;
-
   const count = Number(config.buttonCount) || 8;
   for (let i = 0; i < count; i++) {
     const item = config.buttons[i];
@@ -417,12 +325,10 @@ function renderButtons() {
     btn.className = `arcade-btn btn-effect-${config.btnEffect}`;
     btn.dataset.idx = String(i);
     btn.style.setProperty("--btn-color", item.color);
-
     const span = document.createElement("span");
     span.className = "btn-label";
     span.textContent = item.label || String(i + 1);
     btn.appendChild(span);
-
     if (config.layoutMode === "layout-hori") {
       const pos = HORI_STAGGER_POSITIONS[i] || { x: i * 50, y: 20 };
       btn.style.position = "absolute";
@@ -435,7 +341,6 @@ function renderButtons() {
       btn.style.top = `${pos.y}px`;
       enableDrag(btn, i);
     }
-
     buttonsStage.appendChild(btn);
   }
 }
@@ -449,7 +354,6 @@ function enableDrag(btnEl, idx) {
     dragOffset.y = e.clientY - rect.top;
     btnEl.setPointerCapture(e.pointerId);
   });
-
   btnEl.addEventListener("pointermove", (e) => {
     if (draggedBtnIdx !== idx) return;
     const buttonsStage = $("buttons-stage");
@@ -457,15 +361,12 @@ function enableDrag(btnEl, idx) {
     const stageRect = buttonsStage.getBoundingClientRect();
     let newX = e.clientX - stageRect.left - dragOffset.x;
     let newY = e.clientY - stageRect.top - dragOffset.y;
-
     newX = Math.max(0, Math.min(stageRect.width - 58, newX));
     newY = Math.max(0, Math.min(stageRect.height - 58, newY));
-
     config.customPositions[idx] = { x: Math.round(newX), y: Math.round(newY) };
     btnEl.style.left = `${config.customPositions[idx].x}px`;
     btnEl.style.top = `${config.customPositions[idx].y}px`;
   });
-
   btnEl.addEventListener("pointerup", () => {
     if (draggedBtnIdx === idx) {
       draggedBtnIdx = null;
@@ -478,15 +379,12 @@ function renderEditorList() {
   const editorList = $("button-editor-list");
   if (!editorList) return;
   editorList.innerHTML = "";
-
   config.buttons.forEach((item, idx) => {
     const row = document.createElement("div");
     row.className = "editor-item";
-
     const slot = document.createElement("span");
     slot.textContent = `#${idx + 1}`;
     slot.style.color = "#8fa0bd";
-
     const labelInput = document.createElement("input");
     labelInput.type = "text";
     labelInput.maxLength = 4;
@@ -496,7 +394,6 @@ function renderEditorList() {
       saveConfig();
       renderButtons();
     });
-
     const colorInput = document.createElement("input");
     colorInput.type = "color";
     colorInput.value = item.color;
@@ -505,7 +402,6 @@ function renderEditorList() {
       saveConfig();
       renderButtons();
     });
-
     const mapBtn = document.createElement("button");
     mapBtn.type = "button";
     mapBtn.className = "btn-map";
@@ -514,19 +410,15 @@ function renderEditorList() {
       listeningTarget = { type: "main", index: idx };
       highlightMapBtn(mapBtn);
     });
-
     row.append(slot, labelInput, colorInput, mapBtn);
     editorList.appendChild(row);
   });
-
   ["coin", "sys", "start"].forEach((key) => {
     const row = document.createElement("div");
     row.className = "editor-item";
-
     const slot = document.createElement("span");
     slot.textContent = key.toUpperCase();
     slot.style.color = "#7cc4ff";
-
     const textInput = document.createElement("input");
     textInput.type = "text";
     textInput.maxLength = 8;
@@ -536,9 +428,7 @@ function renderEditorList() {
       saveConfig();
       applyAllSettings();
     });
-
     const spacer = document.createElement("span");
-
     const mapBtn = document.createElement("button");
     mapBtn.type = "button";
     mapBtn.className = "btn-map";
@@ -547,7 +437,6 @@ function renderEditorList() {
       listeningTarget = { type: "aux", index: key };
       highlightMapBtn(mapBtn);
     });
-
     row.append(slot, textInput, spacer, mapBtn);
     editorList.appendChild(row);
   });
@@ -571,6 +460,8 @@ function syncControlsToUI() {
   setVal("pad-type-select", config.padType || "arcade");
   setVal("gamepad-mode-select", config.gamepadMode || "full");
   setVal("visual-style-select", config.visualStyle || "color");
+  setVal("pad-opacity-input", String(config.padOpacity ?? 100));
+  setTxt("pad-opacity-val", String(config.padOpacity ?? 100));
   syncArtworkControls();
   setVal("sticker-visible-select", config.stickerVisible ? "on" : "off");
   setVal("sticker-alpha-input", String(config.stickerAlpha));
@@ -599,52 +490,32 @@ function syncControlsToUI() {
 }
 
 function hatValueToXY(val) {
-  if (typeof val !== "number" || Number.isNaN(val) || val > 1.2) {
-    return { x: 0, y: 0 };
-  }
+  if (typeof val !== "number" || Number.isNaN(val) || val > 1.2) return { x: 0, y: 0 };
   const steps = [
-    { x: 0, y: -1 },
-    { x: 1, y: -1 },
-    { x: 1, y: 0 },
-    { x: 1, y: 1 },
-    { x: 0, y: 1 },
-    { x: -1, y: 1 },
-    { x: -1, y: 0 },
-    { x: -1, y: -1 }
+    { x: 0, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 0 }, { x: 1, y: 1 },
+    { x: 0, y: 1 }, { x: -1, y: 1 }, { x: -1, y: 0 }, { x: -1, y: -1 }
   ];
   const mapped = Math.round(((val + 1) / 2) * 7);
   return steps[Math.max(0, Math.min(7, mapped))] || { x: 0, y: 0 };
 }
 
 function readStickAxes(gp) {
-  let x = 0;
-  let y = 0;
+  let x = 0, y = 0;
   if (!gp) return { x, y };
-
   const ax0 = gp.axes[0] || 0;
   const ax1 = gp.axes[1] || 0;
-  if (Math.abs(ax0) > 0.14 || Math.abs(ax1) > 0.14) {
-    x = ax0;
-    y = ax1;
-  }
-
+  if (Math.abs(ax0) > 0.14 || Math.abs(ax1) > 0.14) { x = ax0; y = ax1; }
   if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.axes.length > 9) {
     const hat = hatValueToXY(gp.axes[9]);
-    if (hat.x !== 0 || hat.y !== 0) {
-      x = hat.x;
-      y = hat.y;
-    }
+    if (hat.x !== 0 || hat.y !== 0) { x = hat.x; y = hat.y; }
   }
-
   if (Math.abs(x) < 0.14 && Math.abs(y) < 0.14 && gp.buttons.length >= 16) {
     const up = gp.buttons[12]?.pressed ? -1 : 0;
     const down = gp.buttons[13]?.pressed ? 1 : 0;
     const left = gp.buttons[14]?.pressed ? -1 : 0;
     const right = gp.buttons[15]?.pressed ? 1 : 0;
-    x = left + right;
-    y = up + down;
+    x = left + right; y = up + down;
   }
-
   const deadzone = 0.12;
   x = Math.abs(x) < deadzone ? 0 : Math.max(-1, Math.min(1, x));
   y = Math.abs(y) < deadzone ? 0 : Math.max(-1, Math.min(1, y));
@@ -654,95 +525,95 @@ function readStickAxes(gp) {
 function getAllGamepads() {
   const list = [];
   if (navigator.getGamepads) {
-    for (const pad of navigator.getGamepads()) {
-      if (pad) list.push(pad);
-    }
+    for (const pad of navigator.getGamepads()) if (pad) list.push(pad);
   }
   for (const pad of connectedPads) {
-    if (pad && !list.some((item) => item.index === pad.index)) {
-      list.push(pad);
-    }
+    if (pad && !list.some((item) => item.index === pad.index)) list.push(pad);
   }
   return list;
 }
 
 function getActiveGamepad() {
   const pads = getAllGamepads();
-  if (pads.length === 0) return null;
-
+  if (pads.length === 0) return lastValidPad || null;
   const activePad = pads.find((p) => {
     const anyBtn = p.buttons && p.buttons.some((b) => b && b.pressed);
     const anyAxis = p.axes && p.axes.some((a) => typeof a === "number" && Math.abs(a) > 0.25);
     return anyBtn || anyAxis;
   });
-
   if (activePad) {
+    lastValidPad = activePad;
     padActivatedByInput = true;
     return activePad;
   }
-  return pads[0];
+  const fallback = pads[0] || lastValidPad;
+  if (fallback) lastValidPad = fallback;
+  return fallback;
 }
 
+/* === LÓGICA DEL SVG DE CONTROLLERTEST.IO === */
 function updateXboxSvg(gp) {
-  const isPS = config.padType === "playstation";
-  if ($("xbox-lbl-a")) $("xbox-lbl-a").textContent = isPS ? "✕" : "A";
-  if ($("xbox-lbl-b")) $("xbox-lbl-b").textContent = isPS ? "○" : "B";
-  if ($("xbox-lbl-x")) $("xbox-lbl-x").textContent = isPS ? "□" : "X";
-  if ($("xbox-lbl-y")) $("xbox-lbl-y").textContent = isPS ? "△" : "Y";
+  const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
 
-  const setAct = (id, active) => {
-    const el = $(id);
-    if (el) el.classList.toggle("active", Boolean(active));
-  };
+  setAct("pzi-a", gp.buttons[0]?.pressed);
+  setAct("pzi-b", gp.buttons[1]?.pressed);
+  setAct("pzi-x", gp.buttons[2]?.pressed);
+  setAct("pzi-y", gp.buttons[3]?.pressed);
 
-  setAct("xbox-btn-a", gp.buttons[0]?.pressed);
-  setAct("xbox-btn-b", gp.buttons[1]?.pressed);
-  setAct("xbox-btn-x", gp.buttons[2]?.pressed);
-  setAct("xbox-btn-y", gp.buttons[3]?.pressed);
-  setAct("xbox-lb", gp.buttons[4]?.pressed);
-  setAct("xbox-rb", gp.buttons[5]?.pressed);
-  setAct("xbox-lt", gp.buttons[6]?.pressed || (gp.buttons[6]?.value || 0) > 0.2);
-  setAct("xbox-rt", gp.buttons[7]?.pressed || (gp.buttons[7]?.value || 0) > 0.2);
-  setAct("xbox-view", gp.buttons[8]?.pressed);
-  setAct("xbox-menu", gp.buttons[9]?.pressed);
-  setAct("xbox-guide", gp.buttons[16]?.pressed);
+  setAct("pzi-lb", gp.buttons[4]?.pressed);
+  setAct("pzi-rb", gp.buttons[5]?.pressed);
 
-  const up = Boolean(gp.buttons[12]?.pressed);
-  const down = Boolean(gp.buttons[13]?.pressed);
-  const left = Boolean(gp.buttons[14]?.pressed);
-  const right = Boolean(gp.buttons[15]?.pressed);
-  setAct("xbox-dpad-up", up);
-  setAct("xbox-dpad-down", down);
-  setAct("xbox-dpad-left", left);
-  setAct("xbox-dpad-right", right);
+  setAct("pzi-view", gp.buttons[8]?.pressed);
+  setAct("pzi-menu", gp.buttons[9]?.pressed);
+  setAct("pzi-home", gp.buttons[16]?.pressed);
 
-  const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : (left ? -1 : right ? 1 : 0);
-  const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : (up ? -1 : down ? 1 : 0);
+  setAct("pzi-up", gp.buttons[12]?.pressed);
+  setAct("pzi-down", gp.buttons[13]?.pressed);
+  setAct("pzi-left", gp.buttons[14]?.pressed);
+  setAct("pzi-right", gp.buttons[15]?.pressed);
+
+  // Gatillos analógicos LT/RT: rect de altura 34px -> 0 = 34px (vacío), 1 = 0px (100% lleno)
+  const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
+  const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
+  const ltFill = $("pzi-lt-fill");
+  const rtFill = $("pzi-rt-fill");
+  const ltOutline = $("pzi-lt-outline");
+  const rtOutline = $("pzi-rt-outline");
+  if (ltFill) ltFill.style.transform = `translateY(${((1 - ltVal) * 34).toFixed(1)}px)`;
+  if (rtFill) rtFill.style.transform = `translateY(${((1 - rtVal) * 34).toFixed(1)}px)`;
+  if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.05);
+  if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.05);
+
+  // L3/R3 centro del stick
+  const l3 = Boolean(gp.buttons[10]?.pressed);
+  const r3 = Boolean(gp.buttons[11]?.pressed);
+  if ($("pzi-ls-center")) $("pzi-ls-center").classList.toggle("active", l3);
+  if ($("pzi-rs-center")) $("pzi-rs-center").classList.toggle("active", r3);
+
+  // Sticks SOLO por ejes
+  const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
+  const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
   const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
 
-  if ($("xbox-ls-cap")) {
-    $("xbox-ls-cap").setAttribute("transform", `translate(${(lx * 13).toFixed(1)}, ${(ly * 13).toFixed(1)})`);
-  }
-  if ($("xbox-rs-cap")) {
-    $("xbox-rs-cap").setAttribute("transform", `translate(${(rx * 13).toFixed(1)}, ${(ry * 13).toFixed(1)})`);
-  }
+  if ($("pzi-ls-ring")) $("pzi-ls-ring").classList.toggle("moving", Math.abs(lx) > 0.12 || Math.abs(ly) > 0.12);
+  if ($("pzi-rs-ring")) $("pzi-rs-ring").classList.toggle("moving", Math.abs(rx) > 0.12 || Math.abs(ry) > 0.12);
+
+  if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
+  if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
 }
 
 function updateControllerView(gp) {
   if (!gp || !gp.buttons) return;
-
   if (config.padType === "sfc") {
     const up = Boolean(gp.buttons[12]?.pressed) || (gp.axes[1] || 0) < -0.35;
     const down = Boolean(gp.buttons[13]?.pressed) || (gp.axes[1] || 0) > 0.35;
     const left = Boolean(gp.buttons[14]?.pressed) || (gp.axes[0] || 0) < -0.35;
     const right = Boolean(gp.buttons[15]?.pressed) || (gp.axes[0] || 0) > 0.35;
-
     if ($("sfc-up")) $("sfc-up").classList.toggle("active", up);
     if ($("sfc-down")) $("sfc-down").classList.toggle("active", down);
     if ($("sfc-left")) $("sfc-left").classList.toggle("active", left);
     if ($("sfc-right")) $("sfc-right").classList.toggle("active", right);
-
     if ($("sfc-b")) $("sfc-b").classList.toggle("active", Boolean(gp.buttons[0]?.pressed));
     if ($("sfc-a")) $("sfc-a").classList.toggle("active", Boolean(gp.buttons[1]?.pressed));
     if ($("sfc-y")) $("sfc-y").classList.toggle("active", Boolean(gp.buttons[2]?.pressed));
@@ -753,19 +624,15 @@ function updateControllerView(gp) {
     if ($("sfc-start")) $("sfc-start").classList.toggle("active", Boolean(gp.buttons[9]?.pressed));
     return;
   }
-
-  if (config.padType === "xbox" || config.padType === "playstation") {
-    updateXboxSvg(gp);
-  }
+  if (config.padType === "xbox" || config.padType === "playstation") updateXboxSvg(gp);
 }
 
-function pollGamepad() {
+function pollGamepadFrame() {
   const gpStatus = $("gp-status");
   const axisDebug = $("axis-debug");
   const leverBall = $("lever-ball");
   const leverShaft = $("lever-shaft");
   const buttonsStage = $("buttons-stage");
-
   const gp = getActiveGamepad();
   const now = performance.now();
 
@@ -773,22 +640,16 @@ function pollGamepad() {
     if (gpStatus) gpStatus.textContent = "Sin control";
     if (axisDebug) axisDebug.textContent = "X: 0.00 | Y: 0.00";
     pressStartTimes.clear();
-    requestAnimationFrame(pollGamepad);
     return;
   }
 
-  if (gpStatus) {
-    gpStatus.textContent = padActivatedByInput ? "ON" : "Mando listo (pulsa)";
-  }
+  if (gpStatus) gpStatus.textContent = padActivatedByInput ? "ON" : "Mando listo (pulsa)";
 
   if (listeningTarget && gp.buttons) {
     const pressedIndex = gp.buttons.findIndex((b) => b && b.pressed);
     if (pressedIndex !== -1) {
-      if (listeningTarget.type === "main") {
-        config.buttons[listeningTarget.index].gpIndex = pressedIndex;
-      } else {
-        config.auxMap[listeningTarget.index] = pressedIndex;
-      }
+      if (listeningTarget.type === "main") config.buttons[listeningTarget.index].gpIndex = pressedIndex;
+      else config.auxMap[listeningTarget.index] = pressedIndex;
       listeningTarget = null;
       saveConfig();
       renderEditorList();
@@ -797,24 +658,18 @@ function pollGamepad() {
 
   const { x, y } = readStickAxes(gp);
   if (axisDebug) axisDebug.textContent = `X: ${x.toFixed(2)} | Y: ${y.toFixed(2)}`;
-
   if (leverBall) leverBall.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
   if (leverShaft) leverShaft.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
 
   const supportsCircleTrail = config.btnEffect === "wave-hold" || config.btnEffect === "wave-only";
-
   if (buttonsStage && gp.buttons) {
     buttonsStage.querySelectorAll(".arcade-btn").forEach((el) => {
       const idx = Number(el.dataset.idx);
       const gpBtnIdx = config.buttons[idx]?.gpIndex;
       const isPressed = Boolean(gp.buttons[gpBtnIdx]?.pressed);
-
       el.classList.toggle("active", isPressed);
-
       if (isPressed && supportsCircleTrail) {
-        if (!pressStartTimes.has(idx)) {
-          pressStartTimes.set(idx, now);
-        }
+        if (!pressStartTimes.has(idx)) pressStartTimes.set(idx, now);
         const heldMs = now - pressStartTimes.get(idx);
         el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
       } else {
@@ -835,272 +690,87 @@ function pollGamepad() {
       }
     });
   }
-
-  requestAnimationFrame(pollGamepad);
 }
+
+function pollLoop() {
+  lastPollTime = performance.now();
+  pollGamepadFrame();
+  requestAnimationFrame(pollLoop);
+}
+
+// Respaldo con setInterval para cuando TikTok Studio / Electron ralentiza requestAnimationFrame en segundo plano
+setInterval(() => {
+  if (performance.now() - lastPollTime > 28) {
+    pollGamepadFrame();
+  }
+}, 20);
 
 window.addEventListener("gamepadconnected", (e) => {
   if (e.gamepad) {
     connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
     connectedPads.push(e.gamepad);
+    lastValidPad = e.gamepad;
     padActivatedByInput = true;
   }
 });
-
 window.addEventListener("gamepaddisconnected", (e) => {
-  if (e.gamepad) {
-    connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
-  }
+  if (e.gamepad) connectedPads = connectedPads.filter((p) => p.index !== e.gamepad.index);
 });
-
 window.addEventListener("pointerdown", () => {
   if (navigator.getGamepads) {
     for (const pad of navigator.getGamepads()) {
-      if (pad && !connectedPads.some((c) => c.index === pad.index)) {
-        connectedPads.push(pad);
-      }
+      if (pad && !connectedPads.some((c) => c.index === pad.index)) connectedPads.push(pad);
     }
   }
 });
-
 window.addEventListener("resize", applyObsAutoFit);
 
-on("global-scale-input", "input", (e) => {
-  config.globalScale = Number(e.target.value);
-  const v = $("global-scale-val");
-  if (v) v.textContent = String(config.globalScale);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("brand-color-mode-select", "change", (e) => {
-  config.brandColorMode = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("brand-color-input", "input", (e) => {
-  config.brandColor = e.target.value;
-  config.brandColorMode = "solid";
-  saveConfig();
-  applyAllSettings();
-});
-
+on("global-scale-input", "input", (e) => { config.globalScale = Number(e.target.value); const v=$("global-scale-val"); if(v) v.textContent=String(config.globalScale); saveConfig(); applyAllSettings(); });
+on("brand-color-mode-select", "change", (e) => { config.brandColorMode = e.target.value; saveConfig(); applyAllSettings(); });
+on("brand-color-input", "input", (e) => { config.brandColor = e.target.value; config.brandColorMode = "solid"; saveConfig(); applyAllSettings(); });
 on("pad-type-select", "change", (e) => {
   const type = e.target.value;
   config.padType = type;
   if (PAD_PRESETS[type]) {
     config.buttons = structuredClone(PAD_PRESETS[type]);
-    if (type === "xbox") {
-      config.auxLabels.sys = "XBOX";
-    } else if (type === "playstation") {
-      config.auxLabels.sys = "PS";
-    } else if (type === "sfc") {
-      config.auxLabels.sys = "SFC";
-    } else {
-      config.auxLabels.sys = "PS / X";
-    }
+    if (type === "xbox") config.auxLabels.sys = "XBOX";
+    else if (type === "playstation") config.auxLabels.sys = "PS";
+    else if (type === "sfc") config.auxLabels.sys = "SFC";
+    else config.auxLabels.sys = "PS / X";
   }
-  saveConfig();
-  applyAllSettings();
-  renderEditorList();
+  saveConfig(); applyAllSettings(); renderEditorList();
 });
+on("gamepad-mode-select", "change", (e) => { config.gamepadMode = e.target.value; saveConfig(); applyAllSettings(); });
+on("visual-style-select", "change", (e) => { config.visualStyle = e.target.value; saveConfig(); applyAllSettings(); });
+on("pad-opacity-input", "input", (e) => { config.padOpacity = Number(e.target.value); const v=$("pad-opacity-val"); if(v) v.textContent=String(config.padOpacity); saveConfig(); applyAllSettings(); });
+on("art-preset-select", "change", (e) => { const val=e.target.value; if(val==="custom") return; config.stickerSrc=val; if(val) config.stickerVisible=true; saveConfig(); applyAllSettings(); });
+on("art-url-input", "change", (e) => { const val=String(e.target.value||"").trim(); config.stickerSrc=val; if(val) config.stickerVisible=true; saveConfig(); applyAllSettings(); });
+on("sticker-file-input", "change", async (e) => { const file=e.target.files?.[0]; if(!file) return; const dataUrl=await readFileAsDataUrl(file); config.stickerSrc=dataUrl; config.stickerVisible=true; saveConfig(); applyAllSettings(); });
+on("sticker-visible-select", "change", (e) => { config.stickerVisible=e.target.value==="on"; saveConfig(); applyAllSettings(); });
+on("sticker-alpha-input", "input", (e) => { config.stickerAlpha=Number(e.target.value); const v=$("sticker-alpha-val"); if(v) v.textContent=String(config.stickerAlpha); saveConfig(); applyAllSettings(); });
+on("clear-sticker-btn", "click", () => { config.stickerSrc=""; saveConfig(); applyAllSettings(); });
+on("toggle-panel-btn", "click", () => { renderEditorList(); const panel=$("config-panel"); if(panel) panel.classList.toggle("hidden"); });
+on("close-panel-btn", "click", () => { listeningTarget=null; const panel=$("config-panel"); if(panel) panel.classList.add("hidden"); });
+on("lever-scale-input", "input", (e) => { config.leverScale=Number(e.target.value); const v=$("lever-scale-val"); if(v) v.textContent=String(config.leverScale); saveConfig(); applyAllSettings(); });
+on("ball-finish-select", "change", (e) => { config.ballFinish=e.target.value; saveConfig(); applyAllSettings(); });
+on("ball-color-input", "input", (e) => { config.ballColor=e.target.value; saveConfig(); applyAllSettings(); });
+on("ball-size-input", "input", (e) => { config.ballSize=Number(e.target.value); const v=$("ball-size-val"); if(v) v.textContent=String(config.ballSize); saveConfig(); applyAllSettings(); });
+on("ring-mode-select", "change", (e) => { config.ringMode=e.target.value; saveConfig(); applyAllSettings(); });
+on("ring-color-input", "input", (e) => { config.ringColor=e.target.value; saveConfig(); applyAllSettings(); });
+on("ring-speed-input", "input", (e) => { config.ringSpeed=Number(e.target.value); const v=$("speed-val"); if(v) v.textContent=String(config.ringSpeed); saveConfig(); applyAllSettings(); });
+on("btn-count-select", "change", (e) => { config.buttonCount=Number(e.target.value); saveConfig(); renderButtons(); });
+on("btn-scale-input", "input", (e) => { config.btnScale=Number(e.target.value); const v=$("btn-scale-val"); if(v) v.textContent=String(config.btnScale); saveConfig(); applyAllSettings(); });
+on("aux-scale-input", "input", (e) => { config.auxScale=Number(e.target.value); const v=$("aux-scale-val"); if(v) v.textContent=String(config.auxScale); saveConfig(); applyAllSettings(); });
+on("layout-mode-select", "change", (e) => { config.layoutMode=e.target.value; saveConfig(); renderButtons(); });
+on("btn-effect-select", "change", (e) => { config.btnEffect=e.target.value; saveConfig(); renderButtons(); });
+on("text-glow-select", "change", (e) => { config.textGlow=e.target.value; saveConfig(); applyAllSettings(); });
+["coin","sys","start"].forEach((key)=>{ on(`show-${key}`,"change",(e)=>{ config[`show${key[0].toUpperCase()+key.slice(1)}`]=e.target.checked; saveConfig(); applyAllSettings(); }); });
+on("reset-defaults-btn", "click", () => { config=structuredClone(DEFAULT_CONFIG); saveConfig(); applyAllSettings(); renderEditorList(); });
+on("save-config-btn", "click", () => { saveConfig(); const fb=$("copy-feedback"); if(fb) fb.textContent="Configuración guardada."; });
+on("copy-obs-url-btn", "click", async () => { const fullUrl=buildObsUrl(); const fb=$("copy-feedback"); try { await navigator.clipboard.writeText(fullUrl); if(fb) fb.textContent="Link copiado para OBS."; } catch { if(fb) fb.textContent=fullUrl; } });
 
-on("gamepad-mode-select", "change", (e) => {
-  config.gamepadMode = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("visual-style-select", "change", (e) => {
-  config.visualStyle = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("art-preset-select", "change", (e) => {
-  const val = e.target.value;
-  if (val === "custom") return;
-  config.stickerSrc = val;
-  if (val) config.stickerVisible = true;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("art-url-input", "change", (e) => {
-  const val = String(e.target.value || "").trim();
-  config.stickerSrc = val;
-  if (val) config.stickerVisible = true;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("sticker-file-input", "change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const dataUrl = await readFileAsDataUrl(file);
-  config.stickerSrc = dataUrl;
-  config.stickerVisible = true;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("sticker-visible-select", "change", (e) => {
-  config.stickerVisible = e.target.value === "on";
-  saveConfig();
-  applyAllSettings();
-});
-
-on("sticker-alpha-input", "input", (e) => {
-  config.stickerAlpha = Number(e.target.value);
-  const v = $("sticker-alpha-val");
-  if (v) v.textContent = String(config.stickerAlpha);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("clear-sticker-btn", "click", () => {
-  config.stickerSrc = "";
-  saveConfig();
-  applyAllSettings();
-});
-
-on("toggle-panel-btn", "click", () => {
-  renderEditorList();
-  const panel = $("config-panel");
-  if (panel) panel.classList.toggle("hidden");
-});
-
-on("close-panel-btn", "click", () => {
-  listeningTarget = null;
-  const panel = $("config-panel");
-  if (panel) panel.classList.add("hidden");
-});
-
-on("lever-scale-input", "input", (e) => {
-  config.leverScale = Number(e.target.value);
-  const v = $("lever-scale-val");
-  if (v) v.textContent = String(config.leverScale);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ball-finish-select", "change", (e) => {
-  config.ballFinish = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ball-color-input", "input", (e) => {
-  config.ballColor = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ball-size-input", "input", (e) => {
-  config.ballSize = Number(e.target.value);
-  const v = $("ball-size-val");
-  if (v) v.textContent = String(config.ballSize);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ring-mode-select", "change", (e) => {
-  config.ringMode = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ring-color-input", "input", (e) => {
-  config.ringColor = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-on("ring-speed-input", "input", (e) => {
-  config.ringSpeed = Number(e.target.value);
-  const v = $("speed-val");
-  if (v) v.textContent = String(config.ringSpeed);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("btn-count-select", "change", (e) => {
-  config.buttonCount = Number(e.target.value);
-  saveConfig();
-  renderButtons();
-});
-
-on("btn-scale-input", "input", (e) => {
-  config.btnScale = Number(e.target.value);
-  const v = $("btn-scale-val");
-  if (v) v.textContent = String(config.btnScale);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("aux-scale-input", "input", (e) => {
-  config.auxScale = Number(e.target.value);
-  const v = $("aux-scale-val");
-  if (v) v.textContent = String(config.auxScale);
-  saveConfig();
-  applyAllSettings();
-});
-
-on("layout-mode-select", "change", (e) => {
-  config.layoutMode = e.target.value;
-  saveConfig();
-  renderButtons();
-});
-
-on("btn-effect-select", "change", (e) => {
-  config.btnEffect = e.target.value;
-  saveConfig();
-  renderButtons();
-});
-
-on("text-glow-select", "change", (e) => {
-  config.textGlow = e.target.value;
-  saveConfig();
-  applyAllSettings();
-});
-
-["coin", "sys", "start"].forEach((key) => {
-  on(`show-${key}`, "change", (e) => {
-    config[`show${key[0].toUpperCase() + key.slice(1)}`] = e.target.checked;
-    saveConfig();
-    applyAllSettings();
-  });
-});
-
-on("reset-defaults-btn", "click", () => {
-  config = structuredClone(DEFAULT_CONFIG);
-  saveConfig();
-  applyAllSettings();
-  renderEditorList();
-});
-
-on("save-config-btn", "click", () => {
-  saveConfig();
-  const fb = $("copy-feedback");
-  if (fb) fb.textContent = "Configuración guardada.";
-});
-
-on("copy-obs-url-btn", "click", async () => {
-  const fullUrl = buildObsUrl();
-  const fb = $("copy-feedback");
-  try {
-    await navigator.clipboard.writeText(fullUrl);
-    if (fb) fb.textContent = "Link copiado para OBS.";
-  } catch {
-    if (fb) fb.textContent = fullUrl;
-  }
-});
-
-if (new URLSearchParams(window.location.search).get("obs") === "1") {
-  document.body.classList.add("obs-clean");
-}
+if (new URLSearchParams(window.location.search).get("obs") === "1") document.body.classList.add("obs-clean");
 
 renderSwatches();
 applyAllSettings();
-requestAnimationFrame(pollGamepad);
+requestAnimationFrame(pollLoop);
