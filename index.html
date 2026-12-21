@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=26" />
 </head>
-<body class="notetranslate style-color pad-arcade gamepad-full">
+<body class="notranslate style-color pad-arcade gamepad-full">
   <div id="app" class="app">
     <div class="deck-sizer" id="deck-sizer">
       <main class="stick-deck" id="stick-deck">
@@ -62,55 +62,57 @@
 
         <div class="gamepad-view hidden" id="gamepad-view">
           <div class="controller-shell" id="controller-shell">
-            <!-- NUEVO SVG XBOX SERIES X -->
+            <!-- SVG VECTORIAL XBOX SERIES X (proporciones reales) -->
             <svg class="xbox-svg" id="xbox-svg" viewBox="0 0 640 440" aria-label="Mando Xbox Series X">
               <defs>
-                <!-- Clip para gatillos (relleno proporcional) -->
-                <clipPath id="clip-lt"><path d="M128 86 C132 50 168 36 200 46 C214 50 220 60 222 74 L128 86 Z"/></clipPath>
-                <clipPath id="clip-rt"><path d="M512 86 C508 50 472 36 440 46 C426 50 420 60 418 74 L512 86 Z"/></clipPath>
+                <clipPath id="clip-lt">
+                  <path d="M120 88 C124 48 160 30 198 42 C212 47 220 58 222 74 L120 88 Z"/>
+                </clipPath>
+                <clipPath id="clip-rt">
+                  <path d="M520 88 C516 48 480 30 442 42 C428 47 420 58 418 74 L520 88 Z"/>
+                </clipPath>
               </defs>
 
-              <!-- Gatillos LT / RT (fondo contorno + relleno interno) -->
+              <!-- Gatillos LT / RT -->
               <g class="trigger-group">
-                <path class="pad-trigger-outline" d="M128 86 C132 50 168 36 200 46 C214 50 220 60 222 74 L128 86 Z"/>
-                <rect id="xbox-lt-fill" class="pad-trigger-fill" x="128" y="36" width="94" height="50" clip-path="url(#clip-lt)" />
-                <text class="trigger-label" x="172" y="70" text-anchor="middle">LT</text>
+                <path class="pad-trigger-outline" d="M120 88 C124 48 160 30 198 42 C212 47 220 58 222 74 L120 88 Z"/>
+                <rect id="xbox-lt-fill" class="pad-trigger-fill" x="120" y="30" width="104" height="58" clip-path="url(#clip-lt)" />
+                <text class="trigger-label" x="170" y="72" text-anchor="middle">LT</text>
               </g>
               <g class="trigger-group">
-                <path class="pad-trigger-outline" d="M512 86 C508 50 472 36 440 46 C426 50 420 60 418 74 L512 86 Z"/>
-                <rect id="xbox-rt-fill" class="pad-trigger-fill" x="418" y="36" width="94" height="50" clip-path="url(#clip-rt)" />
-                <text class="trigger-label" x="468" y="70" text-anchor="middle">RT</text>
+                <path class="pad-trigger-outline" d="M520 88 C516 48 480 30 442 42 C428 47 420 58 418 74 L520 88 Z"/>
+                <rect id="xbox-rt-fill" class="pad-trigger-fill" x="418" y="30" width="104" height="58" clip-path="url(#clip-rt)" />
+                <text class="trigger-label" x="470" y="72" text-anchor="middle">RT</text>
               </g>
 
               <!-- Bumpers LB / RB -->
-              <path class="pad-bumper" id="xbox-lb" d="M120 94 C150 72 200 68 250 72 L242 88 L120 96 Z"/>
-              <path class="pad-bumper" id="xbox-rb" d="M520 94 C490 72 440 68 390 72 L398 88 L520 96 Z"/>
+              <path class="pad-bumper" id="xbox-lb" d="M114 96 C146 72 202 66 252 70 L242 86 L114 98 Z"/>
+              <path class="pad-bumper" id="xbox-rb" d="M526 96 C494 72 438 66 388 70 L398 86 L526 98 Z"/>
 
-              <!-- Cuerpo principal Xbox Series X (curvas reales) -->
+              <!-- Cuerpo principal (curvas Xbox Series X) -->
               <path class="pad-shell"
-                d="M138 88
-                   C180 72, 250 68, 320 68
-                   C390 68, 460 72, 502 88
-                   C560 108, 592 168, 600 248
-                   C608 322, 590 390, 558 414
-                   C530 434, 492 428, 466 400
-                   C446 378, 430 334, 392 316
-                   C366 304, 346 302, 320 302
-                   C294 302, 274 304, 248 316
-                   C210 334, 194 378, 174 400
-                   C148 428, 110 434, 82 414
-                   C50 390, 32 322, 40 248
-                   C48 168, 80 108, 138 88 Z"/>
+                d="M136 88
+                   C180 70, 250 66, 320 66
+                   C390 66, 460 70, 504 88
+                   C562 108, 594 168, 602 248
+                   C610 322, 592 390, 560 414
+                   C532 434, 494 428, 468 400
+                   C448 378, 432 334, 394 316
+                   C368 304, 346 302, 320 302
+                   C294 302, 272 304, 246 316
+                   C208 334, 192 378, 172 400
+                   C146 428, 108 434, 80 414
+                   C48 390, 30 322, 38 248
+                   C46 168, 78 108, 136 88 Z"/>
 
-              <!-- Botón Xbox Guide (logo X) -->
+              <!-- Botón Guide (logo Xbox) -->
               <g id="xbox-guide-group">
                 <circle class="pad-ring" cx="320" cy="120" r="28" fill="none"/>
                 <circle class="pad-part" id="xbox-guide" data-gp-btn="16" cx="320" cy="120" r="22"/>
-                <!-- X logo estilizada -->
                 <path class="xbox-logo-x" d="M310 112 L330 128 M330 112 L310 128" stroke-width="3.2" stroke-linecap="round"/>
               </g>
 
-              <!-- Iconos centrales: View / Share / Menu -->
+              <!-- Iconos centrales View / Share / Menu -->
               <g class="pad-center-icons">
                 <circle class="pad-part" id="xbox-view" data-gp-btn="8" cx="254" cy="166" r="15"/>
                 <rect x="247" y="160" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -125,18 +127,17 @@
                 <line x1="378" y1="171" x2="394" y2="171" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </g>
 
-              <!-- Stick izquierdo (LS) + anillo L3 -->
+              <!-- Stick Izquierdo (LS) + anillo L3 -->
               <g id="xbox-ls-group" transform="translate(176,186)">
                 <circle class="pad-ring" id="xbox-ls-ring" cx="0" cy="0" r="44"/>
                 <circle class="pad-stick-well" cx="0" cy="0" r="36"/>
                 <circle class="pad-stick" id="xbox-ls-cap" cx="0" cy="0" r="23"/>
               </g>
 
-              <!-- D-Pad híbrido Xbox Series X -->
+              <!-- D-Pad híbrido circular -->
               <g id="xbox-dpad-group" transform="translate(246,282)">
                 <circle class="pad-ring" cx="0" cy="0" r="42"/>
                 <circle class="pad-stick-well" cx="0" cy="0" r="34"/>
-                <!-- Forma circular con cruz interior -->
                 <circle class="dpad-base" cx="0" cy="0" r="30"/>
                 <path class="pad-part dpad-dir" id="xbox-dpad-up" d="M-9 -28 L9 -28 L9 -9 L-9 -9 Z"/>
                 <path class="pad-part dpad-dir" id="xbox-dpad-down" d="M-9 9 L9 9 L9 28 L-9 28 Z"/>
@@ -145,14 +146,14 @@
                 <circle class="dpad-center" cx="0" cy="0" r="8"/>
               </g>
 
-              <!-- Stick derecho (RS) + anillo R3 -->
+              <!-- Stick Derecho (RS) + anillo R3 -->
               <g id="xbox-rs-group" transform="translate(414,270)">
                 <circle class="pad-ring" id="xbox-rs-ring" cx="0" cy="0" r="44"/>
                 <circle class="pad-stick-well" cx="0" cy="0" r="36"/>
                 <circle class="pad-stick" id="xbox-rs-cap" cx="0" cy="0" r="23"/>
               </g>
 
-              <!-- Botones ABXY con colores configurables -->
+              <!-- Botones A / B / X / Y -->
               <g id="xbox-btn-y-g" class="face-group">
                 <circle class="pad-ring" cx="490" cy="130" r="25"/>
                 <circle class="pad-part face-svg" id="xbox-btn-y" cx="490" cy="130" r="19"/>
@@ -266,7 +267,6 @@
           </select>
         </label>
 
-        <!-- NUEVO: OPACIDAD DEL MANDO (0-100) -->
         <label class="field-row">
           <span>Opacidad del mando (<span id="pad-opacity-val">100</span>%):</span>
           <input type="range" id="pad-opacity-input" min="0" max="100" step="5" value="100" />
