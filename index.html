@@ -430,5 +430,23 @@
   </div>
 
   <script src="./app.js?v=39"></script>
+
+  <!-- Arrastrar ventana en Electron sin barra de título -->
+  <script>
+    if (window.require) {
+      const { ipcRenderer } = window.require('electron');
+      let dragging = false;
+      document.addEventListener('mousedown', (e) => {
+        if (e.button === 0 && e.target.closest('.controller-shell, #stick-deck, #gamepad-view')) {
+          dragging = true;
+          ipcRenderer.send('drag-start', { x: e.screenX, y: e.screenY });
+        }
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (dragging) ipcRenderer.send('drag-move', { x: e.screenX, y: e.screenY });
+      });
+      document.addEventListener('mouseup', () => { dragging = false; });
+    }
+  </script>
 </body>
 </html>
