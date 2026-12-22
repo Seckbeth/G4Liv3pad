@@ -651,14 +651,53 @@ function updateControllerView(gp) {
   if (config.padType === "xbox" || config.padType === "playstation") updateXboxSvg(gp);
 }
 
+window.__externalPadState = null;
+
+function applyExternalPadState(d) {
+  window.__externalPadState = d;
+  window.__xinputActive = true;
+}
+
 function pollGamepad() {
   const gpStatus = $("gp-status");
   const axisDebug = $("axis-debug");
   const leverBall = $("lever-ball");
   const leverShaft = $("lever-shaft");
   const buttonsStage = $("buttons-stage");
-  const gp = getActiveGamepad();
   const now = performance.now();
+
+  if (window.__xinputActive && window.__externalPadState) {
+    const d = window.__externalPadState;
+    if (gpStatus) gpStatus.textContent = "XINPUT";
+
+    updateXboxSvg({
+      buttons: [
+        { pressed: (d.btn & 0x1000) !== 0 }, // A
+        { pressed: (d.btn & 0x2000) !== 0 }, // B
+        { pressed: (d.btn & 0x4000) !== 0 }, // X
+        { pressed: (d.btn & 0x8000) !== 0 }, // Y
+        { pressed: (d.btn & 0x0100) !== 0 }, // LB
+        { pressed: (d.btn & 0x0200) !== 0 }, // RB
+        { pressed: d.lt > 0.05, value: d.lt }, // LT
+        { pressed: d.rt > 0.05, value: d.rt }, // RT
+        { pressed: (d.btn & 0x0020) !== 0 }, // View
+        { pressed: (d.btn & 0x0010) !== 0 }, // Menu
+        { pressed: (d.btn & 0x0040) !== 0 }, // LS
+        { pressed: (d.btn & 0x0080) !== 0 }, // RS
+        { pressed: (d.btn & 0x0001) !== 0 }, // Up
+        { pressed: (d.btn & 0x0002) !== 0 }, // Down
+        { pressed: (d.btn & 0x0004) !== 0 }, // Left
+        { pressed: (d.btn & 0x0008) !== 0 }, // Right
+        { pressed: false }
+      ],
+      axes: [d.lx, d.ly, d.rx, d.ry]
+    });
+
+    requestAnimationFrame(pollGamepad);
+    return;
+  }
+
+  const gp = getActiveGamepad();
 
   if (!gp) {
     if (gpStatus) gpStatus.textContent = "Sin control";
