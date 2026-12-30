@@ -185,3 +185,34 @@
 .ps-controller .trigger.right {
   float: right;
 }
+/* Estela en los analógicos */
+.ps-controller .stick.moving {
+  box-shadow: 0 0 15px 5px var(--stick-trail-color, #22c55e);
+  border-radius: 50%;
+  transition: box-shadow 0.1s ease;
+}
+
+/* Estela en botones (al mantener >0.5s) */
+.ps-controller .button.held-long,
+.ps-controller .face.held-long {
+  box-shadow: 0 0 12px 4px #facc15, 0 0 25px 8px #facc15;
+  border-radius: 50%;
+  z-index: 10;
+}
+
+/* L2 / R2 barra de llenado 0-100% */
+.ps-controller .trigger {
+  position: relative;
+  overflow: hidden;
+}
+.ps-controller .trigger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--fill, 0) * 100%);
+  background: linear-gradient(to top, rgba(34, 229, 107, 0.9), rgba(34, 229, 107, 0.3));
+  transition: height 0.05s linear;
+  pointer-events: none;
+}
