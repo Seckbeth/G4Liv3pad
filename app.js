@@ -268,11 +268,16 @@ function applyAllSettings() {
   document.body.classList.toggle("trail-style-double", config.stickTrailStyle !== "arcade");
 
   const isSfc = config.padType === "sfc";
-  const isControllerPad = isSfc || config.padType === "xbox" || config.padType === "playstation";
+  const isPs = config.padType === "playstation";
+  const isXbox = config.padType === "xbox";
+  const isControllerPad = isSfc || isPs || isXbox;
+
   const arcadeView = $("arcade-view");
   const gamepadView = $("gamepad-view");
   const ctrlShell = $("controller-shell");
   const sfcShell = $("sfc-shell");
+  const xboxSvg = $("xbox-svg");
+  const psSvg = $("ps4-svg");
 
   document.body.classList.toggle("mode-gamepad", isControllerPad);
 
@@ -291,6 +296,13 @@ function applyAllSettings() {
   if (sfcShell) {
     sfcShell.classList.toggle("hidden", !isSfc);
     sfcShell.style.display = isSfc ? "block" : "none";
+  }
+
+  if (xboxSvg) {
+    xboxSvg.style.display = isPs ? "none" : "block";
+  }
+  if (psSvg) {
+    psSvg.style.display = isPs ? "block" : "none";
   }
 
   const artLayer = $("deck-artwork-layer");
@@ -569,7 +581,7 @@ function getActiveGamepad() {
   return fallback;
 }
 
-/* === LÓGICA DEL SVG DE CONTROLLERTEST.IO === */
+/* === LÓGICA XBOX (sin cambios) === */
 function updateXboxSvg(gp) {
   const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
 
@@ -581,13 +593,11 @@ function updateXboxSvg(gp) {
   setAct("pzi-lb", gp.buttons[4]?.pressed);
   setAct("pzi-rb", gp.buttons[5]?.pressed);
 
-  // View(8) y Menu(9) independientes
   const viewPressed = Boolean(gp.buttons[8]?.pressed);
   const menuPressed = Boolean(gp.buttons[9]?.pressed);
   setAct("pzi-view", viewPressed);
   setAct("pzi-menu", menuPressed);
 
-  // Home SOLO índice 16, y solo si NO están pulsados 8 ni 9 para evitar conflictos de driver
   const homePressed = Boolean(gp.buttons[16]?.pressed) && !viewPressed && !menuPressed;
   setAct("pzi-home", homePressed);
 
@@ -596,7 +606,6 @@ function updateXboxSvg(gp) {
   setAct("pzi-left", gp.buttons[14]?.pressed);
   setAct("pzi-right", gp.buttons[15]?.pressed);
 
-  // Gatillos LT/RT
   const ltVal = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
   const rtVal = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
   const ltFill = $("pzi-lt-fill");
@@ -608,13 +617,11 @@ function updateXboxSvg(gp) {
   if (ltOutline) ltOutline.classList.toggle("active", ltVal > 0.05);
   if (rtOutline) rtOutline.classList.toggle("active", rtVal > 0.05);
 
-  // L3/R3
   const l3 = Boolean(gp.buttons[10]?.pressed);
   const r3 = Boolean(gp.buttons[11]?.pressed);
   if ($("pzi-ls-center")) $("pzi-ls-center").classList.toggle("active", l3);
   if ($("pzi-rs-center")) $("pzi-rs-center").classList.toggle("active", r3);
 
-  // Sticks
   const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
   const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
   const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
@@ -625,6 +632,59 @@ function updateXboxSvg(gp) {
 
   if ($("pzi-ls-cap")) $("pzi-ls-cap").setAttribute("transform", `translate(${(lx * 8).toFixed(2)} ${(ly * 8).toFixed(2)})`);
   if ($("pzi-rs-cap")) $("pzi-rs-cap").setAttribute("transform", `translate(${(rx * 8).toFixed(2)} ${(ry * 8).toFixed(2)})`);
+}
+
+/* === LÓGICA PLAYSTATION (skin local) === */
+function updatePs4Svg(gp) {
+  const setAct = (id, active) => { const el = $(id); if (el) el.classList.toggle("active", Boolean(active)); };
+  const setPress = (id, active) => { const el = $(id); if (el) el.classList.toggle("pressed", Boolean(active)); };
+
+  // Símbolos: 0 = ✕, 1 = ○, 2 = □, 3 = △
+  setPress("ps-cross", gp.buttons[0]?.pressed);
+  setPress("ps-circle", gp.buttons[1]?.pressed);
+  setPress("ps-square", gp.buttons[2]?.pressed);
+  setPress("ps-triangle", gp.buttons[3]?.pressed);
+
+  setPress("ps-l1", gp.buttons[4]?.pressed);
+  setPress("ps-r1", gp.buttons[5]?.pressed);
+
+  setPress("ps-l2", (gp.buttons[6]?.value || 0) > 0.05);
+  setPress("ps-r2", (gp.buttons[7]?.value || 0) > 0.05);
+
+  setPress("ps-back", gp.buttons[8]?.pressed);
+  setPress("ps-start", gp.buttons[9]?.pressed);
+
+  setPress("ps-up", gp.buttons[12]?.pressed);
+  setPress("ps-down", gp.buttons[13]?.pressed);
+  setPress("ps-left", gp.buttons[14]?.pressed);
+  setPress("ps-right", gp.buttons[15]?.pressed);
+
+  // L3 / R3
+  const l3 = Boolean(gp.buttons[10]?.pressed);
+  const r3 = Boolean(gp.buttons[11]?.pressed);
+  if ($("ps-ls")) $("ps-ls").classList.toggle("pressed", l3);
+  if ($("ps-rs")) $("ps-rs").classList.toggle("pressed", r3);
+
+  // Sticks con estela (mismo patrón que Xbox)
+  const lx = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
+  const ly = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
+  const rx = Math.abs(gp.axes[2] || 0) > 0.12 ? gp.axes[2] : 0;
+  const ry = Math.abs(gp.axes[3] || 0) > 0.12 ? gp.axes[3] : 0;
+
+  if ($("ps-ls")) {
+    $("ps-ls").style.transform = `translate(${(lx * 10).toFixed(1)}px, ${(ly * 10).toFixed(1)}px)`;
+    $("ps-ls").classList.toggle("moving", Math.abs(lx) > 0.12 || Math.abs(ly) > 0.12);
+  }
+  if ($("ps-rs")) {
+    $("ps-rs").style.transform = `translate(${(rx * 10).toFixed(1)}px, ${(ry * 10).toFixed(1)}px)`;
+    $("ps-rs").classList.toggle("moving", Math.abs(rx) > 0.12 || Math.abs(ry) > 0.12);
+  }
+
+  // Gatillos L2/R2: llenado con barra (opacidad/altura visual mediante clase)
+  const l2Val = Math.max(0, Math.min(1, gp.buttons[6]?.value || 0));
+  const r2Val = Math.max(0, Math.min(1, gp.buttons[7]?.value || 0));
+  if ($("ps-l2")) $("ps-l2").style.setProperty("--fill", l2Val);
+  if ($("ps-r2")) $("ps-r2").style.setProperty("--fill", r2Val);
 }
 
 function updateControllerView(gp) {
@@ -648,14 +708,8 @@ function updateControllerView(gp) {
     if ($("sfc-start")) $("sfc-start").classList.toggle("active", Boolean(gp.buttons[9]?.pressed));
     return;
   }
-  if (config.padType === "xbox" || config.padType === "playstation") updateXboxSvg(gp);
-}
-
-window.__externalPadState = null;
-
-function applyExternalPadState(d) {
-  window.__externalPadState = d;
-  window.__xinputActive = true;
+  if (config.padType === "xbox") updateXboxSvg(gp);
+  if (config.padType === "playstation") updatePs4Svg(gp);
 }
 
 function pollGamepad() {
@@ -664,40 +718,8 @@ function pollGamepad() {
   const leverBall = $("lever-ball");
   const leverShaft = $("lever-shaft");
   const buttonsStage = $("buttons-stage");
-  const now = performance.now();
-
-  if (window.__xinputActive && window.__externalPadState) {
-    const d = window.__externalPadState;
-    if (gpStatus) gpStatus.textContent = "XINPUT";
-
-    updateXboxSvg({
-      buttons: [
-        { pressed: (d.btn & 0x1000) !== 0 }, // A
-        { pressed: (d.btn & 0x2000) !== 0 }, // B
-        { pressed: (d.btn & 0x4000) !== 0 }, // X
-        { pressed: (d.btn & 0x8000) !== 0 }, // Y
-        { pressed: (d.btn & 0x0100) !== 0 }, // LB
-        { pressed: (d.btn & 0x0200) !== 0 }, // RB
-        { pressed: d.lt > 0.05, value: d.lt }, // LT
-        { pressed: d.rt > 0.05, value: d.rt }, // RT
-        { pressed: (d.btn & 0x0020) !== 0 }, // View
-        { pressed: (d.btn & 0x0010) !== 0 }, // Menu
-        { pressed: (d.btn & 0x0040) !== 0 }, // LS
-        { pressed: (d.btn & 0x0080) !== 0 }, // RS
-        { pressed: (d.btn & 0x0001) !== 0 }, // Up
-        { pressed: (d.btn & 0x0002) !== 0 }, // Down
-        { pressed: (d.btn & 0x0004) !== 0 }, // Left
-        { pressed: (d.btn & 0x0008) !== 0 }, // Right
-        { pressed: false }
-      ],
-      axes: [d.lx, d.ly, d.rx, d.ry]
-    });
-
-    requestAnimationFrame(pollGamepad);
-    return;
-  }
-
   const gp = getActiveGamepad();
+  const now = performance.now();
 
   if (!gp) {
     if (gpStatus) gpStatus.textContent = "Sin control";
@@ -745,13 +767,37 @@ function pollGamepad() {
     });
   }
 
-  // Estela en botones A/B/X/Y al mantener > 0.5s
-  if (config.padType === "xbox" || config.padType === "playstation") {
+  // Estela en botones Xbox A/B/X/Y
+  if (config.padType === "xbox") {
     const faceMap = [
       { id: "pzi-a", btn: 0 },
       { id: "pzi-b", btn: 1 },
       { id: "pzi-x", btn: 2 },
       { id: "pzi-y", btn: 3 }
+    ];
+    faceMap.forEach(({ id, btn }) => {
+      const el = $(id);
+      if (!el) return;
+      const pressed = Boolean(gp.buttons[btn]?.pressed);
+      const key = `gp-${id}`;
+      if (pressed && holdTrailEnabled) {
+        if (!pressStartTimes.has(key)) pressStartTimes.set(key, now);
+        const heldMs = now - pressStartTimes.get(key);
+        el.classList.toggle("held-long", heldMs >= HOLD_THRESHOLD_MS);
+      } else {
+        pressStartTimes.delete(key);
+        el.classList.remove("held-long");
+      }
+    });
+  }
+
+  // Estela en botones PS ✕○□△
+  if (config.padType === "playstation") {
+    const faceMap = [
+      { id: "ps-cross", btn: 0 },
+      { id: "ps-circle", btn: 1 },
+      { id: "ps-square", btn: 2 },
+      { id: "ps-triangle", btn: 3 }
     ];
     faceMap.forEach(({ id, btn }) => {
       const el = $(id);
