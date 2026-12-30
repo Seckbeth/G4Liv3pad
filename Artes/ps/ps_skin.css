@@ -1,4 +1,3 @@
-/* Skin local DualSense (basada en cosmic_red_dualsense_skin.css) */
 .ps-controller {
   position: relative;
   width: 830px;
@@ -6,6 +5,8 @@
   margin: 0 auto;
   background: url("./dualsense_body.png") no-repeat center;
   background-size: contain;
+  transform-origin: top center;
+  transform: scale(0.38);
 }
 
 .ps-controller .sticks {
@@ -185,6 +186,7 @@
 .ps-controller .trigger.right {
   float: right;
 }
+
 /* Estela en los analógicos */
 .ps-controller .stick.moving {
   box-shadow: 0 0 15px 5px var(--stick-trail-color, #22c55e);
@@ -192,7 +194,7 @@
   transition: box-shadow 0.1s ease;
 }
 
-/* Estela en botones (al mantener >0.5s) */
+/* Estela en botones al mantener >0.5s */
 .ps-controller .button.held-long,
 .ps-controller .face.held-long {
   box-shadow: 0 0 12px 4px #facc15, 0 0 25px 8px #facc15;
