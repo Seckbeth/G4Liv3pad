@@ -1,0 +1,187 @@
+/* Skin local DualSense (basada en cosmic_red_dualsense_skin.css) */
+.ps-controller {
+  position: relative;
+  width: 830px;
+  height: 631px;
+  margin: 0 auto;
+  background: url("./dualsense_body.png") no-repeat center;
+  background-size: contain;
+}
+
+.ps-controller .sticks {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  left: 240px;
+  top: 308px;
+}
+.ps-controller .stick {
+  position: absolute;
+  background: url("./dualsense_stick.png") no-repeat;
+  height: 100px;
+  width: 100px;
+}
+.ps-controller .stick.pressed.left,
+.ps-controller .stick.pressed.right {
+  background-position-x: -102px;
+}
+.ps-controller .stick.right {
+  left: calc(100% + 150px);
+}
+
+.ps-controller .arrows {
+  position: absolute;
+  width: 418px;
+  height: 0;
+  top: 127px;
+  left: 206px;
+}
+.ps-controller .back,
+.ps-controller .start {
+  background: url("./dualsense_back_start.png") no-repeat;
+  width: 24px;
+  height: 40px;
+}
+.ps-controller .back.pressed,
+.ps-controller .start.pressed {
+  background-position-y: 40px;
+  margin-top: -2px;
+}
+.ps-controller .back {
+  float: left;
+  width: 24px;
+}
+.ps-controller .start {
+  float: right;
+  width: 24px;
+  background-position: 24px 0;
+}
+
+.ps-controller .dpad {
+  position: absolute;
+  width: 140px;
+  height: 132px;
+  top: 142px;
+  left: 75px;
+}
+.ps-controller .face {
+  background: url("./dualsense_dpad.png") no-repeat;
+  position: absolute;
+}
+.ps-controller .face.up,
+.ps-controller .face.down {
+  width: 50px;
+  height: 64px;
+}
+.ps-controller .face.left,
+.ps-controller .face.right {
+  width: 66px;
+  height: 50px;
+}
+.ps-controller .face.up {
+  left: 50px;
+  top: 0;
+  background-position: 0 0;
+}
+.ps-controller .face.down {
+  left: 50px;
+  top: 85px;
+  background-position: 182px 0;
+}
+.ps-controller .face.left {
+  top: 50px;
+  left: -2px;
+  background-position: -103px 0;
+}
+.ps-controller .face.right {
+  top: 50px;
+  right: -9px;
+  background-position: 66px 0;
+}
+.ps-controller .face.pressed {
+  margin-top: -1px;
+  background-position-y: 64px;
+}
+
+.ps-controller .abxy {
+  position: absolute;
+  width: 204px;
+  height: 205px;
+  top: 137px;
+  left: 592px;
+}
+.ps-controller .button {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  background: url("./dualsense_buttons.png") no-repeat;
+}
+.ps-controller .button.pressed {
+  background-position-y: -56px;
+  margin-top: 0;
+}
+.ps-controller .a {
+  background-position: 0 0;
+  top: 121px;
+  left: 61px;
+}
+.ps-controller .b {
+  background-position: 166px 0;
+  top: 60px;
+  right: 29px;
+}
+.ps-controller .x {
+  background-position: 110px 0;
+  top: 60px;
+}
+.ps-controller .y {
+  background-position: 54px 0;
+  left: 61px;
+}
+
+.ps-controller .bumper {
+  width: 81px;
+  height: 32px;
+  background: url("./dualsense_bumpers.png") no-repeat;
+  opacity: 0;
+}
+.ps-controller .bumpers {
+  position: absolute;
+  width: 601px;
+  height: 28px;
+  left: 114px;
+  top: 78px;
+}
+.ps-controller .bumper.pressed {
+  opacity: 1;
+}
+.ps-controller .bumper.left {
+  float: left;
+}
+.ps-controller .bumper.right {
+  -webkit-transform: rotateY(180deg);
+  transform: rotateY(180deg);
+  float: right;
+}
+
+.ps-controller .triggers {
+  position: absolute;
+  width: 601px;
+  height: 65px;
+  left: 115px;
+}
+.ps-controller .trigger {
+  background: url("./dualsense_triggers.png") no-repeat;
+  width: 84px;
+  height: 73px;
+  opacity: 0;
+}
+.ps-controller .trigger.right {
+  background-position: 84px 0;
+}
+.ps-controller .trigger.left {
+  float: left;
+}
+.ps-controller .trigger.right {
+  float: right;
+}
