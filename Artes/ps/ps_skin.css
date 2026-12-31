@@ -1,4 +1,6 @@
-/* Skin local DualSense - ajustada a los sprites reales */
+/* =====================
+   SKIN LOCAL DUALSENSE
+   ===================== */
 .ps-controller {
   position: relative;
   width: 830px;
@@ -10,7 +12,7 @@
   transform: scale(0.38);
 }
 
-/* Sticks: sprite 202x100 (2 estados: normal y pressed) */
+/* Sticks: sprite 202x100 (2 columnas x 1 fila) */
 .ps-controller .sticks {
   position: absolute;
   inset: 0;
@@ -41,7 +43,7 @@
   transition: box-shadow 0.1s ease;
 }
 
-/* Share / Options: sprite 48x78 (2 columnas de 24x40, 2 filas de estado) */
+/* Share / Options: sprite 48x78 (2 columnas de 24x40, 2 filas) */
 .ps-controller .arrows {
   position: absolute;
   inset: 0;
@@ -72,7 +74,12 @@
   background-position-y: -39px;
 }
 
-/* D-Pad: sprite 234x128 (4 columnas x 2 filas) */
+/* D-Pad: sprite 234x128
+   Fila 1 (normal): up, down, left, right
+   Fila 2 (pressed): up, down, left, right
+   Los anchos reales de las 4 celdas no son iguales:
+   up/down ~ 50px, left/right ~ 66px (aprox).
+*/
 .ps-controller .dpad {
   position: absolute;
   width: 140px;
@@ -85,39 +92,46 @@
   background: url("./dualsense_dpad.png") no-repeat;
   background-size: 234px 128px;
 }
+/* up: columna 1, ancho 52 */
 .ps-controller .face.up {
-  width: 58px;
+  width: 52px;
   height: 64px;
-  left: 41px;
+  left: 44px;
   top: 0;
   background-position: 0 0;
 }
+/* down: columna 2, ancho 52, offset x = -52 */
 .ps-controller .face.down {
-  width: 58px;
+  width: 52px;
   height: 64px;
-  left: 41px;
+  left: 44px;
   top: 64px;
-  background-position: -58px 0;
+  background-position: -52px 0;
 }
+/* left: columna 3, ancho 65, offset x = -104 */
 .ps-controller .face.left {
-  width: 58px;
+  width: 65px;
   height: 64px;
   left: 0;
   top: 32px;
-  background-position: -116px 0;
+  background-position: -104px 0;
 }
+/* right: columna 4, ancho 65, offset x = -169 */
 .ps-controller .face.right {
-  width: 58px;
+  width: 65px;
   height: 64px;
-  left: 82px;
+  left: 76px;
   top: 32px;
-  background-position: -174px 0;
+  background-position: -169px 0;
 }
 .ps-controller .face.pressed {
   background-position-y: -64px;
 }
 
-/* Botones: sprite 222x110 (4 columnas x 2 filas) */
+/* Botones: sprite 222x110 (4 columnas x 2 filas)
+   Orden: ✕ (cross), ○ (circle), □ (square), △ (triangle)
+   Ancho de cada celda ~ 55.5px, alto ~ 55px
+*/
 .ps-controller .abxy {
   position: absolute;
   width: 204px;
@@ -127,34 +141,37 @@
 }
 .ps-controller .button {
   position: absolute;
-  width: 54px;
-  height: 54px;
+  width: 55px;
+  height: 55px;
   background: url("./dualsense_buttons.png") no-repeat;
   background-size: 222px 110px;
 }
 .ps-controller .button.pressed {
   background-position-y: -55px;
 }
-/* ✕ (a), ○ (b), □ (x), △ (y) */
+/* Cross (a) -> columna 1 */
 .ps-controller .a {
   top: 121px;
   left: 61px;
   background-position: 0 0;
 }
+/* Circle (b) -> columna 2 */
 .ps-controller .b {
   top: 60px;
   right: 29px;
-  background-position: -56px 0;
+  background-position: -55px 0;
 }
+/* Square (x) -> columna 3 */
 .ps-controller .x {
   top: 60px;
   left: 61px;
-  background-position: -112px 0;
+  background-position: -111px 0;
 }
+/* Triangle (y) -> columna 4 */
 .ps-controller .y {
   top: 0;
   left: 61px;
-  background-position: -168px 0;
+  background-position: -166px 0;
 }
 .ps-controller .button.held-long,
 .ps-controller .face.held-long {
@@ -163,7 +180,7 @@
   z-index: 10;
 }
 
-/* Bumpers y gatillos: por ahora ocultos hasta tener sprite derecho y triggers */
+/* Bumpers y gatillos ocultos hasta tener sprite derecho y triggers */
 .ps-controller .bumpers,
 .ps-controller .triggers {
   display: none;
