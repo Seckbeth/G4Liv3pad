@@ -1,6 +1,3 @@
-/* =====================
-   SKIN LOCAL DUALSENSE
-   ===================== */
 .ps-controller {
   position: relative;
   width: 830px;
@@ -12,7 +9,7 @@
   transform: scale(0.38);
 }
 
-/* Sticks: sprite 202x100 (2 columnas) */
+/* Sticks: 2 columnas de 101x100 en sprite 202x100 */
 .ps-controller .sticks {
   position: absolute;
   inset: 0;
@@ -20,22 +17,23 @@
 }
 .ps-controller .stick {
   position: absolute;
-  width: 100px;
-  height: 100px;
+  width: 12.05%;
+  height: 15.85%;
   background: url("./dualsense_stick.png") no-repeat;
-  background-size: 202px 100px;
-  background-position: 0 0;
+  background-size: 200% 100%;
 }
 .ps-controller .stick.left {
-  left: 240px;
-  top: 308px;
+  left: 28.9%;
+  top: 48.8%;
+  background-position: 0 0;
 }
 .ps-controller .stick.right {
-  left: 390px;
-  top: 308px;
+  left: 47.0%;
+  top: 48.8%;
+  background-position: 0 0;
 }
 .ps-controller .stick.pressed {
-  background-position-x: -102px;
+  background-position-x: -100%;
 }
 .ps-controller .stick.moving {
   box-shadow: 0 0 15px 5px var(--stick-trail-color, #22c55e);
@@ -43,7 +41,7 @@
   transition: box-shadow 0.1s ease;
 }
 
-/* Share / Options: sprite 48x78 (2 columnas de 24x40) */
+/* Share / Options: 2 columnas de 24x40 en sprite 48x78 */
 .ps-controller .arrows {
   position: absolute;
   inset: 0;
@@ -52,103 +50,109 @@
 .ps-controller .back,
 .ps-controller .start {
   position: absolute;
-  width: 24px;
-  height: 40px;
+  width: 2.89%;
+  height: 6.34%;
   background: url("./dualsense_back_start.png") no-repeat;
-  background-size: 48px 78px;
+  background-size: 200% 195%;
 }
 .ps-controller .back {
-  left: 206px;
-  top: 127px;
+  left: 24.8%;
+  top: 20.1%;
   background-position: 0 0;
 }
 .ps-controller .start {
-  left: 600px;
-  top: 127px;
-  background-position: -24px 0;
+  left: 72.3%;
+  top: 20.1%;
+  background-position: -100% 0;
 }
 .ps-controller .back.pressed,
 .ps-controller .start.pressed {
-  background-position-y: -39px;
+  background-position-y: -100%;
 }
 
-/* D-Pad: sprite 234x128 -> 4 columnas de 58.5 x 2 filas de 64 */
+/* D-Pad: sprite 234x128 -> 4 columnas x 2 filas */
 .ps-controller .dpad {
   position: absolute;
-  width: 140px;
-  height: 132px;
-  top: 142px;
-  left: 75px;
+  width: 16.87%;
+  height: 20.92%;
+  top: 22.5%;
+  left: 9.04%;
 }
 .ps-controller .face {
   position: absolute;
-  width: 59px;
-  height: 64px;
   background: url("./dualsense_dpad.png") no-repeat;
-  background-size: 234px 128px;
+  background-size: 400% 200%;
 }
 .ps-controller .face.up {
-  left: 41px;
+  width: 25%;
+  height: 50%;
+  left: 37.5%;
   top: 0;
   background-position: 0 0;
 }
 .ps-controller .face.down {
-  left: 41px;
-  top: 64px;
-  background-position: -59px 0;
+  width: 25%;
+  height: 50%;
+  left: 37.5%;
+  top: 50%;
+  background-position: -100% 0;
 }
 .ps-controller .face.left {
-  left: -17px;
-  top: 32px;
-  background-position: -118px 0;
+  width: 25%;
+  height: 50%;
+  left: 0;
+  top: 25%;
+  background-position: -200% 0;
 }
 .ps-controller .face.right {
-  left: 99px;
-  top: 32px;
-  background-position: -177px 0;
+  width: 25%;
+  height: 50%;
+  left: 75%;
+  top: 25%;
+  background-position: -300% 0;
 }
 .ps-controller .face.pressed {
-  background-position-y: -64px;
+  background-position-y: -100%;
 }
 
-/* Botones: sprite 222x110 -> 4 columnas de 55.5 x 2 filas de 55 */
+/* Botones: sprite 222x110 -> 4 columnas x 2 filas */
 .ps-controller .abxy {
   position: absolute;
-  width: 204px;
-  height: 205px;
-  top: 137px;
-  left: 592px;
+  width: 24.58%;
+  height: 32.49%;
+  top: 21.7%;
+  left: 71.3%;
 }
 .ps-controller .button {
   position: absolute;
-  width: 56px;
-  height: 55px;
+  width: 27%;
+  height: 27%;
   background: url("./dualsense_buttons.png") no-repeat;
-  background-size: 222px 110px;
+  background-size: 400% 200%;
 }
 .ps-controller .button.pressed {
-  background-position-y: -55px;
+  background-position-y: -100%;
 }
-/* Orden: ✕ (a), ○ (b), □ (x), △ (y) */
+/* ✕ (a) abajo, ○ (b) derecha, □ (x) izquierda, △ (y) arriba */
 .ps-controller .a {
-  top: 121px;
-  left: 61px;
+  left: 36.5%;
+  top: 59%;
   background-position: 0 0;
 }
 .ps-controller .b {
-  top: 60px;
-  right: 29px;
-  background-position: -56px 0;
+  left: 73%;
+  top: 36.5%;
+  background-position: -100% 0;
 }
 .ps-controller .x {
-  top: 60px;
-  left: 61px;
-  background-position: -111px 0;
+  left: 0;
+  top: 36.5%;
+  background-position: -200% 0;
 }
 .ps-controller .y {
+  left: 36.5%;
   top: 0;
-  left: 61px;
-  background-position: -167px 0;
+  background-position: -300% 0;
 }
 .ps-controller .button.held-long,
 .ps-controller .face.held-long {
@@ -157,7 +161,7 @@
   z-index: 10;
 }
 
-/* Bumpers y gatillos ocultos hasta tener sprite derecho y triggers */
+/* Bumpers y gatillos por ahora ocultos */
 .ps-controller .bumpers,
 .ps-controller .triggers {
   display: none;
