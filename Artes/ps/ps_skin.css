@@ -12,7 +12,7 @@
   transform: scale(0.38);
 }
 
-/* Sticks: sprite 202x100 (2 columnas x 1 fila) */
+/* Sticks: sprite 202x100 (2 columnas) */
 .ps-controller .sticks {
   position: absolute;
   inset: 0;
@@ -43,7 +43,7 @@
   transition: box-shadow 0.1s ease;
 }
 
-/* Share / Options: sprite 48x78 (2 columnas de 24x40, 2 filas) */
+/* Share / Options: sprite 48x78 (2 columnas de 24x40) */
 .ps-controller .arrows {
   position: absolute;
   inset: 0;
@@ -67,19 +67,12 @@
   top: 127px;
   background-position: -24px 0;
 }
-.ps-controller .back.pressed {
-  background-position-y: -39px;
-}
+.ps-controller .back.pressed,
 .ps-controller .start.pressed {
   background-position-y: -39px;
 }
 
-/* D-Pad: sprite 234x128
-   Fila 1 (normal): up, down, left, right
-   Fila 2 (pressed): up, down, left, right
-   Los anchos reales de las 4 celdas no son iguales:
-   up/down ~ 50px, left/right ~ 66px (aprox).
-*/
+/* D-Pad: sprite 234x128 -> 4 columnas de 58.5 x 2 filas de 64 */
 .ps-controller .dpad {
   position: absolute;
   width: 140px;
@@ -89,49 +82,36 @@
 }
 .ps-controller .face {
   position: absolute;
+  width: 59px;
+  height: 64px;
   background: url("./dualsense_dpad.png") no-repeat;
   background-size: 234px 128px;
 }
-/* up: columna 1, ancho 52 */
 .ps-controller .face.up {
-  width: 52px;
-  height: 64px;
-  left: 44px;
+  left: 41px;
   top: 0;
   background-position: 0 0;
 }
-/* down: columna 2, ancho 52, offset x = -52 */
 .ps-controller .face.down {
-  width: 52px;
-  height: 64px;
-  left: 44px;
+  left: 41px;
   top: 64px;
-  background-position: -52px 0;
+  background-position: -59px 0;
 }
-/* left: columna 3, ancho 65, offset x = -104 */
 .ps-controller .face.left {
-  width: 65px;
-  height: 64px;
-  left: 0;
+  left: -17px;
   top: 32px;
-  background-position: -104px 0;
+  background-position: -118px 0;
 }
-/* right: columna 4, ancho 65, offset x = -169 */
 .ps-controller .face.right {
-  width: 65px;
-  height: 64px;
-  left: 76px;
+  left: 99px;
   top: 32px;
-  background-position: -169px 0;
+  background-position: -177px 0;
 }
 .ps-controller .face.pressed {
   background-position-y: -64px;
 }
 
-/* Botones: sprite 222x110 (4 columnas x 2 filas)
-   Orden: ✕ (cross), ○ (circle), □ (square), △ (triangle)
-   Ancho de cada celda ~ 55.5px, alto ~ 55px
-*/
+/* Botones: sprite 222x110 -> 4 columnas de 55.5 x 2 filas de 55 */
 .ps-controller .abxy {
   position: absolute;
   width: 204px;
@@ -141,7 +121,7 @@
 }
 .ps-controller .button {
   position: absolute;
-  width: 55px;
+  width: 56px;
   height: 55px;
   background: url("./dualsense_buttons.png") no-repeat;
   background-size: 222px 110px;
@@ -149,29 +129,26 @@
 .ps-controller .button.pressed {
   background-position-y: -55px;
 }
-/* Cross (a) -> columna 1 */
+/* Orden: ✕ (a), ○ (b), □ (x), △ (y) */
 .ps-controller .a {
   top: 121px;
   left: 61px;
   background-position: 0 0;
 }
-/* Circle (b) -> columna 2 */
 .ps-controller .b {
   top: 60px;
   right: 29px;
-  background-position: -55px 0;
+  background-position: -56px 0;
 }
-/* Square (x) -> columna 3 */
 .ps-controller .x {
   top: 60px;
   left: 61px;
   background-position: -111px 0;
 }
-/* Triangle (y) -> columna 4 */
 .ps-controller .y {
   top: 0;
   left: 61px;
-  background-position: -166px 0;
+  background-position: -167px 0;
 }
 .ps-controller .button.held-long,
 .ps-controller .face.held-long {
